@@ -832,8 +832,7 @@ async function loadResources(){
  studentQuestionCounts=new Map();
  if(hasAdminAccess()){
   const questionResult=await readAllPages(
-   ()=>supabase.from("study_questions")
-     .select("id,resource_id,question,options,correct_answer,explanation,sort_order,created_at")
+   ()=>supabase.rpc("get_admin_study_questions",{p_resource_id:null})
      .order("sort_order",{ascending:true}).order("created_at",{ascending:true}).order("id",{ascending:true}),
    500
   );
@@ -933,7 +932,7 @@ function renderQuestionBankExisting(){
 }
 async function loadBankQuestions(){
  if(!hasAdminAccess())return false;
- const {data,error}=await supabase.from("study_questions").select("id,resource_id,question,options,correct_answer,explanation,sort_order,created_at").order("sort_order",{ascending:true}).order("created_at",{ascending:true}).limit(1000);
+ const {data,error}=await supabase.rpc("get_admin_study_questions",{p_resource_id:null}).order("sort_order",{ascending:true}).order("created_at",{ascending:true}).limit(1000);
  if(error){console.error(error);return false}
  studyQuestions=data||[];return true;
 }
