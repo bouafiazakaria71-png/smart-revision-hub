@@ -287,8 +287,7 @@ export async function onRequest({ request, env }) {
         "وصف الدرس: " + String(resource.description || "لا يوجد وصف."),
         lessonText.length > 60
           ? "نص PDF المستخرج:\n" + lessonText
-          : "لا يوجد نص PDF مقروء. لا تدّعِ قراءة ما لم يصل إليك.",
-        ""
+          : "لا يوجد نص PDF مقروء. لا تدّعِ قراءة ما لم يصل إليك."
       ].filter(Boolean).join("\n\n") : "سؤال عام دون درس محدد.";
 
     const systemPrompt = [
