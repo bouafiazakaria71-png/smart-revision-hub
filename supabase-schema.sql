@@ -101,7 +101,7 @@ ALTER TABLE public.study_resources
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+AS $function$
 begin
   insert into public.profiles (id, full_name, email, stream)
   values (
@@ -113,8 +113,7 @@ begin
   on conflict (id) do update set email = excluded.email;
   return new;
 end;
-$;
-
+$function$;
 -- دالة صلاحية آمنة تمنع تكرار RLS عند قراءة ملف المسؤول نفسه.
 create or replace function public.is_admin()
 returns boolean
@@ -122,12 +121,12 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+AS $function$
   select exists (
     select 1 from public.profiles
     where id = auth.uid() and role = 'admin'
   );
-$;
+$function$;
 grant execute on function public.is_admin() to authenticated;
 
 drop policy if exists "profiles admin read all" on public.profiles;
