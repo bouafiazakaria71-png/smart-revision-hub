@@ -93,15 +93,11 @@ alter table public.profiles add column if not exists email text not null default
 update public.profiles p set email = coalesce(u.email,'') from auth.users u where u.id = p.id and (p.email = '' or p.email is null);
 alter table public.study_resources add column if not exists video_url text;
 alter table public.study_resources add column if not exists questions jsonb not null default '[]'::jsonb;
-DO $
-BEGIN
-  ALTER TABLE public.study_resources
-    ADD CONSTRAINT study_resources_questions_array
-    CHECK (jsonb_typeof(questions) = 'array');
-EXCEPTION WHEN duplicate_object THEN
-  NULL;
-END;
-$;
+ALTER TABLE public.study_resources
+  DROP CONSTRAINT IF EXISTS study_resources_questions_array;
+ALTER TABLE public.study_resources
+  ADD CONSTRAINT study_resources_questions_array
+  CHECK (jsonb_typeof(questions) = 'array');
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = ''
