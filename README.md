@@ -42,9 +42,12 @@
 2. افتح **Settings → Functions → Bindings**.
 3. ضمن بيئة **Production** اختر **Add → Workers AI**.
 4. اكتب **Variable name** بالقيمة الدقيقة `AI` ثم احفظ.
-5. أعد نشر المشروع بعد حفظ الربط. أضف الربط إلى **Preview** أيضاً فقط عند الحاجة لاختبار نسخ المعاينة.
+5. أضف متغيرات البيئة التالية في **Settings → Variables and Secrets** لبيئة Production:
+   - `SUPABASE_URL`: عنوان مشروع Supabase الخاص بالإنتاج.
+   - `SUPABASE_PUBLISHABLE_KEY`: المفتاح العام Publishable فقط.
+6. أعد نشر المشروع بعد حفظ الربط والمتغيرات. أضف الربط والمتغيرات إلى **Preview** أيضاً مع **مشروع Supabase منفصل للمعاينة** عند الحاجة لاختبار نسخ المعاينة.
 
-اسم الربط حساس: الكود يستدعي `env.AI.run(...)`، لذا لا تستخدم اسماً آخر. عند غياب الربط سترجع الدالة رسالة إعداد واضحة بدلاً من إجابة المساعد. قد يخضع استهلاك Workers AI لحدود أو رسوم الحساب؛ راجع صفحة الاستخدام والتسعير مع ولي الأمر قبل تفعيل أي استخدام مدفوع.
+اسم الربط حساس: الكود يستدعي `env.AI.run(...)`، لذا لا تستخدم اسماً آخر. دالة `functions/api/study-assistant.js` لا تحتوي على عنوان Supabase أو مفتاحه داخل الكود؛ تقرأهما من بيئة Cloudflare. إذا غابت المتغيرات سترجع الدالة رسالة إعداد واضحة بدلاً من الاتصال بأي قاعدة بيانات. لا تضع `service_role` أو أي مفتاح سري في `config.js` أو المستودع. قد يخضع استهلاك Workers AI لحدود أو رسوم الحساب؛ راجع صفحة الاستخدام والتسعير مع ولي الأمر قبل تفعيل أي استخدام مدفوع.
 
 ## تفعيل تسجيل الدخول بالبريد وGoogle
 
@@ -138,6 +141,8 @@
 - `supabase-lesson-quiz-upgrade.sql`: جدول بنك الأسئلة وجدول تقدم الطالب ومحاولاته.
 - `supabase-student-analytics-upgrade.sql`: مستوى الطالب ومزامنة البريد وسياسة قراءة التقدم للمسؤول وتفعيل Realtime.
 - `supabase-security-hardening.sql`: حماية سياسات RLS وصلاحيات المسؤول وحد الاستخدام اليومي للمساعد.
+- `supabase-quiz-security-upgrade.sql`: إخفاء الإجابات، تصحيح الاختبارات على الخادم، ومنع كتابة الدرجات من المتصفح.
+- `supabase-admin-upgrade.sql`: ترحيل إداري قديم؛ لا تنفّذه بعد `supabase-security-hardening.sql`.
 
 ## ملاحظات
 
@@ -150,7 +155,21 @@
 
 ### تحديث أمان قاعدة البيانات
 
-نفّذ محتوى `supabase-security-hardening.sql` مرة واحدة في **Supabase → SQL Editor** بعد مخططات الجداول والتوسعات. يحوّل صلاحيات المسؤول إلى دالة خاصة تتحقق من دور الحساب المحمي، ويجمع سياسة قراءة تقدم الطالب لتجنب التكرار، ويضيف عداد استخدام يومياً للمساعد. هذا التحديث مطبّق على مشروع Supabase الحالي؛ احتفظ بالملف لإعداد نسخ جديدة.
+نفّذ الملفات التالية **بالترتيب** في **Supabase → SQL Editor**، على قاعدة بيانات المعاينة أولاً، ثم الإنتاج بعد الموافقة:
+1. `supabase-schema.sql`
+2. `supabase-lesson-quiz-upgrade.sql`
+3. `supabase-student-analytics-upgrade.sql`
+4. `supabase-ai-upgrade.sql`
+5. `supabase-security-hardening.sql`
+6. `supabase-quiz-security-upgrade.sql`
+
+لا تنفّذ `supabase-admin-upgrade.sql` بعد `supabase-security-hardening.sql`. الأسئلة القديمة في `study_resources.questions` تُقرأ الآن عبر `get_quiz_questions()` و`admin_get_quiz_questions()` دون إظهار `correct_answer` للطلاب.
+
+### فصل بيئات المعاينة والإنتاج
+
+- استخدم **مشروع Supabase منفصلاً** لنسخ Preview of Cloudflare Pages، ومتغيرات Cloudflare منفصلة (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`).
+- `config.js` يحتوي عنوان Supabase العام وPublishable Key فقط؛ لا تضع `service_role` أو أي سر في المستودع.
+- `_headers` يسمح بـ `https://*.supabase.co` و`wss://*.supabase.co` لدعم بيئات Supabase المتعددة.
 
 **إعدادات إضافية مطلوبة في لوحة Supabase قبل الإطلاق:** فعّل Email confirmation، وLeaked Password Protection، وحدد الحد الأدنى لكلمة المرور 12 حرفاً أو أكثر، وراجع حدود Auth وCAPTCHA وSMTP. هذه الإعدادات لا تُدار من ملفات الموقع وحدها.
 

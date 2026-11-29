@@ -93,6 +93,12 @@ CREATE POLICY "study pdf admin delete"
   ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'study-pdfs' AND (SELECT private.is_admin()));
 
+-- Legacy policies created by supabase-schema.sql depend on public.is_admin().
+-- Drop them before dropping the function, otherwise PostgreSQL rejects the
+-- whole migration with a dependency error.
+DROP POLICY IF EXISTS "profiles admin read all" ON public.profiles;
+DROP POLICY IF EXISTS "profiles admin update" ON public.profiles;
+
 DROP FUNCTION IF EXISTS public.is_admin();
 
 ALTER TABLE public.ai_usage_daily ENABLE ROW LEVEL SECURITY;
