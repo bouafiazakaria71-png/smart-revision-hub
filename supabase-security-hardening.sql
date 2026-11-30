@@ -28,6 +28,9 @@ ALTER FUNCTION private.is_admin() OWNER TO postgres;
 REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
 
+-- Remove legacy policies that still depend on public.is_admin() before dropping it.
+DROP POLICY IF EXISTS "profiles admin read all" ON public.profiles;
+DROP POLICY IF EXISTS "profiles admin update" ON public.profiles;
 DROP POLICY IF EXISTS "profiles read own or admin" ON public.profiles;
 CREATE POLICY "profiles read own or admin"
   ON public.profiles FOR SELECT TO authenticated
