@@ -17,14 +17,12 @@ GRANT INSERT, UPDATE, DELETE ON TABLE public.study_resources TO authenticated;
 
 -- Question rows are readable/writable only by signed-in administrators under RLS.
 REVOKE ALL PRIVILEGES ON TABLE public.study_questions FROM anon, authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.study_questions TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.study_questions TO authenticated;
 
 -- Students can read their own progress and mark review completion only.
 -- Score columns are writable exclusively by the server-side grading function.
 REVOKE ALL PRIVILEGES ON TABLE public.lesson_progress FROM anon, authenticated;
 GRANT SELECT ON TABLE public.lesson_progress TO authenticated;
-GRANT INSERT (user_id, resource_id, reviewed_at) ON TABLE public.lesson_progress TO authenticated;
-GRANT UPDATE (reviewed_at) ON TABLE public.lesson_progress TO authenticated;
 
 -- The daily AI quota is private to the current user and consumed by a server RPC.
 REVOKE ALL PRIVILEGES ON TABLE public.ai_usage_daily FROM anon, authenticated;

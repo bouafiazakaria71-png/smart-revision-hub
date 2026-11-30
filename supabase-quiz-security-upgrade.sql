@@ -1,299 +1,507 @@
--- Secure student quiz delivery and server-side grading.
--- Apply after supabase-security-hardening.sql.
--- Students receive question text/options only; answer keys remain server-side.
+-- حماية بنك الأسئلة وتصحيح الاختبارات على الخادم.
+-- نفّذ هذا الملف بعد supabase-security-hardening.sql.
+-- لا ينفّذ أي أمر على قاعدة الإنتاج من داخل المشروع؛ هذا ملف ترحيل فقط.
 
-BEGIN;
+begin;
 
--- Remove legacy function execution grants that are only needed by triggers or old clients.
-REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.consume_ai_daily_limit() FROM PUBLIC, anon, authenticated;
+-- يجب أن تكون دالة الصلاحية الخاصة موجودة قبل تطبيق هذا الترحيل.
+do $$
+begin
+  if to_regprocedure('private.is_admin()') is null then
+    raise exception 'Run supabase-security-hardening.sql before supabase-quiz-security-upgrade.sql';
+  end if;
+end $$;
 
--- Remove duplicate legacy profile policies from the initial schema.
-DROP POLICY IF EXISTS "profiles read own" ON public.profiles;
-DROP POLICY IF EXISTS "profiles update own" ON public.profiles;
+-- 1) منع القراءة العامة لجدول الأسئلة، وإبقاء القراءة للمسؤول فقط.
+drop policy if exists "study questions public read" on public.study_questions;
+drop policy if exists "study questions admin read" on public.study_questions;
+create policy "study questions admin read"
+  on public.study_questions for select to authenticated
+  using ((select private.is_admin()));
 
--- Never expose answer keys or explanations through direct table reads.
-DROP POLICY IF EXISTS "study questions public read" ON public.study_questions;
-DROP POLICY IF EXISTS "study questions admin read" ON public.study_questions;
-CREATE POLICY "study questions admin read"
-  ON public.study_questions FOR SELECT TO authenticated
-  USING ((SELECT private.is_admin()));
+revoke select on table public.study_questions from anon, authenticated;
 
-REVOKE ALL ON TABLE public.study_questions FROM anon;
-REVOKE SELECT ON TABLE public.study_questions FROM authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.study_questions TO authenticated;
+-- 2) إخفاء عمود الأسئلة القديم عن واجهة API، مع إبقاء بقية أعمدة المورد متاحة.
+-- الأسئلة القديمة تُقرأ الآن عبر دالة آمنة لا تعيد الإجابة الصحيحة.
+revoke select on table public.study_resources from anon, authenticated;
+grant select (id, title, subject, level, stream, kind, description, file_url, video_url, created_by, created_at)
+  on public.study_resources to anon, authenticated;
 
--- The deprecated JSON questions field on study_resources must not be readable by clients.
--- All current question-bank content is stored in study_questions.
-REVOKE SELECT ON TABLE public.study_resources FROM anon, authenticated;
-GRANT SELECT (id, title, subject, level, stream, kind, description, file_url, video_url, created_by, created_at)
-  ON TABLE public.study_resources TO anon, authenticated;
-
--- Students may record that they reviewed a lesson, but may not write quiz scores.
--- The grading RPC below updates score columns under its tightly checked security-definer context.
-REVOKE INSERT, UPDATE ON TABLE public.lesson_progress FROM authenticated;
-GRANT INSERT (user_id, resource_id, reviewed_at) ON TABLE public.lesson_progress TO authenticated;
-GRANT UPDATE (reviewed_at) ON TABLE public.lesson_progress TO authenticated;
-
-CREATE OR REPLACE FUNCTION public.get_study_question_counts()
-RETURNS TABLE (resource_id uuid, question_count integer)
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  v_user_id uuid := (SELECT auth.uid());
-  v_role text;
-  v_level text;
-  v_stream text;
-BEGIN
-  IF v_user_id IS NULL THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Sign-in required';
-  END IF;
-
-  SELECT p.role, p.level, p.stream
-    INTO v_role, v_level, v_stream
-    FROM public.profiles AS p
-    WHERE p.id = v_user_id;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Student profile not found';
-  END IF;
-
-  RETURN QUERY
-  SELECT q.resource_id, COUNT(*)::integer
-    FROM public.study_questions AS q
-    JOIN public.study_resources AS r ON r.id = q.resource_id
-    WHERE r.kind <> 'حولية'
-      AND (
-        v_role = 'admin'
-        OR (
-          COALESCE(v_level, '') <> ''
-          AND COALESCE(v_stream, '') <> ''
-          AND r.level = v_level
-          AND (r.stream IS NULL OR r.stream = '' OR r.stream = v_stream)
-        )
-      )
-    GROUP BY q.resource_id;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.get_lesson_quiz_questions(p_resource_id uuid)
-RETURNS TABLE (id uuid, question text, options jsonb, sort_order integer)
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  v_user_id uuid := (SELECT auth.uid());
-  v_role text;
-  v_level text;
-  v_stream text;
-BEGIN
-  IF v_user_id IS NULL THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Sign-in required';
-  END IF;
-
-  SELECT p.role, p.level, p.stream
-    INTO v_role, v_level, v_stream
-    FROM public.profiles AS p
-    WHERE p.id = v_user_id;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Student profile not found';
-  END IF;
-
-  IF NOT EXISTS (
-    SELECT 1
-      FROM public.study_resources AS r
-      WHERE r.id = p_resource_id
-        AND r.kind <> 'حولية'
-        AND (
-          v_role = 'admin'
-          OR (
-            COALESCE(v_level, '') <> ''
-            AND COALESCE(v_stream, '') <> ''
-            AND r.level = v_level
-            AND (r.stream IS NULL OR r.stream = '' OR r.stream = v_stream)
-          )
-        )
-  ) THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Resource is not available for this study profile';
-  END IF;
-
-  RETURN QUERY
-  SELECT q.id, q.question, q.options, q.sort_order
-    FROM public.study_questions AS q
-    WHERE q.resource_id = p_resource_id
-    ORDER BY q.sort_order, q.created_at, q.id;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.submit_study_quiz(
-  p_resource_id uuid,
-  p_answers jsonb
+-- 3) واجهة قراءة آمنة للطلاب: تعيد الأسئلة والخيارات دون الإجابة الصحيحة.
+create or replace function public.get_quiz_questions(p_resource_id uuid default null)
+returns table (
+  id text,
+  resource_id uuid,
+  question text,
+  options jsonb,
+  sort_order integer,
+  created_at timestamptz
 )
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  v_user_id uuid := (SELECT auth.uid());
-  v_role text;
-  v_level text;
-  v_stream text;
-  v_total integer;
-  v_answer_count integer;
-  v_unique_count integer;
-  v_correct integer;
-  v_score integer;
-  v_results jsonb;
-BEGIN
-  IF v_user_id IS NULL THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Sign-in required';
-  END IF;
-
-  SELECT p.role, p.level, p.stream
-    INTO v_role, v_level, v_stream
-    FROM public.profiles AS p
-    WHERE p.id = v_user_id;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Student profile not found';
-  END IF;
-
-  IF NOT EXISTS (
-    SELECT 1
-      FROM public.study_resources AS r
-      WHERE r.id = p_resource_id
-        AND r.kind <> 'حولية'
-        AND (
-          v_role = 'admin'
-          OR (
-            COALESCE(v_level, '') <> ''
-            AND COALESCE(v_stream, '') <> ''
-            AND r.level = v_level
-            AND (r.stream IS NULL OR r.stream = '' OR r.stream = v_stream)
-          )
-        )
-  ) THEN
-    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'Resource is not available for this study profile';
-  END IF;
-
-  IF jsonb_typeof(p_answers) <> 'array'
-     OR jsonb_array_length(p_answers) < 1
-     OR jsonb_array_length(p_answers) > 100 THEN
-    RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'Invalid quiz answers';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1
-      FROM jsonb_array_elements(p_answers) AS entry(value)
-      WHERE jsonb_typeof(entry.value) <> 'object'
-         OR NOT (entry.value ? 'question_id')
-         OR NOT (entry.value ? 'selected_option')
-         OR COALESCE(entry.value->>'question_id', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
-         OR COALESCE(entry.value->>'selected_option', '') !~ '^[0-9]+$'
-  ) THEN
-    RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'Invalid quiz answer format';
-  END IF;
-
-  SELECT COUNT(*)::integer
-    INTO v_total
-    FROM public.study_questions AS q
-    WHERE q.resource_id = p_resource_id;
-
-  SELECT COUNT(*)::integer, COUNT(DISTINCT entry.value->>'question_id')::integer
-    INTO v_answer_count, v_unique_count
-    FROM jsonb_array_elements(p_answers) AS entry(value);
-
-  IF v_total < 1 OR v_total > 100
-     OR v_answer_count <> v_total
-     OR v_unique_count <> v_total THEN
-    RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'The submitted answers do not match this quiz';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1
-      FROM jsonb_to_recordset(p_answers) AS a(question_id uuid, selected_option integer)
-      LEFT JOIN public.study_questions AS q
-        ON q.id = a.question_id
-       AND q.resource_id = p_resource_id
-      WHERE q.id IS NULL
-         OR a.selected_option < 0
-         OR a.selected_option >= jsonb_array_length(q.options)
-  ) THEN
-    RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'An answer does not belong to this quiz';
-  END IF;
-
-  SELECT COUNT(*) FILTER (WHERE q.correct_answer = a.selected_option)::integer
-    INTO v_correct
-    FROM jsonb_to_recordset(p_answers) AS a(question_id uuid, selected_option integer)
-    JOIN public.study_questions AS q
-      ON q.id = a.question_id
-     AND q.resource_id = p_resource_id;
-
-  v_score := ROUND((100.0 * v_correct) / v_total)::integer;
-
-  SELECT jsonb_agg(
-    jsonb_build_object(
-      'question_id', q.id,
-      'question', q.question,
-      'options', q.options,
-      'selected_option', a.selected_option,
-      'correct_answer', q.correct_answer,
-      'is_correct', q.correct_answer = a.selected_option,
-      'explanation', q.explanation
-    )
-    ORDER BY q.sort_order, q.created_at, q.id
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with legacy_raw as (
+    select
+      r.id as resource_id,
+      r.created_at,
+      item.value as q,
+      (item.ordinality - 1)::integer as pos
+    from public.study_resources as r
+    cross join lateral jsonb_array_elements(
+      case
+        when jsonb_typeof(r.questions) = 'array' then r.questions
+        else '[]'::jsonb
+      end
+    ) with ordinality as item(value, ordinality)
+  ),
+  legacy as (
+    select
+      'legacy-' || lr.resource_id::text || '-' || lr.pos::text as id,
+      lr.resource_id,
+      btrim(lr.q ->> 'question') as question,
+      lr.q -> 'options' as options,
+      lr.pos as sort_order,
+      lr.created_at,
+      case
+        when coalesce(lr.q ->> 'correct_answer', '') ~ '^[0-9]+$'
+          then (lr.q ->> 'correct_answer')::integer
+        else null
+      end as correct_answer
+    from legacy_raw as lr
+    where jsonb_typeof(lr.q) = 'object'
+      and jsonb_typeof(lr.q -> 'options') = 'array'
+      and jsonb_array_length(
+        case
+          when jsonb_typeof(lr.q -> 'options') = 'array' then lr.q -> 'options'
+          else '[]'::jsonb
+        end
+      ) between 2 and 10
+      and nullif(btrim(lr.q ->> 'question'), '') is not null
+  ),
+  legacy_valid as (
+    select l.*
+    from legacy as l
+    where l.correct_answer is not null
+      and l.correct_answer >= 0
+      and l.correct_answer < jsonb_array_length(
+        case
+          when jsonb_typeof(l.options) = 'array' then l.options
+          else '[]'::jsonb
+        end
+      )
+  ),
+  managed as (
+    select
+      q.id::text as id,
+      q.resource_id,
+      q.question,
+      q.options,
+      (100000 + row_number() over (
+        partition by q.resource_id
+        order by q.sort_order, q.created_at, q.id
+      ))::integer as sort_order,
+      q.created_at
+    from public.study_questions as q
   )
-  INTO v_results
-  FROM jsonb_to_recordset(p_answers) AS a(question_id uuid, selected_option integer)
-  JOIN public.study_questions AS q
-    ON q.id = a.question_id
-   AND q.resource_id = p_resource_id;
+  select
+    l.id, l.resource_id, l.question, l.options, l.sort_order, l.created_at
+  from legacy_valid as l
+  where p_resource_id is null or l.resource_id = p_resource_id
+  union all
+  select
+    m.id, m.resource_id, m.question, m.options, m.sort_order, m.created_at
+  from managed as m
+  where p_resource_id is null or m.resource_id = p_resource_id
+  order by resource_id, sort_order;
+$$;
 
-  INSERT INTO public.lesson_progress (
+alter function public.get_quiz_questions(uuid) owner to postgres;
+revoke all on function public.get_quiz_questions(uuid) from public, anon;
+grant execute on function public.get_quiz_questions(uuid) to anon, authenticated;
+
+-- 4) نسخة كاملة للمسؤول فقط، تُستخدم في بنك الأسئلة وتشمل الإجابات الصحيحة.
+create or replace function public.admin_get_quiz_questions()
+returns table (
+  id text,
+  resource_id uuid,
+  question text,
+  options jsonb,
+  correct_answer integer,
+  explanation text,
+  sort_order integer,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not (select private.is_admin()) then
+    raise exception using errcode = '42501', message = 'Admin access required';
+  end if;
+
+  return query
+  with legacy_raw as (
+    select
+      r.id as resource_id,
+      r.created_at,
+      item.value as q,
+      (item.ordinality - 1)::integer as pos
+    from public.study_resources as r
+    cross join lateral jsonb_array_elements(
+      case
+        when jsonb_typeof(r.questions) = 'array' then r.questions
+        else '[]'::jsonb
+      end
+    ) with ordinality as item(value, ordinality)
+  ),
+  legacy as (
+    select
+      'legacy-' || lr.resource_id::text || '-' || lr.pos::text as id,
+      lr.resource_id,
+      btrim(lr.q ->> 'question') as question,
+      lr.q -> 'options' as options,
+      case
+        when coalesce(lr.q ->> 'correct_answer', '') ~ '^[0-9]+$'
+          then (lr.q ->> 'correct_answer')::integer
+        else null
+      end as correct_answer,
+      coalesce(lr.q ->> 'explanation', '') as explanation,
+      lr.pos as sort_order,
+      lr.created_at
+    from legacy_raw as lr
+    where jsonb_typeof(lr.q) = 'object'
+      and jsonb_typeof(lr.q -> 'options') = 'array'
+      and jsonb_array_length(
+        case
+          when jsonb_typeof(lr.q -> 'options') = 'array' then lr.q -> 'options'
+          else '[]'::jsonb
+        end
+      ) between 2 and 10
+      and nullif(btrim(lr.q ->> 'question'), '') is not null
+  ),
+  legacy_valid as (
+    select l.*
+    from legacy as l
+    where l.correct_answer is not null
+      and l.correct_answer >= 0
+      and l.correct_answer < jsonb_array_length(
+        case
+          when jsonb_typeof(l.options) = 'array' then l.options
+          else '[]'::jsonb
+        end
+      )
+  ),
+  managed as (
+    select
+      q.id::text as id,
+      q.resource_id,
+      q.question,
+      q.options,
+      q.correct_answer,
+      q.explanation,
+      (100000 + row_number() over (
+        partition by q.resource_id
+        order by q.sort_order, q.created_at, q.id
+      ))::integer as sort_order,
+      q.created_at
+    from public.study_questions as q
+  )
+  select
+    l.id, l.resource_id, l.question, l.options, l.correct_answer,
+    l.explanation, l.sort_order, l.created_at
+  from legacy_valid as l
+  union all
+  select
+    m.id, m.resource_id, m.question, m.options, m.correct_answer,
+    m.explanation, m.sort_order, m.created_at
+  from managed as m
+  order by resource_id, sort_order;
+end;
+$$;
+
+alter function public.admin_get_quiz_questions() owner to postgres;
+revoke all on function public.admin_get_quiz_questions() from public, anon;
+grant execute on function public.admin_get_quiz_questions() to authenticated;
+
+-- 5) تسجيل إتمام المراجعة دون السماح بكتابة الدرجات من المتصفح.
+create or replace function public.mark_lesson_reviewed(p_resource_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := (select auth.uid());
+  v_progress public.lesson_progress;
+begin
+  if v_user is null then
+    raise exception using errcode = '42501', message = 'Sign-in required';
+  end if;
+  if p_resource_id is null or not exists (
+    select 1 from public.study_resources as r where r.id = p_resource_id
+  ) then
+    raise exception using errcode = '22023', message = 'Resource not found';
+  end if;
+
+  insert into public.lesson_progress as lp (
     user_id, resource_id, reviewed_at, attempt_count, last_score, best_score, updated_at
   )
-  VALUES (v_user_id, p_resource_id, now(), 1, v_score, v_score, now())
-  ON CONFLICT (user_id, resource_id)
-  DO UPDATE SET
-    attempt_count = public.lesson_progress.attempt_count + 1,
-    last_score = EXCLUDED.last_score,
-    best_score = GREATEST(COALESCE(public.lesson_progress.best_score, 0), EXCLUDED.best_score),
-    reviewed_at = COALESCE(public.lesson_progress.reviewed_at, EXCLUDED.reviewed_at),
-    updated_at = now();
+  values (v_user, p_resource_id, now(), 0, null, null, now())
+  on conflict (user_id, resource_id) do update
+    set reviewed_at = coalesce(lp.reviewed_at, excluded.reviewed_at),
+        updated_at = now()
+  returning * into v_progress;
 
-  RETURN jsonb_build_object(
-    'total', v_total,
-    'correct', v_correct,
-    'score', v_score,
-    'results', COALESCE(v_results, '[]'::jsonb)
+  return jsonb_build_object(
+    'reviewed_at', v_progress.reviewed_at,
+    'attempt_count', v_progress.attempt_count,
+    'last_score', v_progress.last_score,
+    'best_score', v_progress.best_score,
+    'updated_at', v_progress.updated_at
   );
-END;
-$function$;
+end;
+$$;
 
-ALTER FUNCTION public.get_study_question_counts() OWNER TO postgres;
-ALTER FUNCTION public.get_lesson_quiz_questions(uuid) OWNER TO postgres;
-ALTER FUNCTION public.submit_study_quiz(uuid, jsonb) OWNER TO postgres;
+alter function public.mark_lesson_reviewed(uuid) owner to postgres;
+revoke all on function public.mark_lesson_reviewed(uuid) from public, anon;
+grant execute on function public.mark_lesson_reviewed(uuid) to authenticated;
 
-REVOKE ALL ON FUNCTION public.get_study_question_counts() FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.get_lesson_quiz_questions(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.submit_study_quiz(uuid, jsonb) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.get_study_question_counts() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.get_lesson_quiz_questions(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.submit_study_quiz(uuid, jsonb) TO authenticated;
+-- 6) تصحيح الاختبار وحساب النتيجة على الخادم.
+create or replace function public.submit_quiz_attempt(p_resource_id uuid, p_answers jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := (select auth.uid());
+  v_profile_level text;
+  v_profile_stream text;
+  v_profile_role text;
+  v_resource_level text;
+  v_resource_stream text;
+  v_total integer := 0;
+  v_correct integer := 0;
+  v_score integer := 0;
+  v_invalid boolean := true;
+  v_details jsonb := '[]'::jsonb;
+  v_progress public.lesson_progress;
+begin
+  if v_user is null then
+    raise exception using errcode = '42501', message = 'Sign-in required';
+  end if;
+  if p_resource_id is null then
+    raise exception using errcode = '22023', message = 'Resource is required';
+  end if;
+  if p_answers is null or jsonb_typeof(p_answers) <> 'array' then
+    raise exception using errcode = '22023', message = 'Answers must be an array';
+  end if;
 
-COMMENT ON FUNCTION public.get_study_question_counts() IS
-  'Returns only question counts for resources available to the signed-in study profile.';
-COMMENT ON FUNCTION public.get_lesson_quiz_questions(uuid) IS
-  'Returns quiz questions and options only; answer keys stay in the database.';
-COMMENT ON FUNCTION public.submit_study_quiz(uuid, jsonb) IS
-  'Grades a lesson quiz on the server and updates that user lesson progress.';
+  v_answers_count := jsonb_array_length(p_answers);
+  if v_answers_count > 200 then
+    raise exception using errcode = '22023', message = 'Too many answers';
+  end if;
+  if not exists (select 1 from public.study_resources as r where r.id = p_resource_id) then
+    raise exception using errcode = '22023', message = 'Resource not found';
+  end if;
 
-COMMIT;
+  select p.level, p.stream, p.role
+    into v_profile_level, v_profile_stream, v_profile_role
+  from public.profiles as p
+  where p.id = v_user;
+
+  select r.level, r.stream
+    into v_resource_level, v_resource_stream
+  from public.study_resources as r
+  where r.id = p_resource_id;
+
+  if coalesce(v_profile_role, 'student') <> 'admin' then
+    if v_profile_level is null or v_profile_level <> v_resource_level
+       or (v_resource_stream is not null and v_resource_stream <> v_profile_stream) then
+      raise exception using errcode = '42501', message = 'This quiz does not match your study path';
+    end if;
+  end if;
+
+  with legacy_raw as (
+    select
+      r.id as resource_id,
+      item.value as q,
+      (item.ordinality - 1)::integer as pos
+    from public.study_resources as r
+    cross join lateral jsonb_array_elements(
+      case
+        when jsonb_typeof(r.questions) = 'array' then r.questions
+        else '[]'::jsonb
+      end
+    ) with ordinality as item(value, ordinality)
+    where r.id = p_resource_id
+  ),
+  legacy as (
+    select
+      'legacy-' || lr.resource_id::text || '-' || lr.pos::text as id,
+      lr.q -> 'options' as options,
+      case
+        when coalesce(lr.q ->> 'correct_answer', '') ~ '^[0-9]+$'
+          then (lr.q ->> 'correct_answer')::integer
+        else null
+      end as correct_answer,
+      coalesce(lr.q ->> 'explanation', '') as explanation,
+      lr.pos as sort_order
+    from legacy_raw as lr
+    where jsonb_typeof(lr.q) = 'object'
+      and jsonb_typeof(lr.q -> 'options') = 'array'
+      and jsonb_array_length(
+        case
+          when jsonb_typeof(lr.q -> 'options') = 'array' then lr.q -> 'options'
+          else '[]'::jsonb
+        end
+      ) between 2 and 10
+      and nullif(btrim(lr.q ->> 'question'), '') is not null
+  ),
+  legacy_valid as (
+    select l.*
+    from legacy as l
+    where l.correct_answer is not null
+      and l.correct_answer >= 0
+      and l.correct_answer < jsonb_array_length(
+        case
+          when jsonb_typeof(l.options) = 'array' then l.options
+          else '[]'::jsonb
+        end
+      )
+  ),
+  managed as (
+    select
+      q.id::text as id,
+      q.options,
+      q.correct_answer,
+      q.explanation,
+      (100000 + row_number() over (order by q.sort_order, q.created_at, q.id))::integer as sort_order
+    from public.study_questions as q
+    where q.resource_id = p_resource_id
+  ),
+  ordered as (
+    select l.id, l.options, l.correct_answer, l.explanation, l.sort_order
+    from legacy_valid as l
+    union all
+    select m.id, m.options, m.correct_answer, m.explanation, m.sort_order
+    from managed as m
+  ),
+  numbered as (
+    select
+      o.*,
+      (row_number() over (order by o.sort_order) - 1)::integer as idx
+    from ordered as o
+  ),
+  graded as (
+    select
+      n.*,
+      case
+        when jsonb_typeof(p_answers -> n.idx) = 'number'
+          and (p_answers ->> n.idx) ~ '^[0-9]+$'
+          then (p_answers ->> n.idx)::integer
+        else null
+      end as selected
+    from numbered as n
+  )
+  select
+    count(*)::integer,
+    (count(*) filter (where g.selected = g.correct_answer))::integer,
+    coalesce(
+      jsonb_agg(
+        jsonb_build_object(
+          'question_id', g.id,
+          'selected', g.selected,
+          'correct_answer', g.correct_answer,
+          'is_correct', g.selected = g.correct_answer,
+          'explanation', g.explanation
+        ) order by g.idx
+      ),
+      '[]'::jsonb
+    ),
+    coalesce(
+      bool_or(
+        g.selected is null
+        or g.selected < 0
+        or g.selected >= jsonb_array_length(g.options)
+      ),
+      true
+    )
+  into v_total, v_correct, v_details, v_invalid
+  from graded as g;
+
+  if v_total = 0 then
+    raise exception using errcode = '22023', message = 'This lesson has no questions';
+  end if;
+  if v_answers_count <> v_total or v_invalid then
+    raise exception using errcode = '22023', message = 'Answers do not match the quiz questions';
+  end if;
+
+  v_score := round((v_correct::numeric / v_total::numeric) * 100)::integer;
+
+  insert into public.lesson_progress as lp (
+    user_id, resource_id, reviewed_at, attempt_count, last_score, best_score, updated_at
+  )
+  values (v_user, p_resource_id, now(), 1, v_score, v_score, now())
+  on conflict (user_id, resource_id) do update
+    set reviewed_at = coalesce(lp.reviewed_at, excluded.reviewed_at),
+        attempt_count = lp.attempt_count + 1,
+        last_score = excluded.last_score,
+        best_score = greatest(coalesce(lp.best_score, 0), excluded.best_score),
+        updated_at = now()
+  returning * into v_progress;
+
+  return jsonb_build_object(
+    'score', v_score,
+    'correct', v_correct,
+    'total', v_total,
+    'details', v_details,
+    'progress', jsonb_build_object(
+      'reviewed_at', v_progress.reviewed_at,
+      'attempt_count', v_progress.attempt_count,
+      'last_score', v_progress.last_score,
+      'best_score', v_progress.best_score,
+      'updated_at', v_progress.updated_at
+    )
+  );
+end;
+$$;
+
+alter function public.submit_quiz_attempt(uuid, jsonb) owner to postgres;
+revoke all on function public.submit_quiz_attempt(uuid, jsonb) from public, anon;
+grant execute on function public.submit_quiz_attempt(uuid, jsonb) to authenticated;
+
+-- 7) منع الكتابة المباشرة على سجل التقدم من المتصفح.
+-- تُكتب الصفوف الآن عبر الدالتين الآمنتين أعلاه فقط.
+drop policy if exists "lesson progress insert own" on public.lesson_progress;
+drop policy if exists "lesson progress update own" on public.lesson_progress;
+revoke insert, update, delete on table public.lesson_progress from anon, authenticated;
+grant select on table public.lesson_progress to authenticated;
+
+-- 8) توحيد قيم شعبة السنة الأولى مع أزرار اختيار المسار.
+update public.profiles
+set stream = 'جذع مشترك علوم وتكنولوجيا'
+where level = 'الأولى ثانوي' and stream = 'علوم وتكنولوجيا';
+
+update public.profiles
+set stream = 'جذع مشترك آداب'
+where level = 'الأولى ثانوي' and stream = 'آداب';
+
+update public.study_resources
+set stream = 'جذع مشترك علوم وتكنولوجيا'
+where level = 'الأولى ثانوي' and stream = 'علوم وتكنولوجيا';
+
+update public.study_resources
+set stream = 'جذع مشترك آداب'
+where level = 'الأولى ثانوي' and stream = 'آداب';
+
+comment on column public.study_resources.questions is
+  'Legacy questions kept for admin editing. Students must read quiz data through get_quiz_questions(); never expose correct answers in this JSON column.';
+
+notify pgrst, 'reload schema';
+
+commit;

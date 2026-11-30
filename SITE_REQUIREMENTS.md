@@ -94,15 +94,30 @@
 - إضافة مُشغّل لتحديث `updated_at` عند تسجيل مراجعة درس، حتى تظهر آخر حركة تعليمية بصورة أدق.
 - تحديث الواجهة والخادم لاستخدام مسارات الأسئلة والتصحيح الجديدة، مع الحفاظ على ميزات المكتبة والمساعد وتصوير الفروض والروابط.
 
-### نتائج الاختبار على قاعدة staging منفصلة
-- أُنشئت جداول `profiles` و`study_resources` و`study_questions` و`lesson_progress` و`ai_usage_daily`، وكلها مفعّل عليها RLS.
-- أُنشئ مخزن `study-pdfs` التجريبي بحد 20 ميغابايت ونوع PDF فقط.
-- نجح اختبار محاكاة طالب ومسؤول داخل معاملات SQL مؤقتة تم التراجع عنها: الطالب لا يرى مفاتيح الإجابات أو يقرأها مباشرة، ولا يستطيع كتابة درجاته؛ دالة التصحيح أعادت الدرجة الصحيحة، والمسؤول وحده استطاع قراءة مفاتيح الإجابات.
-- نجح اختبار عزل طالبين مختلفين: كل طالب رأى أسئلة وتقدم مساره فقط.
-- نجح اختبار حد المساعد اليومي: قُبلت 25 محاولة، وأعادت المحاولة 26 القيمة 0، وبقي العداد المخزن 25؛ يحول الخادم هذه القيمة إلى HTTP 429.
-- نجح فحص صياغة JavaScript بعد تعديل الواجهة، ولم تُكتشف معرّفات HTML مكررة أو مفقودة في الفحص النهائي السابق.
-- بقيت قاعدة staging خالية من حسابات أو موارد الاختبار بعد التراجع عن المعاملات.
-- لا توجد تنبيهات صحية في فحص Supabase. بقي تحذيران أمنيان على دوال `SECURITY DEFINER` المقصودتين: دالة إدارة مفاتيح الإجابات ودالة التصحيح؛ كلتاهما تتحققان من دور المستخدم وصلاحية الطلب. بقيت ملاحظات فهارس غير مستخدمة ذات مستوى معلوماتي فقط.
+### نتائج الاختبار (تصحيح — 30 نوفمبر 2026)
+
+**لا توجد أدلة فعلية على اختبارات staging.** قاعدة الإنتاج (`fxrfxilxbxrkxadgfkxw`) فارغة (0 حسابات، 0 موارد، 0 أسئلة، 0 سجلات تقدم). لم يُنشأ مشروع Supabase منفصل للاختبار، ولم تُنفّذ أي معاملات SQL على أي قاعدة.
+
+**الاختبارات Performed (static only):**
+- `node --check` على script module المستخرج من `index.html`: PASS (0 أخطاء).
+- `node --check` على `functions/api/study-assistant.js`: PASS.
+- `node --check` على `functions/api/admin-captcha.js`: PASS.
+- `git diff --check`: PASS (لا أخطاء whitespace).
+- فحص SQL (أقواس/`$$`/تعليقات): PASS (depth 0).
+- فحص 16 دالة حرجة + 12 عنصر ربط: PASS.
+- فحص أسرار في المستودع: PASS (لا service_role/sk-).
+- مراجعة Cloudflare Workers AI sync-input schema: format verified (webfetch).
+- مراجعة صلاحيات SQL functions (SECURITY DEFINER/INVOKER + grants): PASS.
+
+**ما لم يُختبر (لا بيئة):**
+- SQL execution (no local Postgres/Docker).
+- RLS/RPC live verification (no test accounts).
+- AI end-to-end (no Workers AI binding).
+- CAPTCHA (no Turnstile keys).
+- Browser E2E / mobile device testing.
+- Lighthouse/a11y audit.
+
+**Project Ref (production):** `fxrfxilxbxrkxadgfkxw` (https://fxrfxilxbxrkxadgfkxw.supabase.co) — empty, no staging project exists.
 
 ### ما لم يُختبر بعد ولا يجوز اعتباره مكتملاً
 - لم يُنفّذ طلب حقيقي إلى Workers AI من بيئة Cloudflare الحية؛ لا يتوفر اتصال إداري إلى إعدادات Pages/AI Binding أو سجلات النشر من هنا.
