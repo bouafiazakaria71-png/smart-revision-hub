@@ -32,7 +32,7 @@
 
 ## وظائف المسؤول المطلوب الحفاظ عليها
 
-- الدخول إلى /admin/ بحساب يحمل دور admin في قاعدة البيانات. CAPTCHA معطل مؤقتاً للاختبار بواسطة `ADMIN_CAPTCHA_ENABLED=false`؛ لا تحذف ملفات Turnstile، ويُعاد تفعيله لاحقاً بعد إعداد المفاتيح.
+- الدخول إلى /admin/ يتطلب حسابًا يحمل دور admin. في فرع Preview تم تفعيل Turnstile (`ADMIN_CAPTCHA_ENABLED=true`) بعد تسجيل دخول المسؤول؛ لا يُفتح القسم الإداري قبل نجاح التحقق. Production لا يُفعّل قبل ضبط السر واختبار التحقق.
 - إضافة الدروس والملخصات والتمارين والحوليات، ورفع ملفات PDF حتى 20 ميغابايت، وتحديد المادة والمستوى والشعبة والوصف.
 - إرفاق رابط فيديو شرح بالمورد. **رفع ملفات فيديو مباشرة إلى تخزين المنصة غير مدعوم حالياً**؛ الموجود هو حقل رابط فيديو.
 - تعديل الموارد وحذفها، وإضافة الأسئلة التدريبية المستقلة وربطها بالدرس، وتعديل الأسئلة وحذفها.
@@ -66,7 +66,7 @@
 3. تفعيل Google Provider في Supabase وإضافة Redirect URLs الصحيحة قبل إعلان تسجيل Google جاهزاً.
 4. ضبط تأكيد البريد وخدمة SMTP وعناوين العودة في Supabase.
 5. تفعيل Leaked Password Protection في Supabase؛ فحص الأمان الأخير أظهر أن هذا الخيار غير مفعّل.
-6. إعداد مفاتيح Cloudflare Turnstile لاحقاً، ثم تحويل `ADMIN_CAPTCHA_ENABLED` إلى `true` بعد التحقق.
+6. Site Key مضبوط في فرع Preview و`ADMIN_CAPTCHA_ENABLED=true`. يجب تأكيد `TURNSTILE_SECRET_KEY` في Cloudflare Preview وإكمال اختبار بشري؛ ولا يُفعّل Production قبل إضافة السر إلى بيئته.
 7. اختبار وظائف الموقع الحية على المتصفحات الفعلية؛ فوجود الكود في GitHub لا يثبت أن آخر نسخة نُشرت بنجاح.
 
 ## حدود تقنية معلنة حالياً
@@ -113,7 +113,7 @@
 - SQL execution (no local Postgres/Docker).
 - RLS/RPC live verification (no test accounts).
 - AI end-to-end (no Workers AI binding).
-- CAPTCHA (no Turnstile keys).
+- CAPTCHA: static code review only; Site Key is set and Preview code flag is enabled, but live human verification and the Preview Secret binding are not confirmed.
 - Browser E2E / mobile device testing.
 - Lighthouse/a11y audit.
 
@@ -124,7 +124,7 @@
 - لم يُختبر تسجيل الدخول الفعلي أو استعادة البريد أو Google OAuth بحسابات حقيقية. اختبارات قاعدة البيانات السابقة محاكاة لصلاحيات JWT وليست حسابات قابلة لتسجيل الدخول.
 - لم تُنفذ اختبارات Lighthouse أو Safari/Firefox أو حمل المكتبة الكبيرة.
 - فحص مشروع الإنتاج السابق أظهر أن خيار Leaked Password Protection غير مفعّل. لم أغيّر إعدادات Auth؛ يلزم تفعيله في Supabase Auth قبل فتح التسجيل للجميع.
-- Turnstile ما زال معطلاً مؤقتاً كما قرر المستخدم سابقاً؛ لا تُفعّله قبل توفير مفاتيحه واختباره.
+- Turnstile مفعّل في كود فرع Preview فقط؛ لم يثبت الاختبار البشري الحي أو إعداد السر في Cloudflare، وProduction لم يُفعّل.
 
 **حالة النشر:** التعديلات محفوظة في فرع المراجعة فقط. لا تعتبر النسخة الحية محدثة حتى تكتمل مراجعة هذا الفرع ودمجه واعتماد نشر Cloudflare واختبار الموقع الحي. ملف `config.js` لم يتغير ويشير إلى مشروع Supabase الإنتاجي؛ لذلك أي معاينة Cloudflare لهذا الفرع قد تتصل بالإنتاج. لا تستخدم معاينة الفرع في رفع محتوى أو إنشاء حسابات أو إجراء اختبارات تغيّر بيانات الإنتاج. اختبار staging الذي أُجري هنا كان عبر قاعدة البيانات مباشرةً بمعاملات مؤقتة تم التراجع عنها، وليس عبر واجهة المتصفح.
 
