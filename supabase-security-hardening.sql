@@ -2,7 +2,6 @@
 -- Run after supabase-schema.sql, supabase-lesson-quiz-upgrade.sql,
 -- and supabase-student-analytics-upgrade.sql.
 -- Admin authorization relies on the protected profiles.role value.
--- The admin portal additionally verifies Cloudflare Turnstile server-side to deter automated access.
 
 BEGIN;
 
