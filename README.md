@@ -170,9 +170,10 @@
 
 ### فصل بيئات المعاينة والإنتاج
 
-- استخدم **مشروع Supabase منفصلاً** لنسخ Preview of Cloudflare Pages، ومتغيرات Cloudflare منفصلة (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`).
-- `config.js` يحتوي عنوان Supabase العام وPublishable Key فقط؛ لا تضع `service_role` أو أي سر في المستودع.
-- `_headers` يسمح بـ `https://*.supabase.co` و`wss://*.supabase.co` لدعم بيئات Supabase المتعددة.
+- فرع المراجعة `release-hardening-2026-11-28` يستخدم مشروع Supabase منفصلاً للمعاينة: `ltpsfztozzaynerdmloh`. تم التحقق من أن المشروع نشط، وأن جداول المنصة الخمسة موجودة مع تفعيل RLS، وأنه لا يحتوي حالياً على مستخدمين أو موارد أو أسئلة أو تقدم.
+- `config.js` في فرع المراجعة يشير إلى مشروع المعاينة ويحتوي Publishable Key عاماً فقط. أما `main` فيبقى مرتبطاً بمشروع الإنتاج `fxrfxilxbxrkxadgfkxw`.
+- دالة `functions/api/study-assistant.js` تقرأ `SUPABASE_URL` و`SUPABASE_PUBLISHABLE_KEY` من Cloudflare Pages environment، لذلك يجب مطابقة متغيرات **Preview** مع مشروع المعاينة، ومتغيرات **Production** مع مشروع الإنتاج. لم يتم التحقق بعد من قيم/وجود متغيرات Cloudflare.
+- `_headers` يسمح بـ `https://*.supabase.co` و`wss://*.supabase.co` لدعم بيئات Supabase المتعددة. لا تضع `service_role` أو أي سر في المستودع.
 
 **إعدادات إضافية مطلوبة في لوحة Supabase قبل الإطلاق:** فعّل Email confirmation، وLeaked Password Protection، وحدد الحد الأدنى لكلمة المرور 12 حرفاً أو أكثر، وراجع حدود Auth وCAPTCHA وSMTP. هذه الإعدادات لا تُدار من ملفات الموقع وحدها.
 
