@@ -96,7 +96,8 @@
 
 ### نتائج الاختبار (تصحيح — 30 نوفمبر 2026)
 
-**لا توجد أدلة فعلية على اختبارات staging.** قاعدة الإنتاج (`fxrfxilxbxrkxadgfkxw`) فارغة (0 حسابات، 0 موارد، 0 أسئلة، 0 سجلات تقدم). لم يُنشأ مشروع Supabase منفصل للاختبار، ولم تُنفّذ أي معاملات SQL على أي قاعدة.
+**تم التحقق من وجود مشروع Supabase منفصل للمعاينة** (`ltpsfztozzaynerdmloh`، الحالة ACTIVE_HEALTHY). بعد تطبيق الترحيل الإضافي `align_quiz_rpc_contract_with_frontend` أصبح عدد الترحيلات فيه 10، وتوجد الجداول الخمسة مع RLS مفعّل. لا توجد فيه حسابات Auth أو موارد أو أسئلة أو سجلات تقدم؛ ويوجد bucket باسم `study-pdfs` مضبوطاً على القراءة العامة.
+**حالة الإنتاج مختلفة:** المشروع `fxrfxilxbxrkxadgfkxw` يحتوي حساب Auth واحداً وملف profile واحداً، و0 موارد و0 أسئلة و0 سجلات تقدم، وصفّين في `ai_usage_daily`. لم تُشغّل أي ترحيلات جديدة على الإنتاج.
 
 **الاختبارات Performed (static only):**
 - `node --check` على script module المستخرج من `index.html`: PASS (0 أخطاء).
@@ -117,7 +118,7 @@
 - Browser E2E / mobile device testing.
 - Lighthouse/a11y audit.
 
-**Project Ref (production):** `fxrfxilxbxrkxadgfkxw` (https://fxrfxilxbxrkxadgfkxw.supabase.co) — empty, no staging project exists.
+**Project refs:** Production `fxrfxilxbxrkxadgfkxw`; Preview/Staging `ltpsfztozzaynerdmloh`. The review branch config now points to the Preview/Staging ref. Cloudflare Function environment variables still require a separate Preview-vs-Production check.
 
 ### ما لم يُختبر بعد ولا يجوز اعتباره مكتملاً
 - لم يُنفّذ طلب حقيقي إلى Workers AI من بيئة Cloudflare الحية؛ لا يتوفر اتصال إداري إلى إعدادات Pages/AI Binding أو سجلات النشر من هنا.
@@ -126,7 +127,7 @@
 - فحص مشروع الإنتاج السابق أظهر أن خيار Leaked Password Protection غير مفعّل. لم أغيّر إعدادات Auth؛ يلزم تفعيله في Supabase Auth قبل فتح التسجيل للجميع.
 - Turnstile مفعّل في كود فرع Preview فقط؛ لم يثبت الاختبار البشري الحي أو إعداد السر في Cloudflare، وProduction لم يُفعّل.
 
-**حالة النشر:** التعديلات محفوظة في فرع المراجعة فقط. لا تعتبر النسخة الحية محدثة حتى تكتمل مراجعة هذا الفرع ودمجه واعتماد نشر Cloudflare واختبار الموقع الحي. ملف `config.js` لم يتغير ويشير إلى مشروع Supabase الإنتاجي؛ لذلك أي معاينة Cloudflare لهذا الفرع قد تتصل بالإنتاج. لا تستخدم معاينة الفرع في رفع محتوى أو إنشاء حسابات أو إجراء اختبارات تغيّر بيانات الإنتاج. اختبار staging الذي أُجري هنا كان عبر قاعدة البيانات مباشرةً بمعاملات مؤقتة تم التراجع عنها، وليس عبر واجهة المتصفح.
+**حالة النشر:** التعديلات محفوظة في فرع المراجعة فقط. Cloudflare أبلغ عن نجاح Preview للبناء قبل تعديل `config.js` الأخير؛ يلزم انتظار/التحقق من إعادة البناء بعد تحويل إعدادات الواجهة إلى مشروع المعاينة. لا تدمج ولا تنشر Production الآن. إعدادات Worker الخاصة بالمساعد في Cloudflare Preview يجب أن تشير أيضاً إلى مشروع المعاينة، وإلا قد تفشل طلبات AI أو تستخدم مشروعاً غير مقصود. لا توجد حسابات اختبار في staging حتى الآن؛ لذلك لم يُختبر تسجيل الدخول أو الـRPCs مع مستخدمين حقيقيين.
 
 ## قائمة اختبار قبل اعتبار أي إصدار ناجحاً
 
