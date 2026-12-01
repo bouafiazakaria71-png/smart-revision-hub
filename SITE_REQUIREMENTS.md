@@ -32,7 +32,7 @@
 
 ## وظائف المسؤول المطلوب الحفاظ عليها
 
-- الدخول إلى /admin/ يتطلب حسابًا يحمل دور admin. في فرع Preview تم تفعيل Turnstile (`ADMIN_CAPTCHA_ENABLED=true`) بعد تسجيل دخول المسؤول؛ لا يُفتح القسم الإداري قبل نجاح التحقق. Production لا يُفعّل قبل ضبط السر واختبار التحقق.
+- الدخول إلى `/admin/` يتطلب حساباً مسجلاً يحمل دور `admin` المعتمد في قاعدة البيانات؛ لا توجد خطوة تحقق بشري إضافية.
 - إضافة الدروس والملخصات والتمارين والحوليات، ورفع ملفات PDF حتى 20 ميغابايت، وتحديد المادة والمستوى والشعبة والوصف.
 - إرفاق رابط فيديو شرح بالمورد. **رفع ملفات فيديو مباشرة إلى تخزين المنصة غير مدعوم حالياً**؛ الموجود هو حقل رابط فيديو.
 - تعديل الموارد وحذفها، وإضافة الأسئلة التدريبية المستقلة وربطها بالدرس، وتعديل الأسئلة وحذفها.
@@ -66,8 +66,7 @@
 3. تفعيل Google Provider في Supabase وإضافة Redirect URLs الصحيحة قبل إعلان تسجيل Google جاهزاً.
 4. ضبط تأكيد البريد وخدمة SMTP وعناوين العودة في Supabase.
 5. تفعيل Leaked Password Protection في Supabase؛ فحص الأمان الأخير أظهر أن هذا الخيار غير مفعّل.
-6. Site Key مضبوط في فرع Preview و`ADMIN_CAPTCHA_ENABLED=true`. يجب تأكيد `TURNSTILE_SECRET_KEY` في Cloudflare Preview وإكمال اختبار بشري؛ ولا يُفعّل Production قبل إضافة السر إلى بيئته.
-7. اختبار وظائف الموقع الحية على المتصفحات الفعلية؛ فوجود الكود في GitHub لا يثبت أن آخر نسخة نُشرت بنجاح.
+6. اختبار وظائف الموقع الحية على المتصفحات الفعلية؛ فوجود الكود في GitHub لا يثبت أن آخر نسخة نُشرت بنجاح.
 
 ## حدود تقنية معلنة حالياً
 
@@ -102,7 +101,6 @@
 **الاختبارات Performed (static only):**
 - `node --check` على script module المستخرج من `index.html`: PASS (0 أخطاء).
 - `node --check` على `functions/api/study-assistant.js`: PASS.
-- `node --check` على `functions/api/admin-captcha.js`: PASS.
 - `git diff --check`: PASS (لا أخطاء whitespace).
 - فحص SQL (أقواس/`$$`/تعليقات): PASS (depth 0).
 - فحص 16 دالة حرجة + 12 عنصر ربط: PASS.
@@ -114,7 +112,7 @@
 - SQL execution (no local Postgres/Docker).
 - RLS/RPC live verification (no test accounts).
 - AI end-to-end (no Workers AI binding).
-- CAPTCHA: static code review only; Site Key is set and Preview code flag is enabled, but live human verification and the Preview Secret binding are not confirmed.
+- اختبار التحقق البشري غير مطلوب؛ تم حذف تكامله من ملفات الموقع.
 - Browser E2E / mobile device testing.
 - Lighthouse/a11y audit.
 
@@ -125,7 +123,7 @@
 - لم يُختبر تسجيل الدخول الفعلي أو استعادة البريد أو Google OAuth بحسابات حقيقية. اختبارات قاعدة البيانات السابقة محاكاة لصلاحيات JWT وليست حسابات قابلة لتسجيل الدخول.
 - لم تُنفذ اختبارات Lighthouse أو Safari/Firefox أو حمل المكتبة الكبيرة.
 - فحص مشروع الإنتاج السابق أظهر أن خيار Leaked Password Protection غير مفعّل. لم أغيّر إعدادات Auth؛ يلزم تفعيله في Supabase Auth قبل فتح التسجيل للجميع.
-- Turnstile مفعّل في كود فرع Preview فقط؛ لم يثبت الاختبار البشري الحي أو إعداد السر في Cloudflare، وProduction لم يُفعّل.
+- تم حذف تكامل التحقق البشري من نسخة المعاينة؛ تعتمد حماية الإدارة على تسجيل الدخول ودور `admin` وسياسات RLS.
 
 **حالة النشر:** التعديلات محفوظة في فرع المراجعة فقط. Cloudflare أبلغ عن نجاح Preview للبناء قبل تعديل `config.js` الأخير؛ يلزم انتظار/التحقق من إعادة البناء بعد تحويل إعدادات الواجهة إلى مشروع المعاينة. لا تدمج ولا تنشر Production الآن. إعدادات Worker الخاصة بالمساعد في Cloudflare Preview يجب أن تشير أيضاً إلى مشروع المعاينة، وإلا قد تفشل طلبات AI أو تستخدم مشروعاً غير مقصود. لا توجد حسابات اختبار في staging حتى الآن؛ لذلك لم يُختبر تسجيل الدخول أو الـRPCs مع مستخدمين حقيقيين.
 

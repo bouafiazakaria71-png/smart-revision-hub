@@ -248,8 +248,6 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 @media(max-width:760px){.studentAnalyticsStats{grid-template-columns:repeat(2,minmax(0,1fr))}.studentDetailStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.studentAnalyticsStats{gap:7px}.studentMetric{padding:11px}.studentMetric strong{font-size:21px}}
 
-/* حماية المسؤول عبر Cloudflare Turnstile */
-.adminSecurityGate{padding-top:20px;max-width:820px}.adminSecurityCard{display:grid;gap:14px;padding:clamp(20px,4vw,34px);border-color:#66e0c255;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 92%,#154a48),var(--panel2));box-shadow:0 20px 60px #0004}.adminSecurityIcon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:#66e0c21c}.adminSecurityCard h2{margin:8px 0;font-size:26px}.adminSecurityCard p{margin:4px 0;color:var(--muted)}.adminCaptchaArea{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px}.adminCaptchaWidget{min-height:66px;max-width:100%;display:flex;align-items:center}.adminCaptchaActions{display:flex;gap:9px;flex-wrap:wrap}.adminSecurityCard .helpText{line-height:1.8}
 /* أداة تصوير الفرض والحل بالاعتماد على مراجع المكتبة */
 .examFeature{display:flex;flex-direction:column;gap:10px;transition:transform .22s,border-color .22s,box-shadow .22s}
 .examFeature:hover{transform:translateY(-4px);border-color:#66e0c388;box-shadow:0 18px 42px #0003}
@@ -435,25 +433,7 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
     <div class="examResult hide" id="examResult" aria-live="polite"><h3>حل الفرض وشرح الإجابات</h3><div class="examAnswer" id="examAnswer"></div></div>
   </div>
 </section>
-<section class="wrap section adminSecurityGate hide" id="adminSecurityGate" aria-labelledby="adminSecurityTitle">
-  <div class="card adminSecurityCard">
-    <div class="adminSecurityIcon" aria-hidden="true">✓</div>
-    <div>
-      <span class="tag">تحقق بشري</span>
-      <h2 id="adminSecurityTitle">تأكيد أنك لست روبوتًا</h2>
-      <p id="adminSecurityMessage">أكمل اختبار التحقق لفتح لوحة المسؤول.</p>
-    </div>
-    <div class="adminCaptchaArea">
-      <div id="adminCaptchaWidget" class="adminCaptchaWidget" aria-label="اختبار التحقق البشري"></div>
-      <p class="helpText" id="adminCaptchaStatus" aria-live="polite">جارٍ تجهيز اختبار التحقق...</p>
-      <div class="adminCaptchaActions">
-        <button class="btn primary" type="button" id="adminCaptchaVerifyBtn" disabled>تحقق وافتح لوحة المسؤول</button>
-        <button class="btn ghost" type="button" id="adminCaptchaRetryBtn">إعادة المحاولة</button>
-      </div>
-    </div>
-    <p class="helpText">تُستخدم هذه الخطوة لمنع الدخول الآلي. تبقى كلمة مرور حساب المسؤول مطلوبة، ولا تُعرض كلمات المرور في لوحة متابعة الطلاب.</p>
-  </div>
-</section>
+
 <section class="wrap section adminPanel hide" id="adminPanel">
   <div class="sectionHead"><div><h2>لوحة مسؤول المنصة</h2><p>إدارة المحتوى التعليمي ومراجعة حسابات الطلاب.</p></div><span class="tag">صلاحيات مسؤول</span></div>
   <div class="sectionHead"><div><h3 style="margin:0">إضافة المحتوى إلى المكتبة</h3><p>اختر القسم أولاً. بعد ذلك أدخل بيانات المحتوى وارفع ملف PDF.</p></div></div>
@@ -536,7 +516,7 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY, TURNSTILE_SITE_KEY } from "/config.js?v=20261127-turnstile";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "/config.js?v=20261201-admin-auth-clean";
 const configured = /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes("YOUR_PROJECT") && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes("YOUR_ANON");
 const SUPABASE_HOST=(()=>{try{return new URL(SUPABASE_URL).hostname}catch{return ""}})();
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
@@ -548,10 +528,8 @@ function isAdminPortal(){
  return /^\/admin\/?$/.test(location.pathname) ||
   (location.pathname==="/" && new URLSearchParams(location.search).get("panel")==="admin");
 }
-let adminCaptchaVerified=false, adminCaptchaUserId=null, adminCaptchaExpiresAt=0, adminCaptchaTimer=null, adminCaptchaWidgetId=null, adminCaptchaToken="", turnstileApiPromise=null, currentProfile=null;
-const ADMIN_CAPTCHA_ENABLED=true; // مفعّل لاختبار Preview. أعد إلى false قبل Production إذا لزم.
-const ADMIN_CAPTCHA_TTL_MS=20*60*1000;
-function hasAdminAccess(){return isAdminPortal() && !!currentUser && currentRole==="admin" && (!ADMIN_CAPTCHA_ENABLED || (adminCaptchaVerified && adminCaptchaUserId===currentUser.id && Date.now()<adminCaptchaExpiresAt))}
+let currentProfile=null;
+function hasAdminAccess(){return isAdminPortal() && !!currentUser && currentRole==="admin"}
 function applyPortalMode(){
  const adminPortal=isAdminPortal();
  document.body.classList.toggle("admin-portal",adminPortal);
@@ -615,7 +593,7 @@ function updateAccount(user,role="student",profile=null){
   clearExamImage(true);
  }
  if(!user||role!=="admin"||(currentUser&&currentUser.id!==nextUserId)){
-  resetAdminCaptchaState();
+  
  }
  if(nextUserId!==assistantHistoryUserId){
   assistantHistoryUserId=nextUserId;
@@ -631,138 +609,13 @@ function updateAccount(user,role="student",profile=null){
  $("accountAction").textContent=user?"تحديث الملف الشخصي":"تسجيل الدخول";
  const displayName=(profile?.full_name||user?.user_metadata?.full_name||"").trim();
  $("accountTitle").textContent=user?(displayName||user.email):"مساحة التلميذ";
- $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):"تم تسجيل الدخول")):"سجّل الدخول لمزامنة حسابك وبياناتك.";
+  $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?"مسؤول — تسجيل الدخول ناجح":"تم تسجيل الدخول")):"سجّل الدخول لمزامنة حسابك وبياناتك.";
  $("avatar").textContent=user?(displayName||user.email||"م").trim().charAt(0).toUpperCase():"ز";
  $("adminNavLink").classList.add("hide");
  $("adminPanel").classList.toggle("hide",!adminAccess);
- if(!isAdminPortal())$("adminSecurityGate").classList.add("hide");
+ if(!isAdminPortal())
  const welcome=$("adminWelcome");
  if(welcome){welcome.classList.toggle("show",adminAccess);$("adminWelcomeTitle").textContent="مرحباً بك في بوابة المسؤول"}
-}
-function resetAdminCaptchaState(){
-  adminCaptchaVerified=false;adminCaptchaUserId=null;adminCaptchaExpiresAt=0;adminCaptchaToken="";
-  if(adminCaptchaTimer){clearTimeout(adminCaptchaTimer);adminCaptchaTimer=null}
-  const verifyButton=$("adminCaptchaVerifyBtn");if(verifyButton)verifyButton.disabled=true;
-  if(window.turnstile&&adminCaptchaWidgetId!==null){try{window.turnstile.reset(adminCaptchaWidgetId)}catch{}}
-}
-function loadTurnstileApi(){
-  if(window.turnstile?.render)return Promise.resolve(window.turnstile);
-  if(!turnstileApiPromise){
-    turnstileApiPromise=new Promise((resolve,reject)=>{
-      const script=document.createElement("script");
-      script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async=true;script.defer=true;
-      script.onload=()=>window.turnstile?.render?resolve(window.turnstile):reject(new Error("Turnstile did not initialize"));
-      script.onerror=()=>reject(new Error("Turnstile script could not load"));
-      document.head.appendChild(script);
-    }).catch(error=>{turnstileApiPromise=null;throw error});
-  }
-  return turnstileApiPromise;
-}
-async function renderAdminCaptchaWidget(forceReset=false){
-  const status=$("adminCaptchaStatus"),verifyButton=$("adminCaptchaVerifyBtn");
-  if(!TURNSTILE_SITE_KEY||TURNSTILE_SITE_KEY.includes("REPLACE_WITH")){
-    status.textContent="إعداد CAPTCHA غير مكتمل: أضف Site Key في ملف config.js، وأضف Secret Key في إعدادات Cloudflare Pages.";
-    verifyButton.disabled=true;
-    return;
-  }
-  try{
-    const api=await loadTurnstileApi();
-    if(adminCaptchaWidgetId!==null){
-      if(forceReset)api.reset(adminCaptchaWidgetId);
-      return;
-    }
-    status.textContent="أكمل اختبار التحقق الظاهر أدناه.";
-    adminCaptchaWidgetId=api.render($("adminCaptchaWidget"),{
-      sitekey:TURNSTILE_SITE_KEY,
-      action:"admin_access",
-      theme:"auto",
-      callback:token=>{
-        adminCaptchaToken=token;
-        status.textContent="اكتمل الاختبار. اضغط زر التحقق لفتح لوحة المسؤول.";
-        verifyButton.disabled=false;
-      },
-      "expired-callback":()=>{
-        adminCaptchaToken="";
-        verifyButton.disabled=true;
-        status.textContent="انتهت صلاحية الاختبار. أعد المحاولة.";
-      },
-      "error-callback":()=>{
-        adminCaptchaToken="";
-        verifyButton.disabled=true;
-        status.textContent="تعذر تحميل اختبار التحقق. افحص الاتصال ثم اضغط «إعادة المحاولة».";
-      }
-    });
-  }catch(error){
-    console.error("Turnstile widget",error);
-    status.textContent="تعذر تشغيل خدمة CAPTCHA. افحص اتصال الإنترنت وإعدادات Cloudflare ثم أعد المحاولة.";
-    verifyButton.disabled=true;
-  }
-}
-async function prepareAdminCaptcha(){
-  if(adminCaptchaVerified&&adminCaptchaUserId===currentUser?.id&&Date.now()<adminCaptchaExpiresAt)return true;
-  resetAdminCaptchaState();
-  $("adminPanel").classList.add("hide");
-  $("adminWelcome").classList.remove("show");
-  $("adminSecurityGate").classList.remove("hide");
-  $("adminSecurityMessage").textContent="للوصول إلى أدوات الإدارة وبيانات الطلاب، أكمل اختبار التحقق البشري.";
-  await renderAdminCaptchaWidget();
-  return false;
-}
-async function verifyAdminCaptcha(){
-  if(!currentUser||currentRole!=="admin"||!isAdminPortal())return toast("سجّل الدخول بحساب المسؤول أولاً.");
-  const token=adminCaptchaToken;
-  if(!token)return toast("أكمل اختبار CAPTCHA أولاً.");
-  const button=$("adminCaptchaVerifyBtn");button.disabled=true;
-  try{
-    const response=await fetch("/api/admin-captcha",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({token})
-    });
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok||!result.success)throw new Error(result.error==="captcha_not_configured"?"إعداد CAPTCHA غير مكتمل في Cloudflare.":"لم يقبل الخادم اختبار التحقق. أعد المحاولة.");
-    adminCaptchaVerified=true;
-    adminCaptchaUserId=currentUser.id;
-    adminCaptchaExpiresAt=Date.now()+ADMIN_CAPTCHA_TTL_MS;
-    adminCaptchaToken="";
-    $("adminSecurityGate").classList.add("hide");
-    if(adminCaptchaTimer)clearTimeout(adminCaptchaTimer);
-    adminCaptchaTimer=setTimeout(async()=>{
-      resetAdminCaptchaState();
-      $("adminPanel").classList.add("hide");
-      $("adminWelcome").classList.remove("show");
-      $("adminSecurityGate").classList.remove("hide");
-      $("adminSecurityMessage").textContent="انتهت مدة التحقق. أكمل الاختبار مرة أخرى للمتابعة.";
-      if(window.turnstile&&adminCaptchaWidgetId!==null)window.turnstile.reset(adminCaptchaWidgetId);
-      $("adminCaptchaStatus").textContent="أكمل اختبار التحقق الظاهر أدناه.";
-      await renderAdminCaptchaWidget();
-      handleAdminRoute();
-    },ADMIN_CAPTCHA_TTL_MS);
-    updateAccount(currentUser,currentRole,currentProfile);
-    handleAdminRoute();
-    await loadStudents();
-    await loadLessonProgress();
-    toast("تم التحقق بنجاح. لوحة المسؤول متاحة الآن.");
-  }catch(error){
-    console.error("admin CAPTCHA verification",error);
-    adminCaptchaToken="";
-    button.disabled=true;
-    if(window.turnstile&&adminCaptchaWidgetId!==null)window.turnstile.reset(adminCaptchaWidgetId);
-    toast(error.message||"تعذر التحقق. حاول مجدداً.");
-  }
-}
-async function retryAdminCaptcha(){
-  adminCaptchaToken="";
-  $("adminCaptchaVerifyBtn").disabled=true;
-  $("adminCaptchaStatus").textContent="جارٍ إعادة تجهيز اختبار التحقق...";
-  if(window.turnstile&&adminCaptchaWidgetId!==null){
-    window.turnstile.reset(adminCaptchaWidgetId);
-    return;
-  }
-  turnstileApiPromise=null;
-  adminCaptchaWidgetId=null;
-  await renderAdminCaptchaWidget();
 }
 function syncStudyPathUI(){
  document.querySelectorAll("[data-level]").forEach(b=>{
@@ -785,11 +638,7 @@ async function loadProfile(user){
  if(error)console.warn("profile",error.message);
  if(data){profile=data;role=data.role||"student"}
  currentUser=user;currentRole=role;currentProfile=profile;
- if(isAdminPortal()&&role==="admin"&&ADMIN_CAPTCHA_ENABLED){
-  await prepareAdminCaptcha();
- }else{
-  resetAdminCaptchaState();
- }
+ 
  if(role==="student"){
   selectedLevel=profile?.level||"";selectedStream=profile?.stream||"";syncStudyPathUI();
  }
@@ -803,13 +652,13 @@ function handleAdminRoute(){
  applyPortalMode();
  if(!isAdminPortal()){
   $("adminPanel").classList.add("hide");
-  $("adminSecurityGate").classList.add("hide");
+  
   $("adminWelcome").classList.remove("show");
   return;
  }
  if(!currentUser){
   $("adminPanel").classList.add("hide");
-  $("adminSecurityGate").classList.add("hide");
+  
   $("adminWelcome").classList.remove("show");
   openAuth("login");
   return;
@@ -822,11 +671,11 @@ function handleAdminRoute(){
  if(!hasAdminAccess()){
   $("adminPanel").classList.add("hide");
   $("adminWelcome").classList.remove("show");
-  $("adminSecurityGate").classList.remove("hide");
-  $("adminSecurityGate").scrollIntoView({behavior:"smooth",block:"start"});
+  
+  
   return;
  }
- $("adminSecurityGate").classList.add("hide");
+ 
  $("adminPanel").classList.remove("hide");
  $("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1478,7 +1327,7 @@ $("themeBtn").addEventListener("click",()=>{document.documentElement.classList.t
 if(localStorage.getItem("rr-theme")==="light"){document.documentElement.classList.add("light");$("themeBtn").textContent="☾"}
 $("themeBtn").setAttribute("aria-pressed",String(document.documentElement.classList.contains("light")));
 $("menuBtn").addEventListener("click",()=>{const open=$("navlinks").classList.toggle("open");$("menuBtn").setAttribute("aria-expanded",String(open))});document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>{$("navlinks").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false")}));
-$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("levels").scrollIntoView({behavior:"smooth"}));$("accountAction").addEventListener("click",()=>openAuth("login"));$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();toast("تم تسجيل الخروج.")}});
+$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("levels").scrollIntoView({behavior:"smooth"}));$("accountAction").addEventListener("click",()=>openAuth("login"));$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{toast("تم تسجيل الخروج.")}});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>modal(b.dataset.close,false)));document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)modal(m.id,false)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>modal(m.id,false))});
 document.addEventListener("keydown",e=>{
  if(e.key!=="Tab")return;
@@ -1543,8 +1392,6 @@ $("resourceGrid").addEventListener("click",async e=>{
  if(edit){const r=resources.find(x=>x.id===edit.dataset.editResource);if(r)openResourceEditor(r);return}
  if(del){if(!hasAdminAccess()||!confirm("هل أنت متأكد من حذف هذا المورد؟"))return;const {error}=await supabase.from("study_resources").delete().eq("id",del.dataset.deleteResource);if(error)return toast("تعذر الحذف: "+error.message);toast("تم حذف المورد.");await loadResources();return}
 });
-$("adminCaptchaVerifyBtn").addEventListener("click",verifyAdminCaptcha);
-$("adminCaptchaRetryBtn").addEventListener("click",retryAdminCaptcha);
 $("refreshStudentsBtn").addEventListener("click",loadStudents);
 $("studentGrid").addEventListener("click",async e=>{
  const details=e.target.closest("[data-view-student]");

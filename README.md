@@ -86,22 +86,15 @@
 - الواجهة تستخدم المفتاح العام فقط. المفتاح العام ليس سرًا، لكن يجب حماية البيانات بسياسات RLS.
 - لا تضع أبدًا `service_role` أو مفاتيح مزوّد الذكاء الاصطناعي في `index.html` أو `config.js`.
 - بيانات الطالب وسجلات تقدمه مقيدة بسياسات RLS؛ يقرأ الطالب بياناته فقط، وتُمنح صلاحيات الإدارة لحساب يحمل دور `admin` المحمي داخل قاعدة البيانات.
-- في فرع المراجعة `release-hardening-2026-11-28` تم ضبط Site Key وتفعيل Cloudflare Turnstile لنسخة Preview عبر `ADMIN_CAPTCHA_ENABLED=true`. لا يعني ذلك تفعيل Production؛ يلزم تأكيد Secret Key في بيئة Production وإجراء اختبار بشري ناجح قبل الدمج والنشر.
+- لا توجد خطوة تحقق بشري منفصلة؛ بوابة المسؤول تتطلب تسجيل الدخول ودور `admin`، وتبقى سياسات RLS مسؤولة عن حماية البيانات.
 - لا يستطيع المستخدم تغيير دوره أو بريده من واجهة المتصفح؛ يتطلب تعديل الدور إجراءً إداريًا من SQL Editor.
 - واجهة التسجيل تشترط كلمة مرور من 12 حرفًا على الأقل. أكمِل أيضاً إعداد الحد الأدنى لكلمة المرور ومنع كلمات المرور المسرّبة من لوحة Supabase (Authentication → Settings / Password Security)، لأن تحقق الواجهة وحده ليس حماية خادمية.
 - ملفات `_headers` تضيف ترويسات أمان وسياسة CSP إلى Cloudflare Pages. ملفات PDF في مخزن `study-pdfs` عامة للقراءة حتى يتمكن الطلاب من فتح الدروس؛ ارفع مواد تعليمية عامة فقط ولا ترفع ملفات شخصية أو سرية.
 - دالة `study-assistant` تعمل عبر Cloudflare Pages Function. لا يوضع مفتاح `service_role` أو مفتاح سري لمزوّد الذكاء الاصطناعي في ملفات المتصفح أو GitHub.
 
-## حماية بوابة المسؤول باستخدام Cloudflare Turnstile
 
-أنشئ Widget في Cloudflare Turnstile وحدد اسم المضيف `ali-ibn-abi-talib-smart-revision-hub.pages.dev` (وأي نطاق مخصص تستخدمه لاحقًا). اختر الوضع Managed.
 
-1. انسخ **Site Key** العام إلى المتغير `TURNSTILE_SITE_KEY` في `config.js`؛ هذا المفتاح ليس سريًا.
-2. في **Cloudflare → Workers & Pages → مشروع Pages → Settings → Variables and Secrets** أضف **Secret** باسم `TURNSTILE_SECRET_KEY` وضع فيه **Secret Key** الخاص بالـ Widget. لا تضعه في GitHub أو `config.js`.
-3. أعد نشر فرع `main` بعد ضبط المفتاحين. تتحقق الدالة `functions/api/admin-captcha.js` من الرمز عبر Siteverify، وتتحقق من اسم المضيف واسم الإجراء `admin_access`.
-4. إذا ظهر تنبيه بأن إعداد CAPTCHA غير مكتمل، فتحقق من وجود Site Key في `config.js` وSecret في بيئة Production.
 
-في فرع Preview الحالي، `ADMIN_CAPTCHA_ENABLED=true` وصلاحية التحقق 20 دقيقة. في Production تبقى الميزة غير مفعّلة إلى أن يُضبط `TURNSTILE_SECRET_KEY` في بيئة Production ويُختبر تسجيل دخول المسؤول بنجاح.
 
 ## تشغيل المساعد الذكي عبر Cloudflare
 
@@ -135,7 +128,6 @@
 - `_redirects`: توجيه الزائر إلى بوابة الطلاب والفصل بين مساري الطالب والمسؤول.
 - `_headers`: ترويسات الأمان وسياسة Content Security Policy.
 - `functions/api/study-assistant.js`: المساعد الذكي على خادم Cloudflare Pages.
-- `functions/api/admin-captcha.js`: التحقق الخادمي من Cloudflare Turnstile لبوابة المسؤول.
 - `config.js`: إعدادات Supabase العامة (المفتاح العام فقط).
 - `supabase-schema.sql`: الجداول وسياسات الوصول والتريغرات.
 - `supabase-lesson-quiz-upgrade.sql`: جدول بنك الأسئلة وجدول تقدم الطالب ومحاولاته.
@@ -146,12 +138,8 @@
 
 ## ملاحظات
 
-### بوابة المسؤول واختبار CAPTCHA
 
-- في Preview، بعد تسجيل الدخول بحساب المسؤول المعتمد، يجب إكمال Turnstile قبل فتح `/admin/`. هذا الشرط محصور في بوابة المسؤول ولا يُطبق على حسابات الطلاب.
 - مدة نجاح الاختبار 20 دقيقة داخل التبويب؛ بعدها يظهر الاختبار مرة أخرى.
-- مفتاح Site Key العام يُحفظ في `TURNSTILE_SITE_KEY` داخل `config.js`، بينما Secret Key يبقى سرًا باسم `TURNSTILE_SECRET_KEY` في إعدادات Cloudflare Pages.
-- صلاحيات قاعدة البيانات تتحقق من دور `admin` المحمي؛ CAPTCHA طبقة لتقليل الدخول الآلي ولا تستبدل كلمة المرور أو حماية الجلسة.
 
 ### تحديث أمان قاعدة البيانات
 
@@ -175,7 +163,7 @@
 - دالة `functions/api/study-assistant.js` تقرأ `SUPABASE_URL` و`SUPABASE_PUBLISHABLE_KEY` من Cloudflare Pages environment، لذلك يجب مطابقة متغيرات **Preview** مع مشروع المعاينة، ومتغيرات **Production** مع مشروع الإنتاج. لم يتم التحقق بعد من قيم/وجود متغيرات Cloudflare.
 - `_headers` يسمح بـ `https://*.supabase.co` و`wss://*.supabase.co` لدعم بيئات Supabase المتعددة. لا تضع `service_role` أو أي سر في المستودع.
 
-**إعدادات إضافية مطلوبة في لوحة Supabase قبل الإطلاق:** فعّل Email confirmation، وLeaked Password Protection، وحدد الحد الأدنى لكلمة المرور 12 حرفاً أو أكثر، وراجع حدود Auth وCAPTCHA وSMTP. هذه الإعدادات لا تُدار من ملفات الموقع وحدها.
+**إعدادات إضافية مطلوبة في لوحة Supabase قبل الإطلاق:** فعّل Email confirmation، وLeaked Password Protection، وحدد الحد الأدنى لكلمة المرور 12 حرفاً أو أكثر، وراجع حدود Auth وSMTP. هذه الإعدادات لا تُدار من ملفات الموقع وحدها.
 
 
 - لا تضع بيانات حقيقية أو أسرارًا في المستودع العام.
