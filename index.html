@@ -549,7 +549,7 @@ function isAdminPortal(){
   (location.pathname==="/" && new URLSearchParams(location.search).get("panel")==="admin");
 }
 let adminCaptchaVerified=false, adminCaptchaUserId=null, adminCaptchaExpiresAt=0, adminCaptchaTimer=null, adminCaptchaWidgetId=null, adminCaptchaToken="", turnstileApiPromise=null, currentProfile=null;
-const ADMIN_CAPTCHA_ENABLED=false; // أعدها إلى true بعد ضبط مفاتيح Cloudflare Turnstile.
+const ADMIN_CAPTCHA_ENABLED=true; // مفعّل لاختبار Preview. أعد إلى false قبل Production إذا لزم.
 const ADMIN_CAPTCHA_TTL_MS=20*60*1000;
 function hasAdminAccess(){return isAdminPortal() && !!currentUser && currentRole==="admin" && (!ADMIN_CAPTCHA_ENABLED || (adminCaptchaVerified && adminCaptchaUserId===currentUser.id && Date.now()<adminCaptchaExpiresAt))}
 function applyPortalMode(){
