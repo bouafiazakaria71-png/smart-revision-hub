@@ -285,6 +285,7 @@ declare
   v_resource_level text;
   v_resource_stream text;
   v_total integer := 0;
+  v_answers_count integer := 0;
   v_correct integer := 0;
   v_score integer := 0;
   v_invalid boolean := true;
