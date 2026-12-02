@@ -381,34 +381,555 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 :where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 .srOnly{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @media(max-width:560px){.actions .btn.small{padding:7px 9px}.actions{gap:6px}}
+
+/* ===== هوية «مرصد المعرفة» — طبقة بصرية نهائية فوق المكوّنات الحالية ===== */
+:root{
+  color-scheme:dark;
+  --bg:#06101f;
+  --panel:#0c1d33;
+  --panel2:#11263f;
+  --panel3:#16304e;
+  --line:#223d5b;
+  --line-soft:#1a314c;
+  --text:#f3f7fc;
+  --muted:#a8bad1;
+  --brand:#38d6b4;
+  --brand2:#6aa8ff;
+  --gold:#f1c66d;
+  --gold-deep:#b9842f;
+  --danger:#ff8b95;
+  --ok:#5fe3b6;
+  --shadow:0 24px 70px #010a16a6;
+  --ambient-a:#1b4e7355;
+  --ambient-b:#0d5a4a2e;
+  --grid-line:#9ac9e80a;
+  --glow:0 0 0 4px #38d6b41f;
+}
+:root.light{
+  color-scheme:light;
+  --bg:#f5f7fb;
+  --panel:#ffffff;
+  --panel2:#f0f5fa;
+  --panel3:#e7eef7;
+  --line:#d7e1ec;
+  --line-soft:#e3ebf4;
+  --text:#10233a;
+  --muted:#5a6f88;
+  --brand:#0a7a68;
+  --brand2:#2367bd;
+  --gold:#9a6714;
+  --gold-deep:#7a4f0d;
+  --danger:#b52e41;
+  --ok:#0a7a5e;
+  --shadow:0 20px 55px #16304e1a;
+  --ambient-a:#cfe0f2aa;
+  --ambient-b:#d8efe9aa;
+  --grid-line:#1d4d7a0d;
+  --glow:0 0 0 4px #0a7a6817;
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 84% -12%,var(--ambient-a),transparent 46%),
+    radial-gradient(ellipse at 0% 42%,var(--ambient-b),transparent 38%),
+    linear-gradient(var(--grid-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px),
+    var(--bg);
+  background-size:auto,auto,64px 64px,64px 64px,auto;
+  background-attachment:fixed,fixed,fixed,fixed,fixed;
+  letter-spacing:0;
+}
+h1,h2,h3,h4{font-family:"IBM Plex Sans Arabic",sans-serif;letter-spacing:0}
+::selection{background:#f1c66d4d;color:var(--text)}
+
+/* الترويسة والهوية */
+.topbar{
+  background:color-mix(in srgb,var(--bg) 84%,transparent);
+  border-bottom:1px solid var(--line-soft);
+  box-shadow:inset 0 2px 0 var(--gold),0 12px 34px #020a1414;
+}
+.nav{height:80px}
+.brand{font-size:16.5px;line-height:1.35;gap:13px}
+.brand>span:last-child{display:grid;gap:1px}
+.brand small{font-size:10.5px;letter-spacing:.15px}
+.logo{
+  width:48px;height:48px;border-radius:15px;
+  background:linear-gradient(145deg,#153c5c,#0a2136);
+  border:1px solid #3d6b8e;color:#f1c66d;
+  box-shadow:inset 0 1px 0 #ffffff18,0 10px 26px #020a144d;
+  animation:none;
+}
+.logo svg{width:31px;height:31px;animation:none}
+.logo::before{
+  inset:-3px;border-radius:17px;border-color:#f1c66d7a;
+  animation:logoHalo 7s ease-in-out infinite;
+}
+@keyframes logoHalo{0%,100%{opacity:.28;transform:scale(1)}50%{opacity:.66;transform:scale(1.055)}}
+.navlinks{gap:2px;font-size:13px;font-weight:600;color:var(--muted)}
+.navlinks a{position:relative;padding:9px 11px;border:0;border-radius:9px;background:transparent;transition:color .2s,background .2s}
+.navlinks a::after{content:"";position:absolute;bottom:4px;right:11px;left:11px;height:2px;border-radius:2px;background:var(--gold);transform:scaleX(0);transform-origin:center;transition:transform .22s}
+.navlinks a:hover,.navlinks a:focus-visible{color:var(--text);background:color-mix(in srgb,var(--gold) 7%,transparent);transform:none;outline:none}
+.navlinks a:hover::after,.navlinks a:focus-visible::after{transform:scaleX(1)}
+.actions{gap:9px}
+.btn{
+  padding:11px 18px;border-radius:12px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 92%,transparent);
+  font-size:13.5px;font-weight:600;
+  transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;
+}
+.btn:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--gold) 45%,var(--line));box-shadow:0 10px 24px #020a1324}
+.btn.primary{
+  background:linear-gradient(115deg,var(--brand),#83ecd6);
+  color:#03231e;border:0;
+  box-shadow:0 12px 28px color-mix(in srgb,var(--brand) 26%,transparent);
+}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px color-mix(in srgb,var(--brand) 36%,transparent)}
+.btn.ghost{background:color-mix(in srgb,var(--panel) 55%,transparent)}
+.btn.small{padding:7px 12px;font-size:12.5px}
+.iconbtn{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--panel) 82%,transparent);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.iconbtn:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));transform:translateY(-1px)}
+
+/* البطل */
+.hero{grid-template-columns:1.02fr .98fr;gap:42px;min-height:600px;padding:64px 0 34px;align-items:center;scroll-margin-top:110px}
+.eyebrow{
+  color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--gold) 32%,transparent);
+  padding:7px 14px;font-size:12px;font-weight:700;
+}
+.eyebrowMark{color:var(--brand);font-size:15px}
+.hero h1{
+  font-size:clamp(38px,4.7vw,60px);line-height:1.42;letter-spacing:0;
+  margin:20px 0 16px;font-weight:700;text-wrap:balance;
+}
+.gradient{
+  background:linear-gradient(100deg,var(--gold) 0%,#ffe3a5 48%,var(--brand) 105%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+:root.light .gradient{background:linear-gradient(100deg,#8a5710,#b07a22 48%,#0a7a68);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:17px;line-height:2.05;max-width:56ch;color:var(--muted)}
+.heroBtns{margin-top:27px;gap:12px}
+.heroBtns .btn{min-width:150px}
+.heroMeta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:25px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.heroMeta span{display:inline-flex;align-items:center;gap:8px}
+.heroMeta span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 16%,transparent)}
+.heroArt{position:relative;display:block;min-height:0;padding:18px 0 22px;isolation:isolate;place-items:normal;justify-items:stretch}
+.heroArt::before{content:"";position:absolute;inset:12% 7% 2%;z-index:-1;background:radial-gradient(circle at 55% 45%,color-mix(in srgb,var(--brand) 22%,transparent),transparent 66%);filter:blur(28px)}
+.heroFrame{
+  position:relative;border-radius:30px;overflow:hidden;
+  border:1px solid color-mix(in srgb,#8fc7e8 32%,transparent);
+  background:linear-gradient(150deg,#0f2c47,#0a1e34 55%,#092d35);
+  box-shadow:0 34px 80px #020a13a6,inset 0 1px 0 #ffffff14;
+  transform:rotate(-1.2deg);
+  transition:transform .5s ease;
+}
+.heroArt:hover .heroFrame{transform:rotate(0)}
+.heroFrame::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff0a;pointer-events:none}
+.heroScene{display:block;width:100%;height:auto}
+.artBadge{
+  position:absolute;z-index:3;display:inline-flex;align-items:center;gap:7px;
+  padding:9px 13px;border-radius:12px;border:1px solid #ffffff2e;
+  background:color-mix(in srgb,#0a1c31 88%,transparent);
+  backdrop-filter:blur(12px);box-shadow:0 14px 34px #020a13a6,inset 0 1px 0 #ffffff1a;
+  color:#f0f8ff;font-size:11.5px;font-weight:700;letter-spacing:.1px;
+}
+.artBadgeTop{top:8px;right:26px}
+.artBadgeBottom{bottom:6px;left:26px}
+.badgeSpark{color:#f1c66d;font-size:13px}
+.hsCard{transform-box:fill-box;transform-origin:center}
+.hsCardTop{animation:hsFloat 6.2s ease-in-out infinite}
+.hsCardLeft{animation:hsFloat 7.2s ease-in-out infinite reverse}
+.hsCardRight{animation:hsFloat 6.8s ease-in-out infinite .4s}
+.hsStar{transform-box:fill-box;transform-origin:center;animation:hsPulse 5.6s ease-in-out infinite}
+.hsBook{animation:hsBookFloat 7.4s ease-in-out infinite}
+.hsTrail{animation:hsTrail 14s linear infinite}
+@keyframes hsFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes hsPulse{0%,100%{opacity:1;scale:1}50%{opacity:.9;scale:1.045}}
+@keyframes hsBookFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes hsTrail{to{stroke-dashoffset:-120}}
+
+/* شريط الأرقام */
+.stats{
+  grid-template-columns:repeat(3,1fr);gap:0;margin:6px 0 66px;padding:0;
+  border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--panel) 94%,transparent),color-mix(in srgb,var(--panel2) 72%,transparent));
+  box-shadow:0 18px 50px #020a1314;backdrop-filter:blur(8px);
+}
+.stat{
+  position:relative;display:grid;gap:1px;padding:18px 22px;text-align:start;
+  border:0;border-inline-start:1px solid var(--line-soft);border-radius:0;
+  background:transparent;box-shadow:none;backdrop-filter:none;
+}
+.stat:first-child{border-inline-start:0}
+.stat::before{content:"";position:absolute;top:0;right:22px;width:34px;height:2px;background:var(--gold);opacity:.65}
+.stat strong{font:700 clamp(24px,2.6vw,31px)/1.2 "Space Grotesk",sans-serif;color:var(--gold);letter-spacing:-.5px}
+.stat span{font-size:11.5px;line-height:1.7;color:var(--muted)}
+
+/* الأقسام */
+.section{position:relative;padding:54px 0 64px;scroll-margin-top:112px}
+.section::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--line) 12%,color-mix(in srgb,var(--gold) 30%,var(--line)) 50%,var(--line) 88%,transparent)}
+.sectionHead{margin-bottom:26px;align-items:flex-end}
+.sectionHead h2{margin:0;font-size:clamp(25px,2.8vw,33px);line-height:1.45;letter-spacing:0;font-weight:700}
+.sectionHead h3{letter-spacing:0}
+.sectionHead p{margin:6px 0 0;font-size:13.5px;line-height:1.9;color:var(--muted)}
+.sectionKicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--gold);font:700 10.5px/1 "Space Grotesk",sans-serif;letter-spacing:1.6px}
+.sectionKicker::before{content:"";width:24px;height:1px;background:color-mix(in srgb,var(--gold) 65%,transparent)}
+
+/* البطاقات والمميزات */
+.card{
+  background:linear-gradient(160deg,var(--panel),color-mix(in srgb,var(--panel) 90%,var(--bg)));
+  border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 36px #020a130f;
+}
+.grid{counter-reset:featureCard;gap:16px}
+#features .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feature{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;
+  counter-increment:featureCard;
+  padding:26px 24px;min-height:218px;border-radius:22px;overflow:hidden;
+  background:
+    radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--brand) 9%,transparent),transparent 55%),
+    linear-gradient(160deg,var(--panel),color-mix(in srgb,var(--panel) 86%,var(--bg)));
+}
+.feature::before{content:"0" counter(featureCard);position:absolute;top:14px;left:20px;font:700 11px "Space Grotesk",sans-serif;color:color-mix(in srgb,var(--gold) 85%,transparent);letter-spacing:1px}
+.feature::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--brand),var(--brand2) 55%,transparent 90%);opacity:.75}
+.feature .emoji{
+  width:52px;height:52px;border-radius:16px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 20%,var(--panel2)),var(--panel2));
+  color:var(--brand);border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));
+  box-shadow:inset 0 1px 0 #ffffff12;
+}
+.feature .emoji svg{width:27px;height:27px}
+.feature h3{margin:16px 0 8px;font-size:19px;line-height:1.5}
+.feature p{margin:0;font-size:13.5px;line-height:1.95;color:var(--muted)}
+.examFeature{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.examFeature .tag{margin-top:auto}
+.feature:hover,.level:hover,.resource:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--gold) 34%,var(--line));box-shadow:0 20px 46px #020a1324}
+
+/* المستويات */
+.levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:levelCard}
+.level{
+  position:relative;padding:22px;border-radius:22px;overflow:hidden;
+  counter-increment:levelCard;
+  background:linear-gradient(160deg,var(--panel),color-mix(in srgb,var(--panel) 88%,var(--bg)));
+}
+.level::before{content:"0" counter(levelCard);position:absolute;top:8px;left:18px;font:700 46px/1 "Space Grotesk",sans-serif;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--gold) 38%,transparent);opacity:.55;pointer-events:none}
+.level::after{content:"";position:absolute;top:0;right:0;left:0;height:3px}
+.level:nth-child(1)::after{background:linear-gradient(90deg,var(--brand),transparent 75%)}
+.level:nth-child(2)::after{background:linear-gradient(90deg,var(--brand2),transparent 75%)}
+.level:nth-child(3)::after{background:linear-gradient(90deg,var(--gold),transparent 75%)}
+.level h3{position:relative;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line-soft);font-size:19px}
+.chip{
+  background:color-mix(in srgb,var(--panel2) 80%,transparent);border:1px solid var(--line);
+  color:var(--muted);padding:7px 11px;font-size:11.5px;border-radius:9px;font-weight:600;
+  transition:transform .2s,border-color .2s,color .2s,background .2s;
+}
+.chip:hover{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));color:var(--text);background:color-mix(in srgb,var(--gold) 8%,var(--panel2));transform:translateY(-1px)}
+
+/* المكتبة */
+.toolbar{
+  gap:10px;margin-bottom:18px;padding:10px;
+  background:color-mix(in srgb,var(--panel) 82%,transparent);
+  border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px #020a130f;
+}
+.field{
+  background:color-mix(in srgb,var(--bg) 76%,var(--panel));
+  border:1px solid var(--line);color:var(--text);border-radius:11px;
+  padding:12px 13px;transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.field:hover{border-color:color-mix(in srgb,var(--line) 70%,var(--muted))}
+.field:focus{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));box-shadow:var(--glow);outline:none}
+.field::placeholder{color:color-mix(in srgb,var(--muted) 78%,transparent)}
+#resourceGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.resource{
+  position:relative;padding:20px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(160deg,var(--panel),color-mix(in srgb,var(--panel) 90%,var(--bg)));
+}
+.resource::before{content:"";position:absolute;top:0;right:0;width:58px;height:3px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:0 0 0 3px}
+.resourceTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.resource h3{margin:0;font-size:18px;line-height:1.65}
+.resource p{margin:0;font-size:13px;line-height:1.95;color:var(--muted)}
+.tag{
+  background:color-mix(in srgb,var(--gold) 11%,transparent);
+  border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);
+  color:var(--gold);border-radius:999px;padding:4px 10px;
+  font-size:10.5px;font-weight:700;white-space:nowrap;
+}
+.resourceLinks{display:flex;gap:8px;flex-wrap:wrap}
+.resourceLinks .btn{font-size:11.5px;padding:7px 10px}
+.resourceActions{margin-top:auto;padding-top:4px}
+.empty{
+  grid-column:1/-1;display:grid;place-items:center;text-align:center;padding:46px 20px;
+  color:var(--muted);border:1px dashed color-mix(in srgb,var(--line) 92%,transparent);
+  border-radius:20px;background:color-mix(in srgb,var(--panel) 45%,transparent);
+}
+.lessonJourney{
+  margin-top:4px;padding:13px;border-radius:14px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 7%,transparent),color-mix(in srgb,var(--brand2) 6%,transparent));
+  border:1px solid var(--line-soft);
+}
+.lessonDoneMark{color:var(--brand)}
+
+/* حل الفروض */
+.examSolverCard{
+  position:relative;border-radius:22px;overflow:hidden;
+  background:linear-gradient(160deg,var(--panel),color-mix(in srgb,var(--panel) 88%,var(--bg)));
+  box-shadow:0 18px 46px #020a1314;
+}
+.examSolverCard::before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 8%,transparent) 78%)}
+.examSolverIntro{
+  border:1px solid color-mix(in srgb,var(--gold) 26%,var(--line));
+  border-inline-start:3px solid var(--gold);
+  background:color-mix(in srgb,var(--gold) 5%,var(--panel));
+  color:var(--muted);border-radius:12px;font-size:12.5px;
+}
+.examImagePicker{
+  border:1px dashed color-mix(in srgb,var(--gold) 45%,var(--line));
+  background:color-mix(in srgb,var(--gold) 5%,transparent);
+  border-radius:16px;transition:background .2s,border-color .2s;
+}
+.examImagePicker:hover{background:color-mix(in srgb,var(--gold) 8%,transparent);border-color:color-mix(in srgb,var(--gold) 65%,var(--line))}
+.examImagePicker>span:first-child{background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold)}
+.examSourceOption{background:color-mix(in srgb,var(--bg) 72%,var(--panel));transition:border-color .2s,background .2s}
+.examSourceOption:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,var(--bg))}
+.examResult{background:color-mix(in srgb,var(--bg) 74%,var(--panel))}
+
+/* المساعد */
+.aiChat{
+  position:relative;border-radius:22px;overflow:hidden;
+  background:linear-gradient(165deg,var(--panel),color-mix(in srgb,var(--panel) 88%,var(--bg)));
+  box-shadow:0 20px 50px #020a1318;
+}
+.aiChat::before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--brand),var(--brand2) 70%,transparent)}
+.assistantHint{border:1px solid color-mix(in srgb,var(--gold) 24%,var(--line));background:color-mix(in srgb,var(--gold) 5%,transparent)}
+.chatlog{
+  background:color-mix(in srgb,var(--bg) 70%,var(--panel));
+  border:1px solid var(--line-soft);border-radius:15px;padding:16px;
+}
+.bubble{border-radius:14px;font-size:13.5px}
+.bubble.bot{background:var(--panel2);border:1px solid var(--line);border-inline-start:3px solid color-mix(in srgb,var(--brand) 70%,transparent);border-start-start-radius:5px}
+.bubble.user{background:color-mix(in srgb,var(--brand) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--brand) 26%,var(--line));border-start-end-radius:5px}
+.assistantCloudStatus{background:color-mix(in srgb,var(--bg) 70%,var(--panel));border-color:var(--line-soft)}
+
+/* الحساب والتذييل */
+.profile{
+  position:relative;padding:20px 22px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--brand) 9%,var(--panel)),var(--panel) 55%,color-mix(in srgb,var(--gold) 7%,var(--panel)));
+}
+.profile::after{content:"✦";position:absolute;left:26px;top:50%;transform:translateY(-50%);font-size:84px;line-height:1;color:var(--gold);opacity:.09;pointer-events:none}
+.avatar{width:50px;height:50px;border-radius:15px;background:linear-gradient(145deg,var(--brand),var(--brand2));color:#04231e;box-shadow:0 10px 24px color-mix(in srgb,var(--brand) 22%,transparent)}
+.footer{position:relative;border-top:1px solid var(--line);padding:30px 0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--panel) 55%,transparent))}
+.footer::before{content:"";position:absolute;top:-1px;right:10%;left:10%;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 45%,transparent),transparent)}
+.footerInner{align-items:center;font-size:12px;line-height:1.9}
+
+/* النوافذ والتنبيهات */
+.modal{background:color-mix(in srgb,#020a14 76%,transparent);backdrop-filter:blur(10px)}
+.dialog{
+  background:linear-gradient(165deg,var(--panel),color-mix(in srgb,var(--panel) 85%,var(--bg)));
+  border:1px solid color-mix(in srgb,var(--line) 86%,var(--gold) 14%);
+  border-radius:24px;padding:26px;box-shadow:0 34px 90px #0009;
+}
+.dialogHead{padding-bottom:13px;border-bottom:1px solid var(--line-soft);margin-bottom:4px}
+.dialogHead h2{margin:0;font-size:22px;line-height:1.45}
+.tabs{background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.tabs button{border-radius:9px;font-weight:600}
+.tabs button.active{background:var(--panel);color:var(--text);box-shadow:0 4px 12px #0000001a}
+.googleBtn{background:#fff;color:#1f2937;border:1px solid #d7dce3}
+.googleBtn:hover{box-shadow:0 8px 22px #0002;border-color:#c3cad4}
+.notice{border:1px solid color-mix(in srgb,var(--gold) 32%,var(--line));background:color-mix(in srgb,var(--gold) 7%,transparent);border-radius:13px;color:var(--text)}
+.toast{background:var(--panel2);border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line));border-radius:13px;box-shadow:0 18px 50px #0007;color:var(--text)}
+.skipLink{background:var(--gold);color:var(--bg)}
+.adminWelcome{
+  background:linear-gradient(110deg,color-mix(in srgb,var(--brand) 16%,var(--panel)),var(--panel) 62%,color-mix(in srgb,var(--brand2) 12%,var(--panel)));
+  border-color:color-mix(in srgb,var(--brand) 36%,var(--line));
+}
+.adminWelcome strong{color:var(--text)}
+.adminWelcome span{color:var(--muted)}
+.welcomeIcon{background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold)}
+
+/* الاستجابة */
+.adminUploadGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1080px){
+  .hero{gap:30px}
+  .hero h1{font-size:clamp(36px,4.6vw,52px)}
+  .navlinks{gap:0}
+}
+@media(max-width:1000px){
+  #resourceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .artBadgeTop{right:12px}
+  .artBadgeBottom{left:12px}
+}
+@media(max-width:850px){
+  body{background-attachment:scroll}
+  .nav{height:auto;min-height:74px;padding:8px 0 5px}
+  .navlinks{gap:6px;font-size:12px}
+  .navlinks a{border:1px solid var(--line);background:var(--panel);padding:6px 11px;border-radius:999px}
+  .navlinks a::after{display:none}
+  .navlinks a:hover{background:var(--panel2)}
+  .hero{grid-template-columns:1fr;gap:16px;min-height:0;padding:46px 0 28px}
+  .heroArt{width:min(100%,560px);margin:0 auto}
+  .stats{margin-bottom:52px}
+  .levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section{padding:44px 0 54px}
+}
+@media(max-width:640px){
+  .wrap{width:calc(100% - 28px)}
+  .brand{font-size:15px}
+  .brand small{display:none}
+  .hero{padding:34px 0 22px}
+  .hero h1{font-size:clamp(30px,9.2vw,38px);line-height:1.45}
+  .hero p{font-size:14.5px;line-height:1.95}
+  .heroBtns .btn{flex:1;min-width:0;padding:11px 12px}
+  .heroMeta{gap:7px 14px;font-size:10.5px}
+  .heroArt{padding:10px 0 18px}
+  .heroFrame{border-radius:24px}
+  .artBadge{font-size:10px;padding:7px 10px;border-radius:10px}
+  .artBadgeTop{top:2px;right:8px}
+  .artBadgeBottom{bottom:2px;left:8px}
+  .stats{grid-template-columns:1fr;margin-bottom:44px}
+  .stat{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-inline-start:0;border-top:1px solid var(--line-soft)}
+  .stat:first-child{border-top:0}
+  .stat::before{display:none}
+  .stat strong{font-size:22px;letter-spacing:0}
+  .stat span{text-align:end}
+  .section{padding:36px 0 46px;scroll-margin-top:96px}
+  .sectionHead{align-items:flex-start;flex-direction:column;gap:4px}
+  .sectionHead h2{font-size:24px}
+  .sectionKicker{font-size:9.5px;letter-spacing:1.2px}
+  .grid,#features .grid,#resourceGrid,.levels,.adminUploadGrid{grid-template-columns:1fr}
+  .feature{min-height:0;padding:22px 20px}
+  .feature::before{top:12px;left:16px}
+  .level{padding:19px}
+  .toolbar{padding:9px}
+  .toolbar .field,.toolbar #typeFilter{max-width:none;width:100%}
+  .profile{padding:16px}
+  .profile::after{font-size:64px;left:14px}
+  .dialog{padding:20px;border-radius:20px}
+  .dialogHead h2{font-size:19px}
+  .footer{padding:24px 0}
+  .footerInner{font-size:11px;gap:8px}
+  .artBadge .badgeSpark{font-size:11px}
+}
+@media(max-width:850px){
+  .hero,.section{scroll-margin-top:130px}
+}
+@media(max-width:380px){
+  .hero h1{font-size:29px}
+  .actions{gap:5px}
+  .actions .btn.small{padding:7px 8px;font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hsCard,.hsStar,.hsBook,.hsTrail,.logo::before{animation:none!important}
+  .heroFrame,.heroArt:hover .heroFrame{transform:none}
+}
 </style>
 </head>
 <body>
 <a class="skipLink" href="#mainContent">تخطَّ إلى المحتوى</a>
 <header class="topbar"><div class="wrap nav">
-<a class="brand" id="brandHomeLink" href="/student/"><span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5 29 18 43 24 29 30 24 43 19 30 5 24 19 18Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg></span><span>علي بن أبي طالب<small>منصة المعرفة والتعلّم</small></span></a>
+<a class="brand" id="brandHomeLink" href="/student/"><span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 13.5A4.5 4.5 0 0 1 12.5 9H22v27H12.5A4.5 4.5 0 0 1 8 31.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 13.5A4.5 4.5 0 0 0 35.5 9H26v27h9.5a4.5 4.5 0 0 0 4.5-4.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 9v30M13 28.5h5M30 28.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".72"/><path d="m24 2.5 1.6 4.1L30 8.2l-4.4 1.6L24 14l-1.6-4.2L18 8.2l4.4-1.6Z" fill="currentColor"/></svg></span><span>علي بن أبي طالب<small>منصة المعرفة والتعلّم</small></span></a>
 <nav class="navlinks" id="navlinks"><a href="#home">الرئيسية</a><a href="#features">المميزات</a><a href="#levels">المستويات</a><a href="#library">المكتبة</a><a href="#examSolver">📷 تصوير الفرض</a><a href="#assistant">المساعد</a><a href="/admin/" id="adminNavLink" class="hide">بوابة المسؤول</a></nav>
 <div class="actions"><button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">☀</button><button class="btn small ghost authBtn" id="loginOpen">دخول</button><button class="btn small primary authBtn" id="signupOpen">إنشاء حساب</button><button class="iconbtn menu" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="navlinks">☰</button><button class="btn small hide" id="logoutBtn">خروج</button></div>
 </div></header>
 <main id="mainContent">
 <section class="wrap adminWelcome" id="adminWelcome" aria-live="polite"><div class="welcomeIcon">✦</div><div><strong id="adminWelcomeTitle">مرحباً بك في حساب المسؤول زكريا</strong><span>لوحة التحكم وإدارة المحتوى أصبحت متاحة لك.</span></div></section>
-<section class="wrap hero" id="home"><div><span class="eyebrow"><span class="eyebrowMark">✦</span> منصة تعليمية متكاملة للمرحلة الثانوية</span><h1>بالعلم نرتقي، وبالمعرفة نصنع <span class="gradient">المستقبل.</span></h1><p>مساحة تعليمية تجمع الدروس والتمارين والحوليات والمراجعة الذكية، لترافق التلميذ في رحلته نحو الفهم والتميّز والنجاح.</p><div class="heroBtns"><button class="btn primary" id="heroStart">اكتشف المنصة <span>←</span></button><a class="btn" href="#library">تصفّح المكتبة</a></div><div class="notice hide" id="configNotice">يعمل الموقع بوضع العرض حاليًا. لتفعيل الحسابات والحفظ السحابي، أكمل إعداد Supabase كما هو موضح في ملف README.</div></div><div class="heroArt photoHero" role="img" aria-label="طلاب يتعاونون في الدراسة داخل فصل تعليمي">
-  <div class="photoFrame"><img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1200&q=85" alt="طلاب يتعلمون ويتعاونون في الفصل" fetchpriority="high"><div class="photoShade"></div><div class="photoCaption"><span class="photoCaptionIcon">✦</span><span><strong>معاً نحو التميّز</strong><small>بيئة تعليمية تشجّع على الفهم والإنجاز</small></span></div></div>
-  <div class="photoMini"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="قاعة دراسية حديثة" loading="lazy"><span>التعلّم يصنع الفرص</span></div>
-  <div class="photoSeal"><strong>عِلْم</strong><small>طموح • معرفة • إنجاز</small></div>
+<section class="wrap hero" id="home"><div><span class="eyebrow"><span class="eyebrowMark" aria-hidden="true">✦</span> منصة تعليمية متكاملة للمرحلة الثانوية</span><h1>بالعلم نرتقي، وبالمعرفة نصنع <span class="gradient">المستقبل.</span></h1><p>مساحة تعليمية تجمع الدروس والتمارين والحوليات والمراجعة الذكية، لترافق التلميذ في رحلته نحو الفهم والتميّز والنجاح.</p><div class="heroBtns"><button class="btn primary" id="heroStart">اكتشف المنصة <span aria-hidden="true">←</span></button><a class="btn" href="#library">تصفّح المكتبة</a></div><div class="heroMeta" aria-label="مكوّنات المنصة"><span>دروس مرتبطة بمستواك</span><span>تمارين وحوليات</span><span>متابعة للتقدّم</span></div><div class="notice hide" id="configNotice">يعمل الموقع بوضع العرض حاليًا. لتفعيل الحسابات والحفظ السحابي، أكمل إعداد Supabase كما هو موضح في ملف README.</div></div><div class="heroArt">
+  <span class="artBadge artBadgeTop"><span class="badgeSpark" aria-hidden="true">✦</span> مسار مراجعة واضح</span>
+  <div class="heroFrame" role="img" aria-label="رسم توضيحي أصلي لكتاب مفتوح تحلق حوله بطاقات الرياضيات والعلوم والأدب في مسار تعليمي نحو نجمة ذهبية">
+    <svg class="heroScene" viewBox="0 0 620 560" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="hsSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123a58"/><stop offset=".52" stop-color="#0b233a"/><stop offset="1" stop-color="#082a33"/></linearGradient>
+        <linearGradient id="hsGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6ae"/><stop offset=".5" stop-color="#f1c66d"/><stop offset="1" stop-color="#cf9238"/></linearGradient>
+        <linearGradient id="hsTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7defd5"/><stop offset="1" stop-color="#2cb7a3"/></linearGradient>
+        <linearGradient id="hsBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc9ff"/><stop offset="1" stop-color="#4d87d9"/></linearGradient>
+        <radialGradient id="hsGlow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#3bd8b8" stop-opacity=".34"/><stop offset=".55" stop-color="#2d9fbc" stop-opacity=".12"/><stop offset="1" stop-color="#0a2036" stop-opacity="0"/></radialGradient>
+        <pattern id="hsGrid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#9ac9e8" stroke-opacity=".09"/></pattern>
+        <filter id="hsShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#020a13" flood-opacity=".55"/></filter>
+        <filter id="hsSoft" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#020a13" flood-opacity=".45"/></filter>
+      </defs>
+      <rect width="620" height="560" rx="32" fill="url(#hsSky)"/>
+      <rect width="620" height="560" rx="32" fill="url(#hsGrid)"/>
+      <circle cx="312" cy="236" r="236" fill="url(#hsGlow)"/>
+      <ellipse cx="312" cy="236" rx="240" ry="152" fill="none" stroke="#9ac9e8" stroke-opacity=".16" stroke-dasharray="2 9" transform="rotate(-8 312 236)"/>
+      <ellipse cx="312" cy="236" rx="176" ry="108" fill="none" stroke="#f1c66d" stroke-opacity=".12" stroke-dasharray="1 7" transform="rotate(7 312 236)"/>
+      <g fill="#f1c66d">
+        <path d="M74 148l3.4 8.6L86 160l-8.6 3.4L74 172l-3.4-8.6L62 160l8.6-3.4z" opacity=".66"/>
+        <path d="M548 314l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z" opacity=".5"/>
+        <circle cx="126" cy="300" r="2.4" opacity=".55"/>
+        <circle cx="500" cy="130" r="2" opacity=".45"/>
+        <circle cx="70" cy="236" r="1.8" opacity=".4"/>
+        <circle cx="556" cy="214" r="1.8" opacity=".4"/>
+      </g>
+      <g class="hsCompass" transform="translate(538 78)" opacity=".92">
+        <circle r="27" fill="#0a2036" fill-opacity=".55" stroke="#f1c66d" stroke-opacity=".38"/>
+        <path d="M0-23 6-6 23 0 6 6 0 23-6 6-23 0-6-6Z" fill="url(#hsGold)" opacity=".9"/>
+        <circle r="3.4" fill="#0a2036"/>
+      </g>
+      <path class="hsTrail" d="M312 286c-18 26 12 44-2 68" fill="none" stroke="#f1c66d" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 9" opacity=".66"/>
+      <g class="hsStar" transform="translate(312 234)" filter="url(#hsSoft)">
+        <circle r="54" fill="#f1c66d" opacity=".07"/>
+        <circle r="36" fill="#f1c66d" opacity=".1"/>
+        <path d="M0-46 10-12 44 0 10 12 0 46-10 12-44 0-10-12Z" fill="url(#hsGold)"/>
+        <circle r="6.5" fill="#0a2036"/>
+        <circle r="2.5" fill="#ffe6ae"/>
+      </g>
+      <g class="hsCard hsCardTop" transform="translate(206 36)" filter="url(#hsSoft)">
+        <rect width="212" height="88" rx="18" fill="#0e2a45" stroke="#5c93b8" stroke-opacity=".5"/>
+        <rect x="16" y="20" width="48" height="48" rx="14" fill="#f1c66d" fill-opacity=".12" stroke="#f1c66d" stroke-opacity=".28"/>
+        <g transform="translate(24 28)" fill="none" stroke="url(#hsGold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M25 4c3 8 1 15-6 21l-8 5 2-9C18 13 22 8 25 4Z"/>
+          <path d="m12 31 9-9"/>
+        </g>
+        <text x="196" y="37" text-anchor="start" fill="#eef7ff" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="15" font-weight="700">الأدب واللغة</text>
+        <text x="196" y="59" text-anchor="start" fill="#9fbed7" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="10.5">قراءة • تحليل • تعبير</text>
+      </g>
+      <g class="hsCard hsCardRight" transform="translate(402 208)" filter="url(#hsSoft)">
+        <rect width="180" height="94" rx="18" fill="#0e2a45" stroke="#5c93b8" stroke-opacity=".5"/>
+        <rect x="14" y="22" width="48" height="48" rx="14" fill="#38d6b4" fill-opacity=".12" stroke="#38d6b4" stroke-opacity=".28"/>
+        <text x="38" y="57" text-anchor="middle" fill="url(#hsTeal)" font-family="'Space Grotesk',sans-serif" font-size="27" font-weight="700">π</text>
+        <text x="166" y="40" text-anchor="start" fill="#eef7ff" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="14.5" font-weight="700">الرياضيات</text>
+        <text x="166" y="62" text-anchor="start" fill="#9fbed7" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="10">تحليل • هندسة</text>
+      </g>
+      <g class="hsCard hsCardLeft" transform="translate(36 206)" filter="url(#hsSoft)">
+        <rect width="180" height="94" rx="18" fill="#0e2a45" stroke="#5c93b8" stroke-opacity=".5"/>
+        <rect x="14" y="22" width="48" height="48" rx="14" fill="#6aa8ff" fill-opacity=".12" stroke="#6aa8ff" stroke-opacity=".28"/>
+        <g transform="translate(21 30)" fill="none" stroke="url(#hsBlue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5h18"/>
+          <path d="M14 5v10L5 31h30L26 15V5"/>
+          <path d="M11 25h18"/>
+        </g>
+        <text x="166" y="40" text-anchor="start" fill="#eef7ff" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="14.5" font-weight="700">العلوم</text>
+        <text x="166" y="62" text-anchor="start" fill="#9fbed7" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="10">تجريب • تحليل</text>
+      </g>
+      <ellipse cx="312" cy="500" rx="196" ry="16" fill="#020a13" opacity=".5"/>
+      <g class="hsBook" filter="url(#hsShadow)">
+        <path d="M118 420Q312 366 506 420V486Q312 434 118 486Z" fill="#0a1b2c" stroke="#356688" stroke-width="1.3"/>
+        <path d="M140 414Q304 364 308 404V468Q298 428 140 472Z" fill="#e4dac5"/>
+        <path d="M140 404Q304 354 308 394V458Q298 418 140 462Z" fill="#fbf5e6"/>
+        <path d="M484 404Q320 354 316 394V458Q326 418 484 462Z" fill="#fffaf0"/>
+        <path d="M484 414Q320 364 316 404V468Q326 428 484 472Z" fill="#d9ceb8"/>
+        <path d="M312 394V468" stroke="#b6a17d" stroke-width="1.4"/>
+        <g stroke="#cfc3ab" stroke-width="1.15" fill="none" opacity=".85">
+          <path d="M176 420Q246 399 288 408"/><path d="M176 437Q246 416 288 425"/><path d="M176 454Q246 433 288 442"/>
+          <path d="M448 420Q378 399 336 408"/><path d="M448 437Q378 416 336 425"/><path d="M448 454Q378 433 336 442"/>
+        </g>
+        <path d="M430 400V338h18v62l-9-8-9 8Z" fill="url(#hsGold)" stroke="#b9842f" stroke-width="1"/>
+      </g>
+      <text x="312" y="528" text-anchor="middle" fill="#8fb4cd" font-family="'IBM Plex Sans Arabic',sans-serif" font-size="11">كل درس خطوة نحو التميّز</text>
+    </svg>
+  </div>
+  <span class="artBadge artBadgeBottom"><span class="badgeSpark" aria-hidden="true">✓</span> راجع • اختبر • تقدّم</span>
 </div></section>
 <div class="wrap stats"><div class="stat"><strong>3</strong><span>مستويات ثانوية</span></div><div class="stat"><strong>∞</strong><span>فرص للتعلّم والتطور</span></div><div class="stat"><strong>24/7</strong><span>مكتبتك في أي وقت</span></div></div>
-<section class="wrap section" id="features"><div class="sectionHead"><div><h2>كل ما تحتاجه في مكان واحد</h2><p>أدوات تساعدك على تنظيم المراجعة دون تعقيد.</p></div></div><div class="grid"><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>مكتبة دراسية</h3><p>تصفح الموارد حسب المستوى والشعبة والمادة.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><h3>مسار واضح</h3><p>اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>مساعد المراجعة</h3><p>مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.</p></article><a class="card feature examFeature" href="#examSolver"><span class="emoji" aria-hidden="true">📷</span><h3>تصوير الفرض</h3><p>صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.</p><span class="tag">حلّ مدعوم بالمراجع</span></a></div></section>
-<section class="wrap section" id="levels"><div class="sectionHead"><div><h2>اختر مستواك وشعبتك</h2><p>حدد المستوى لتصفية الموارد الدراسية.</p></div></div><div class="levels">
+<section class="wrap section" id="features"><div class="sectionHead"><div><span class="sectionKicker">01 · المميزات</span><h2>كل ما تحتاجه في مكان واحد</h2><p>أدوات تساعدك على تنظيم المراجعة دون تعقيد.</p></div></div><div class="grid"><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>مكتبة دراسية</h3><p>تصفح الموارد حسب المستوى والشعبة والمادة.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><h3>مسار واضح</h3><p>اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>مساعد المراجعة</h3><p>مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.</p></article><a class="card feature examFeature" href="#examSolver"><span class="emoji" aria-hidden="true">📷</span><h3>تصوير الفرض</h3><p>صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.</p><span class="tag">حلّ مدعوم بالمراجع</span></a></div></section>
+<section class="wrap section" id="levels"><div class="sectionHead"><div><span class="sectionKicker">02 · المسار الدراسي</span><h2>اختر مستواك وشعبتك</h2><p>حدد المستوى لتصفية الموارد الدراسية.</p></div></div><div class="levels">
 <div class="level"><h3>الأولى ثانوي</h3><div class="chips"><button class="chip" data-level="الأولى ثانوي" data-stream="جذع مشترك علوم وتكنولوجيا">علوم وتكنولوجيا</button><button class="chip" data-level="الأولى ثانوي" data-stream="جذع مشترك آداب">آداب</button></div></div>
 <div class="level"><h3>الثانية ثانوي</h3><div class="chips"><button class="chip" data-level="الثانية ثانوي" data-stream="علوم تجريبية">علوم تجريبية</button><button class="chip" data-level="الثانية ثانوي" data-stream="رياضيات">رياضيات</button><button class="chip" data-level="الثانية ثانوي" data-stream="آداب وفلسفة">آداب وفلسفة</button><button class="chip" data-level="الثانية ثانوي" data-stream="تسيير واقتصاد">تسيير واقتصاد</button></div></div>
 <div class="level"><h3>الثالثة ثانوي</h3><div class="chips"><button class="chip" data-level="الثالثة ثانوي" data-stream="علوم تجريبية">علوم تجريبية</button><button class="chip" data-level="الثالثة ثانوي" data-stream="رياضيات">رياضيات</button><button class="chip" data-level="الثالثة ثانوي" data-stream="تقني رياضي">تقني رياضي</button><button class="chip" data-level="الثالثة ثانوي" data-stream="آداب وفلسفة">آداب وفلسفة</button><button class="chip" data-level="الثالثة ثانوي" data-stream="تسيير واقتصاد">تسيير واقتصاد</button><button class="chip" data-level="الثالثة ثانوي" data-stream="لغات أجنبية">لغات أجنبية</button></div></div></div><p id="selectionLabel" class="notice hide"></p></section>
-<section class="wrap section" id="library"><div class="sectionHead"><div><h2>المكتبة الدراسية</h2><p>تصفح الدروس والتمارين والحوليات حسب المادة والمستوى.</p></div></div>
+<section class="wrap section" id="library"><div class="sectionHead"><div><span class="sectionKicker">03 · المكتبة</span><h2>المكتبة الدراسية</h2><p>تصفح الدروس والتمارين والحوليات حسب المادة والمستوى.</p></div></div>
 <div class="toolbar"><input class="field search" id="searchInput" placeholder="ابحث باسم الدرس أو المادة..."><select class="field" id="typeFilter" style="max-width:170px"><option value="">كل الأنواع</option><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></div>
 <div class="grid" id="resourceGrid"><article class="card resource"><span class="tag">معلومة</span><h3>المكتبة قيد الإعداد</h3><p>بعد ربط قاعدة البيانات، ستظهر هنا الموارد التي يضيفها المسؤول.</p></article></div>
 </section>
 <section class="wrap section" id="examSolver">
-  <div class="sectionHead"><div><h2>📷 تصوير الفرض</h2><p>التقط صورة واضحة للفرض أو ارفعها، واختر الدروس والملخصات التي يجب أن يعتمد عليها الحل.</p></div></div>
+  <div class="sectionHead"><div><span class="sectionKicker">04 · حل الفروض</span><h2>📷 تصوير الفرض</h2><p>التقط صورة واضحة للفرض أو ارفعها، واختر الدروس والملخصات التي يجب أن يعتمد عليها الحل.</p></div></div>
   <div class="card examSolverCard">
     <div class="examSolverIntro">يعتمد المساعد على المراجع التي تختارها من مكتبة المنصة فقط. سيشرح خطوات الحل، وإذا لم يجد معلومة كافية في الدروس المختارة فسيذكر ذلك بدل اختراع إجابة. تأكد من وضوح الصورة وظهور جميع الأسئلة.</div>
     <div class="examSourcesBlock">
@@ -449,7 +970,7 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
   </div>
 </section>
 <section class="wrap section" id="assistant">
-  <div class="sectionHead"><div><h2>المساعد التعليمي الذكي ✦</h2><p>مساعد دراسي واحد يعمل على الحاسوب والهواتف عبر الخادم، ويشرح الدروس ويجيب عن الأسئلة وينشئ اختبارات تدريبية.</p></div></div>
+  <div class="sectionHead"><div><span class="sectionKicker">05 · المساعد الذكي</span><h2>المساعد التعليمي الذكي ✦</h2><p>مساعد دراسي واحد يعمل على الحاسوب والهواتف عبر الخادم، ويشرح الدروس ويجيب عن الأسئلة وينشئ اختبارات تدريبية.</p></div></div>
   <div class="card chatbox aiChat">
     <div class="assistantToolbar">
       <label class="assistantLessonLabel">الدرس الذي تريد المساعدة فيه
