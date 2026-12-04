@@ -42,9 +42,12 @@
 2. افتح **Settings → Functions → Bindings**.
 3. ضمن بيئة **Production** اختر **Add → Workers AI**.
 4. اكتب **Variable name** بالقيمة الدقيقة `AI` ثم احفظ.
-5. أعد نشر المشروع بعد حفظ الربط. أضف الربط إلى **Preview** أيضاً فقط عند الحاجة لاختبار نسخ المعاينة.
+5. أضف متغيرات البيئة التالية في **Settings → Variables and Secrets** لبيئة Production:
+   - `SUPABASE_URL`: عنوان مشروع Supabase الخاص بالإنتاج.
+   - `SUPABASE_PUBLISHABLE_KEY`: المفتاح العام Publishable فقط.
+6. أعد نشر المشروع بعد حفظ الربط والمتغيرات. أضف الربط والمتغيرات إلى **Preview** أيضاً مع **مشروع Supabase منفصل للمعاينة** عند الحاجة لاختبار نسخ المعاينة.
 
-اسم الربط حساس: الكود يستدعي `env.AI.run(...)`، لذا لا تستخدم اسماً آخر. عند غياب الربط سترجع الدالة رسالة إعداد واضحة بدلاً من إجابة المساعد. قد يخضع استهلاك Workers AI لحدود أو رسوم الحساب؛ راجع صفحة الاستخدام والتسعير مع ولي الأمر قبل تفعيل أي استخدام مدفوع.
+اسم الربط حساس: الكود يستدعي `env.AI.run(...)`، لذا لا تستخدم اسماً آخر. دالة `functions/api/study-assistant.js` لا تحتوي على عنوان Supabase أو مفتاحه داخل الكود؛ تقرأهما من بيئة Cloudflare. إذا غابت المتغيرات سترجع الدالة رسالة إعداد واضحة بدلاً من الاتصال بأي قاعدة بيانات. لا تضع `service_role` أو أي مفتاح سري في `config.js` أو المستودع. قد يخضع استهلاك Workers AI لحدود أو رسوم الحساب؛ راجع صفحة الاستخدام والتسعير مع ولي الأمر قبل تفعيل أي استخدام مدفوع.
 
 ## تفعيل تسجيل الدخول بالبريد وGoogle
 
@@ -56,6 +59,11 @@
 3. أضف العنوانين التاليين إلى **Redirect URLs** واحفظ:
    - `https://ali-ibn-abi-talib-smart-revision-hub.pages.dev/student/`
    - `https://ali-ibn-abi-talib-smart-revision-hub.pages.dev/admin/`
+
+**مهم لفرع المعاينة فقط:** مشروع Supabase الخاص بالمعاينة هو `ltpsfztozzaynerdmloh`. في Authentication → URL Configuration أضف أيضًا عنوان المعاينة المستقر إلى **Redirect URLs**:
+   - `https://release-hardening-2026-11-28.ali-ibn-abi-talib-smart-revision-hub.pages.dev/student/`
+   - `https://release-hardening-2026-11-28.ali-ibn-abi-talib-smart-revision-hub.pages.dev/admin/`
+   واجعل **Site URL** في مشروع المعاينة هو رابط الطلاب أعلاه. لا تستخدم `http://localhost:3000` كـ Site URL. كود فرع المعاينة يعيد توجيه Google واستعادة كلمة المرور إلى عنوان المعاينة المنشور حتى عند بدء العملية محليًا.
 
 ### إعداد Google OAuth
 
@@ -83,22 +91,15 @@
 - الواجهة تستخدم المفتاح العام فقط. المفتاح العام ليس سرًا، لكن يجب حماية البيانات بسياسات RLS.
 - لا تضع أبدًا `service_role` أو مفاتيح مزوّد الذكاء الاصطناعي في `index.html` أو `config.js`.
 - بيانات الطالب وسجلات تقدمه مقيدة بسياسات RLS؛ يقرأ الطالب بياناته فقط، وتُمنح صلاحيات الإدارة لحساب يحمل دور `admin` المحمي داخل قاعدة البيانات.
-- تم تعطيل شرط Cloudflare Turnstile مؤقتًا للاختبار عبر `ADMIN_CAPTCHA_ENABLED=false` داخل `index.html`. يظل تسجيل الدخول بحساب المسؤول ودور `admin` وسياسات قاعدة البيانات مطلوبًا.
+- لا توجد خطوة تحقق بشري منفصلة؛ بوابة المسؤول تتطلب تسجيل الدخول ودور `admin`، وتبقى سياسات RLS مسؤولة عن حماية البيانات.
 - لا يستطيع المستخدم تغيير دوره أو بريده من واجهة المتصفح؛ يتطلب تعديل الدور إجراءً إداريًا من SQL Editor.
 - واجهة التسجيل تشترط كلمة مرور من 12 حرفًا على الأقل. أكمِل أيضاً إعداد الحد الأدنى لكلمة المرور ومنع كلمات المرور المسرّبة من لوحة Supabase (Authentication → Settings / Password Security)، لأن تحقق الواجهة وحده ليس حماية خادمية.
 - ملفات `_headers` تضيف ترويسات أمان وسياسة CSP إلى Cloudflare Pages. ملفات PDF في مخزن `study-pdfs` عامة للقراءة حتى يتمكن الطلاب من فتح الدروس؛ ارفع مواد تعليمية عامة فقط ولا ترفع ملفات شخصية أو سرية.
 - دالة `study-assistant` تعمل عبر Cloudflare Pages Function. لا يوضع مفتاح `service_role` أو مفتاح سري لمزوّد الذكاء الاصطناعي في ملفات المتصفح أو GitHub.
 
-## حماية بوابة المسؤول باستخدام Cloudflare Turnstile
 
-أنشئ Widget في Cloudflare Turnstile وحدد اسم المضيف `ali-ibn-abi-talib-smart-revision-hub.pages.dev` (وأي نطاق مخصص تستخدمه لاحقًا). اختر الوضع Managed.
 
-1. انسخ **Site Key** العام إلى المتغير `TURNSTILE_SITE_KEY` في `config.js`؛ هذا المفتاح ليس سريًا.
-2. في **Cloudflare → Workers & Pages → مشروع Pages → Settings → Variables and Secrets** أضف **Secret** باسم `TURNSTILE_SECRET_KEY` وضع فيه **Secret Key** الخاص بالـ Widget. لا تضعه في GitHub أو `config.js`.
-3. أعد نشر فرع `main` بعد ضبط المفتاحين. تتحقق الدالة `functions/api/admin-captcha.js` من الرمز عبر Siteverify، وتتحقق من اسم المضيف واسم الإجراء `admin_access`.
-4. إذا ظهر تنبيه بأن إعداد CAPTCHA غير مكتمل، فتحقق من وجود Site Key في `config.js` وSecret في بيئة Production.
 
-الكابتشا معطلة حاليًا للاختبار. لإعادة تفعيلها بعد إعداد المفتاحين، غيّر `ADMIN_CAPTCHA_ENABLED` إلى `true` في `index.html` ثم انشر تحديثًا جديدًا. تبقى دالة التحقق والواجهة وإعدادات Turnstile محفوظة. عند تفعيلها، تستمر صلاحية الاختبار 20 دقيقة.
 
 ## تشغيل المساعد الذكي عبر Cloudflare
 
@@ -132,27 +133,42 @@
 - `_redirects`: توجيه الزائر إلى بوابة الطلاب والفصل بين مساري الطالب والمسؤول.
 - `_headers`: ترويسات الأمان وسياسة Content Security Policy.
 - `functions/api/study-assistant.js`: المساعد الذكي على خادم Cloudflare Pages.
-- `functions/api/admin-captcha.js`: التحقق الخادمي من Cloudflare Turnstile لبوابة المسؤول.
 - `config.js`: إعدادات Supabase العامة (المفتاح العام فقط).
 - `supabase-schema.sql`: الجداول وسياسات الوصول والتريغرات.
 - `supabase-lesson-quiz-upgrade.sql`: جدول بنك الأسئلة وجدول تقدم الطالب ومحاولاته.
 - `supabase-student-analytics-upgrade.sql`: مستوى الطالب ومزامنة البريد وسياسة قراءة التقدم للمسؤول وتفعيل Realtime.
 - `supabase-security-hardening.sql`: حماية سياسات RLS وصلاحيات المسؤول وحد الاستخدام اليومي للمساعد.
+- `supabase-quiz-security-upgrade.sql`: إخفاء الإجابات، تصحيح الاختبارات على الخادم، ومنع كتابة الدرجات من المتصفح.
+- `supabase-admin-upgrade.sql`: ترحيل إداري قديم؛ لا تنفّذه بعد `supabase-security-hardening.sql`.
 
 ## ملاحظات
 
-### بوابة المسؤول واختبار CAPTCHA
 
-- حاليًا، عند فتح `/admin/`، يكفي تسجيل الدخول بحساب المسؤول المعتمد؛ شرط CAPTCHA معطل مؤقتًا عبر `ADMIN_CAPTCHA_ENABLED=false` للاختبار.
 - مدة نجاح الاختبار 20 دقيقة داخل التبويب؛ بعدها يظهر الاختبار مرة أخرى.
-- مفتاح Site Key العام يُحفظ في `TURNSTILE_SITE_KEY` داخل `config.js`، بينما Secret Key يبقى سرًا باسم `TURNSTILE_SECRET_KEY` في إعدادات Cloudflare Pages.
-- صلاحيات قاعدة البيانات تتحقق من دور `admin` المحمي؛ CAPTCHA طبقة لتقليل الدخول الآلي ولا تستبدل كلمة المرور أو حماية الجلسة.
 
 ### تحديث أمان قاعدة البيانات
 
-نفّذ محتوى `supabase-security-hardening.sql` مرة واحدة في **Supabase → SQL Editor** بعد مخططات الجداول والتوسعات. يحوّل صلاحيات المسؤول إلى دالة خاصة تتحقق من دور الحساب المحمي، ويجمع سياسة قراءة تقدم الطالب لتجنب التكرار، ويضيف عداد استخدام يومياً للمساعد. هذا التحديث مطبّق على مشروع Supabase الحالي؛ احتفظ بالملف لإعداد نسخ جديدة.
+نفّذ الملفات التالية **بالترتيب** في **Supabase → SQL Editor**، على قاعدة بيانات المعاينة أولاً، ثم الإنتاج بعد الموافقة:
+1. `supabase-schema.sql`
+2. `supabase-lesson-quiz-upgrade.sql`
+3. `supabase-student-analytics-upgrade.sql`
+4. `supabase-ai-upgrade.sql`
+5. `supabase-security-hardening.sql`
+6. `supabase-quiz-security-upgrade.sql`
+7. `supabase-progress-activity-trigger.sql` (اختياري — يضبط updated_at)
+8. `supabase-privilege-hardening.sql` (اختياري — revoke EXECUTE على trigger functions)
+9. `supabase-question-read-security.sql` (اختياري — RLS-based read layer)
 
-**إعدادات إضافية مطلوبة في لوحة Supabase قبل الإطلاق:** فعّل Email confirmation، وLeaked Password Protection، وحدد الحد الأدنى لكلمة المرور 12 حرفاً أو أكثر، وراجع حدود Auth وCAPTCHA وSMTP. هذه الإعدادات لا تُدار من ملفات الموقع وحدها.
+لا تنفّذ `supabase-admin-upgrade.sql` بعد `supabase-security-hardening.sql`. الأسئلة القديمة في `study_resources.questions` تُقرأ الآن عبر `get_quiz_questions()` و`admin_get_quiz_questions()` دون إظهار `correct_answer` أو `explanation` للطلاب.
+
+### فصل بيئات المعاينة والإنتاج
+
+- فرع المراجعة `release-hardening-2026-11-28` يستخدم مشروع Supabase منفصلاً للمعاينة: `ltpsfztozzaynerdmloh`. تم التحقق من أن المشروع نشط، وأن جداول المنصة الخمسة موجودة مع تفعيل RLS، وأنه لا يحتوي حالياً على مستخدمين أو موارد أو أسئلة أو تقدم.
+- `config.js` في فرع المراجعة يشير إلى مشروع المعاينة ويحتوي Publishable Key عاماً فقط. أما `main` فيبقى مرتبطاً بمشروع الإنتاج `fxrfxilxbxrkxadgfkxw`.
+- دالة `functions/api/study-assistant.js` تقرأ `SUPABASE_URL` و`SUPABASE_PUBLISHABLE_KEY` من Cloudflare Pages environment، لذلك يجب مطابقة متغيرات **Preview** مع مشروع المعاينة، ومتغيرات **Production** مع مشروع الإنتاج. لم يتم التحقق بعد من قيم/وجود متغيرات Cloudflare.
+- `_headers` يسمح بـ `https://*.supabase.co` و`wss://*.supabase.co` لدعم بيئات Supabase المتعددة. لا تضع `service_role` أو أي سر في المستودع.
+
+**إعدادات إضافية مطلوبة في لوحة Supabase قبل الإطلاق:** فعّل Email confirmation، وLeaked Password Protection، وحدد الحد الأدنى لكلمة المرور 12 حرفاً أو أكثر، وراجع حدود Auth وSMTP. هذه الإعدادات لا تُدار من ملفات الموقع وحدها.
 
 
 - لا تضع بيانات حقيقية أو أسرارًا في المستودع العام.
@@ -170,6 +186,28 @@
 ### ترقية مشروع Supabase الموجود
 
 لأن مشروع Supabase لديك قائم بالفعل، لا تُعد تشغيل المخطط الأساسي على قاعدة حية. التوسعات منفصلة حسب الحاجة: `supabase-lesson-quiz-upgrade.sql` لبنك الأسئلة والتقدم، و`supabase-student-analytics-upgrade.sql` لملف المستوى ومراقبة التقدم. هذان التحديثان مطبّقان على المشروع الحالي.
+
+### حماية مفاتيح الإجابات وتصحيح الاختبارات على الخادم
+
+توجد مجموعة ترحيلات إضافية في فرع المراجعة `release-hardening-2026-11-28`، وقد جُرّبت على مشروع Supabase منفصل للاختبار فقط. **لا تشغّل هذه المجموعة على الإنتاج قبل مراجعة التغييرات وأخذ نسخة احتياطية والموافقة على النشر.**
+
+الترتيب عند إعداد بيئة جديدة من الصفر بعد المخطط الأساسي والتوسعات السابقة:
+
+1. `supabase-ai-upgrade.sql` لإنشاء عداد الاستخدام اليومي قبل سياسات الأمان التي تعتمد عليه.
+2. `supabase-security-hardening.sql` لتجهيز صلاحيات المسؤول والحد اليومي للمساعد.
+3. `supabase-quiz-security-upgrade.sql` لتصحيح الاختبار داخل قاعدة البيانات وحجب مفاتيح الإجابات عن قراءة الطالب المباشرة.
+4. `supabase-progress-activity-trigger.sql` لتحديث آخر نشاط تعليمي عند تسجيل المراجعة.
+5. `supabase-privilege-hardening.sql` لضبط منح SQL إلى الحد الأدنى اللازم لكل دور.
+6. `supabase-question-read-security.sql` لقصر قراءة السؤال والخيارات على مسار الطالب، وقصر مفاتيح الإجابة على دالة المسؤول.
+
+بعد هذه الترحيلات:
+- الطالب يقرأ نص السؤال والخيارات دون `correct_answer` أو `explanation`.
+- دالة المسؤول `get_admin_study_questions` تتحقق من دور `admin` قبل إرجاع المفاتيح للوحة الإدارة.
+- دالة `submit_study_quiz` تصحح الإجابات وتحفظ الدرجة والمحاولات في قاعدة البيانات؛ لا يكتب المتصفح درجاته بنفسه.
+- تبقى قراءة ملفات الموارد العامة مقتصرة على الأعمدة اللازمة، ولا تُقرأ كتلة الأسئلة القديمة من `study_resources.questions`.
+- تحفظ صلاحيات RLS عزل تقدم كل طالب عن بقية الطلاب.
+
+ملف `supabase-admin-upgrade.sql` ملف ترقية تاريخي للمخطط الأقدم؛ احتفظ به ولا تعِد تشغيله على المشروع الحالي. استخدم ملفات الترقية المحددة أعلاه للبيئات الجديدة أو المعزولة حسب التسلسل.
 
 ### تفعيل حساب المسؤول
 

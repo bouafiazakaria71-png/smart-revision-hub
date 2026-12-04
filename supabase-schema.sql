@@ -93,14 +93,14 @@ alter table public.profiles add column if not exists email text not null default
 update public.profiles p set email = coalesce(u.email,'') from auth.users u where u.id = p.id and (p.email = '' or p.email is null);
 alter table public.study_resources add column if not exists video_url text;
 alter table public.study_resources add column if not exists questions jsonb not null default '[]'::jsonb;
-do $ begin
+do $$ begin
   alter table public.study_resources add constraint study_resources_questions_array check (jsonb_typeof(questions) = 'array');
 exception when duplicate_object then null;
-end $;
+end $$;
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $$
 begin
   insert into public.profiles (id, full_name, email, stream)
   values (
@@ -112,7 +112,7 @@ begin
   on conflict (id) do update set email = excluded.email;
   return new;
 end;
-$;
+$$;
 
 -- دالة صلاحية آمنة تمنع تكرار RLS عند قراءة ملف المسؤول نفسه.
 create or replace function public.is_admin()
@@ -121,12 +121,12 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.profiles
     where id = auth.uid() and role = 'admin'
   );
-$;
+$$;
 grant execute on function public.is_admin() to authenticated;
 
 drop policy if exists "profiles admin read all" on public.profiles;

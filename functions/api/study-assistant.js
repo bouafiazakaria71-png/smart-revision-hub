@@ -1,5 +1,3 @@
-const SUPABASE_URL = "https://fxrfxilxbxrkxadgfkxw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4Sr8fY-026SumO5qSyc_8A_RbNa7TTo";
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const MAX_LESSON_TEXT = 14000;
 const MAX_DAILY_REQUESTS = 25;
@@ -7,6 +5,33 @@ const MAX_REQUEST_BYTES = 3_000_000;
 const MAX_EXAM_IMAGE_BYTES = 1_500_000;
 const MAX_EXAM_SOURCES = 5;
 const MAX_EXAM_REFERENCE_CHARS = 24_000;
+
+import {
+  SUPABASE_URL as DEFAULT_SUPABASE_URL,
+  SUPABASE_ANON_KEY as DEFAULT_SUPABASE_PUBLISHABLE_KEY
+} from "../../config.js";
+
+function resolveSupabaseConfig(env) {
+  // Prefer the Cloudflare environment variables when set. The checked-in
+  // config.js contains only the public Preview Supabase URL and publishable key,
+  // so it is a safe fallback for Preview deployments missing those variables.
+  const configuredUrl = typeof env?.SUPABASE_URL === "string" && env.SUPABASE_URL.trim()
+    ? env.SUPABASE_URL
+    : DEFAULT_SUPABASE_URL;
+  const configuredKey = typeof env?.SUPABASE_PUBLISHABLE_KEY === "string" && env.SUPABASE_PUBLISHABLE_KEY.trim()
+    ? env.SUPABASE_PUBLISHABLE_KEY
+    : DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+  const rawUrl = configuredUrl.trim().replace(/\/+$/, "");
+  const key = configuredKey.trim();
+  if (!rawUrl || key.length < 20) return null;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+    return { url: parsed.origin, key };
+  } catch {
+    return null;
+  }
+}
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -17,11 +42,11 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   }
 });
 
-async function supabaseGet(path, authorization) {
-  const response = await fetch(SUPABASE_URL + path, {
+async function supabaseGet(config, path, authorization) {
+  const response = await fetch(config.url + path, {
     method: "GET",
     headers: {
-      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "apikey": config.key,
       "Authorization": authorization,
       "Accept": "application/json"
     }
@@ -94,6 +119,13 @@ export async function onRequest({ request, env }) {
     return json({ error: "مصدر الطلب غير مسموح." }, 403);
   }
 
+  const supabase = resolveSupabaseConfig(env);
+  if (!supabase) {
+    return json({
+      error: "إعداد الخادم غير مكتمل: أضف SUPABASE_URL وSUPABASE_PUBLISHABLE_KEY إلى متغيرات بيئة Cloudflare Pages."
+    }, 503);
+  }
+
   if (!env.AI || typeof env.AI.run !== "function") {
     return json({
       error: "لم يتم تفعيل Workers AI بعد. افتح إعدادات مشروع Pages وأضف Workers AI Binding باسم AI، ثم أعد النشر."
@@ -152,9 +184,9 @@ export async function onRequest({ request, env }) {
   }
 
   try {
-    const authResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    const authResponse = await fetch(supabase.url + "/auth/v1/user", {
       headers: {
-        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "apikey": supabase.key,
         "Authorization": authorization
       }
     });
@@ -164,6 +196,7 @@ export async function onRequest({ request, env }) {
     }
 
     const profileRows = await supabaseGet(
+      supabase,
       "/rest/v1/profiles?select=level,stream,role&id=eq." + encodeURIComponent(user.id) + "&limit=1",
       authorization
     );
@@ -178,6 +211,7 @@ export async function onRequest({ request, env }) {
       }
       const loaded = await Promise.all(examResourceInputs.map(async (input) => {
         const rows = await supabaseGet(
+          supabase,
           "/rest/v1/study_resources?select=id,title,subject,level,stream,kind,description&id=eq." + encodeURIComponent(input.id) + "&limit=1",
           authorization
         );
@@ -208,8 +242,9 @@ export async function onRequest({ request, env }) {
         return json({ error: "لا توجد نصوص كافية في المراجع المختارة. اختر دروساً تحتوي على نص قابل للقراءة أو ملخصات مكتوبة." }, 400);
       }
     } else if (resourceId) {
-      const fields = "id,title,subject,level,stream,description,questions";
+      const fields = "id,title,subject,level,stream,description";
       const rows = await supabaseGet(
+        supabase,
         "/rest/v1/study_resources?select=" + fields + "&id=eq." + encodeURIComponent(resourceId) + "&limit=1",
         authorization
       );
@@ -226,10 +261,10 @@ export async function onRequest({ request, env }) {
       return json({ error: "اختر درساً من القائمة أولاً." }, 400);
     }
 
-    const quotaResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_ai_request", {
+    const quotaResponse = await fetch(supabase.url + "/rest/v1/rpc/consume_ai_request", {
       method: "POST",
       headers: {
-        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "apikey": supabase.key,
         "Authorization": authorization,
         "Content-Type": "application/json",
         "Accept": "application/json"
@@ -287,10 +322,7 @@ export async function onRequest({ request, env }) {
         "وصف الدرس: " + String(resource.description || "لا يوجد وصف."),
         lessonText.length > 60
           ? "نص PDF المستخرج:\n" + lessonText
-          : "لا يوجد نص PDF مقروء. لا تدّعِ قراءة ما لم يصل إليك.",
-        Array.isArray(resource.questions)
-          ? "أسئلة محفوظة:\n" + JSON.stringify(resource.questions.slice(0, 8)).slice(0, 1500)
-          : ""
+          : "لا يوجد نص PDF مقروء. لا تدّعِ قراءة ما لم يصل إليك."
       ].filter(Boolean).join("\n\n") : "سؤال عام دون درس محدد.";
 
     const systemPrompt = [
@@ -308,14 +340,21 @@ export async function onRequest({ request, env }) {
       ] : [])
     ].join("\n");
 
+    const userText = "مستوى التلميذ: " + String(profile.level || "غير محدد") + " | الشعبة: " + String(profile.stream || "غير محددة") +
+      "\n\n" + context + "\n\nطلب الطالب:\n" + task;
+    const userMessage = mode === "solve_exam"
+      ? {
+        role: "user",
+        content: [
+          { type: "text", text: userText },
+          { type: "image_url", image_url: { url: examImageData, detail: "high" } }
+        ]
+      }
+      : { role: "user", content: userText };
     const messages = [
       { role: "system", content: systemPrompt },
       ...cleanHistory(payload.history),
-      {
-        role: "user",
-        content: "مستوى التلميذ: " + String(profile.level || "غير محدد") + " | الشعبة: " + String(profile.stream || "غير محددة") +
-          "\n\n" + context + "\n\nطلب الطالب:\n" + task
-      }
+      userMessage
     ];
 
     const aiOptions = {
@@ -327,7 +366,6 @@ export async function onRequest({ request, env }) {
       max_completion_tokens: mode === "solve_exam" ? 2000 : mode === "explain" ? 1800 : mode === "quiz" ? 1600 : 1200,
       temperature: mode === "solve_exam" ? 0.2 : 0.5
     };
-    if (mode === "solve_exam") aiOptions.image = examImageData;
     const result = await env.AI.run(MODEL, aiOptions);
     const answer = extractAssistantAnswer(result);
 
@@ -356,6 +394,7 @@ export async function onRequest({ request, env }) {
     console.error("Cloudflare Pages AI function failed:", error?.message || "unknown");
     if (error?.status === 401) return json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." }, 401);
     if (error?.status === 403) return json({ error: "لا تملك صلاحية الوصول إلى بيانات هذا الدرس." }, 403);
+    if (error?.status === 429) return json({ error: "خدمة الذكاء الاصطناعي مشغولة حالياً. أعد المحاولة بعد قليل." }, 429);
     return json({
       error: "تعذر تشغيل نموذج الذكاء الاصطناعي حالياً. قد تكون الحصة المجانية اليومية قد استُهلكت أو أن الخدمة مشغولة. أعد المحاولة لاحقاً."
     }, 503);

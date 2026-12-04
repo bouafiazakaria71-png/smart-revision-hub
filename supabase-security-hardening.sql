@@ -2,7 +2,6 @@
 -- Run after supabase-schema.sql, supabase-lesson-quiz-upgrade.sql,
 -- and supabase-student-analytics-upgrade.sql.
 -- Admin authorization relies on the protected profiles.role value.
--- The admin portal additionally verifies Cloudflare Turnstile server-side to deter automated access.
 
 BEGIN;
 
@@ -28,6 +27,9 @@ ALTER FUNCTION private.is_admin() OWNER TO postgres;
 REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
 
+-- Remove legacy policies that still depend on public.is_admin() before dropping it.
+DROP POLICY IF EXISTS "profiles admin read all" ON public.profiles;
+DROP POLICY IF EXISTS "profiles admin update" ON public.profiles;
 DROP POLICY IF EXISTS "profiles read own or admin" ON public.profiles;
 CREATE POLICY "profiles read own or admin"
   ON public.profiles FOR SELECT TO authenticated
@@ -92,6 +94,12 @@ DROP POLICY IF EXISTS "study pdf admin delete" ON storage.objects;
 CREATE POLICY "study pdf admin delete"
   ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'study-pdfs' AND (SELECT private.is_admin()));
+
+-- Legacy policies created by supabase-schema.sql depend on public.is_admin().
+-- Drop them before dropping the function, otherwise PostgreSQL rejects the
+-- whole migration with a dependency error.
+DROP POLICY IF EXISTS "profiles admin read all" ON public.profiles;
+DROP POLICY IF EXISTS "profiles admin update" ON public.profiles;
 
 DROP FUNCTION IF EXISTS public.is_admin();
 
