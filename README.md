@@ -60,6 +60,11 @@
    - `https://ali-ibn-abi-talib-smart-revision-hub.pages.dev/student/`
    - `https://ali-ibn-abi-talib-smart-revision-hub.pages.dev/admin/`
 
+**مهم لفرع المعاينة فقط:** مشروع Supabase الخاص بالمعاينة هو `ltpsfztozzaynerdmloh`. في Authentication → URL Configuration أضف أيضًا عنوان المعاينة المستقر إلى **Redirect URLs**:
+   - `https://release-hardening-2026-11-28.ali-ibn-abi-talib-smart-revision-hub.pages.dev/student/`
+   - `https://release-hardening-2026-11-28.ali-ibn-abi-talib-smart-revision-hub.pages.dev/admin/`
+   واجعل **Site URL** في مشروع المعاينة هو رابط الطلاب أعلاه. لا تستخدم `http://localhost:3000` كـ Site URL. كود فرع المعاينة يعيد توجيه Google واستعادة كلمة المرور إلى عنوان المعاينة المنشور حتى عند بدء العملية محليًا.
+
 ### إعداد Google OAuth
 
 يلزم إنشاء بيانات OAuth في حساب Google ثم حفظها في لوحة Supabase؛ لا يحتاج الموقع إلى Client Secret في ملفاته.
