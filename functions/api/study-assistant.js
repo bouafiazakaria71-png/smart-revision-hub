@@ -6,9 +6,23 @@ const MAX_EXAM_IMAGE_BYTES = 1_500_000;
 const MAX_EXAM_SOURCES = 5;
 const MAX_EXAM_REFERENCE_CHARS = 24_000;
 
+import {
+  SUPABASE_URL as DEFAULT_SUPABASE_URL,
+  SUPABASE_ANON_KEY as DEFAULT_SUPABASE_PUBLISHABLE_KEY
+} from "../../config.js";
+
 function resolveSupabaseConfig(env) {
-  const rawUrl = typeof env?.SUPABASE_URL === "string" ? env.SUPABASE_URL.trim().replace(/\/+$/, "") : "";
-  const key = typeof env?.SUPABASE_PUBLISHABLE_KEY === "string" ? env.SUPABASE_PUBLISHABLE_KEY.trim() : "";
+  // Prefer the Cloudflare environment variables when set. The checked-in
+  // config.js contains only the public Preview Supabase URL and publishable key,
+  // so it is a safe fallback for Preview deployments missing those variables.
+  const configuredUrl = typeof env?.SUPABASE_URL === "string" && env.SUPABASE_URL.trim()
+    ? env.SUPABASE_URL
+    : DEFAULT_SUPABASE_URL;
+  const configuredKey = typeof env?.SUPABASE_PUBLISHABLE_KEY === "string" && env.SUPABASE_PUBLISHABLE_KEY.trim()
+    ? env.SUPABASE_PUBLISHABLE_KEY
+    : DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+  const rawUrl = configuredUrl.trim().replace(/\/+$/, "");
+  const key = configuredKey.trim();
   if (!rawUrl || key.length < 20) return null;
   try {
     const parsed = new URL(rawUrl);
