@@ -229,3 +229,5 @@ where id = (select id from auth.users where email = 'YOUR_LOGIN_EMAIL');
 لتطبيق تحديث قاعدة البيانات على مشروع Supabase الحالي، افتح **SQL Editor** ونفّذ محتوى `supabase-student-analytics-upgrade.sql` مرة واحدة. هذا التحديث يضيف حقل المستوى، يزامن بريد الحساب، ويمنح المسؤول قراءة التقدم ويضيف الجدولين إلى Realtime. التحديث مطبق بالفعل على المشروع المرتبط حالياً.
 
 لا تنفّذ إيقاف حساب Auth أو حذفه مباشرة من المتصفح؛ أي إدارة لحالة حسابات Auth مستقبلاً يجب أن تمر عبر دالة خادمية موثوقة تتحقق من هوية المسؤول ولا تكشف مفتاح `service_role`.
+
+<!-- Cloudflare Pages redeploy check: 2026-12-05 -->
