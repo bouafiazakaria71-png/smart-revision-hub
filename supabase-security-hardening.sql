@@ -182,10 +182,15 @@ GRANT EXECUTE ON FUNCTION public.consume_ai_request() TO authenticated;
 
 
 -- Least-privilege table grants. RLS determines which rows are available:
--- published resources are readable publicly, while content writes remain admin-only.
+-- The study library and its quiz prompts are available only to signed-in users.
+DROP POLICY IF EXISTS "resources public read" ON public.study_resources;
+DROP POLICY IF EXISTS "resources authenticated read" ON public.study_resources;
+CREATE POLICY "resources authenticated read"
+  ON public.study_resources FOR SELECT TO authenticated
+  USING (true);
+
 REVOKE ALL PRIVILEGES ON TABLE public.study_resources FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON TABLE public.study_resources TO anon, authenticated;
-GRANT INSERT, UPDATE, DELETE ON TABLE public.study_resources TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.study_resources TO authenticated;
 
 -- Students receive quiz prompts/options through get_quiz_questions; the underlying
 -- answer key table is only accessible to authenticated administrators via RLS/RPC.
@@ -195,5 +200,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.study_questions TO authenti
 -- Student progress is read-only through the Data API. Validated RPCs perform writes.
 REVOKE ALL PRIVILEGES ON TABLE public.lesson_progress FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.lesson_progress TO authenticated;
+
+-- Keep the sanitized quiz reader behind Supabase Auth. SECURITY DEFINER
+-- functions do not inherit table RLS, so EXECUTE must also be restricted.
+REVOKE ALL PRIVILEGES ON FUNCTION public.get_quiz_questions(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_quiz_questions(uuid) TO authenticated;
 
 COMMIT;
