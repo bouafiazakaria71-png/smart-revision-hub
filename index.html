@@ -429,6 +429,536 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 @media(max-width:850px){.photoHero{min-height:380px;width:min(100%,560px);margin:0 auto}}
 @media(max-width:560px){.photoHero{min-height:290px;padding:0}.photoHero .photoFrame{inset:0!important;border-radius:20px}}
 @media(prefers-reduced-motion:reduce){.photoHero .photoMotionImage,.photoMotionShimmer{animation:none!important;transform:none!important}}
+
+/* ---------------------------------------------------------
+   هوية تعليمية متكاملة — الطلاب والمسؤول
+   لا تغيّر هذه الطبقة وظائف الصفحة أو معرّفات أدواتها.
+---------------------------------------------------------- */
+:root{
+ --bg:#07152d;--panel:#0d2141;--panel2:#142c50;--line:#25446b;
+ --text:#f5f8ff;--muted:#b7c8e0;--brand:#36d6c2;--brand2:#2789ee;
+ --gold:#ffc95b;--shadow:0 24px 70px #020b1dcc;
+}
+:root.light{
+ --bg:#f1f6ff;--panel:#fff;--panel2:#e9f1fc;--line:#d4e1f3;
+ --text:#112747;--muted:#536985;--brand:#087e78;--brand2:#176dcc;
+ --gold:#a66d00;--shadow:0 20px 55px #173d7020;
+}
+html{scroll-padding-top:120px;overflow-x:clip}
+body{
+ position:relative;overflow-x:clip;
+ background:
+  radial-gradient(ellipse at 82% 7%,#1678db36 0,transparent 34%),
+  radial-gradient(ellipse at 5% 32%,#16bba923 0,transparent 30%),
+  linear-gradient(180deg,#07152d 0%,#091b36 54%,#07152d 100%);
+ background-color:var(--bg);
+}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background-image:
+  radial-gradient(circle at 12% 22%,#42c9ee18 0 2px,transparent 3px),
+  radial-gradient(circle at 82% 40%,#ffc95b15 0 2px,transparent 3px),
+  linear-gradient(135deg,transparent 49.7%,#7ab7ff08 50%,transparent 50.3%);
+ background-size:180px 180px,240px 240px,58px 58px;
+ opacity:.75;
+}
+.wrap{width:min(1200px,calc(100% - 40px))}
+.topbar{
+ background:linear-gradient(110deg,#081a35ed,#0a2b53e8);
+ border-bottom:1px solid #69b7ff35;
+ box-shadow:0 12px 36px #020b1d55;
+}
+.nav{min-height:82px}
+.brand{gap:13px;font-size:17px}
+.brand small{color:#b8d5f5}
+.logo{
+ background:linear-gradient(140deg,#35d7c6,#248cf0);
+ color:#062044;border-radius:15px;box-shadow:0 8px 28px #2588ee55;
+}
+.navlinks{gap:8px;color:#d3e5fa}
+.navlinks a{
+ display:inline-flex;align-items:center;gap:7px;
+ border:1px solid transparent;border-radius:999px;
+ padding:8px 13px;color:#d8e8fb;font-weight:700;
+ transition:background .2s,border-color .2s,color .2s,transform .2s;
+}
+.navlinks a:hover,.navlinks a:focus-visible{
+ color:#fff;background:#2688e933;border-color:#60b5ff66;
+ transform:translateY(-1px);outline:none;
+}
+.actions{gap:8px}
+.btn{
+ min-height:44px;padding:10px 16px;border:1px solid #74a7df47;
+ border-radius:14px;background:linear-gradient(145deg,#15355d,#102847);
+ color:#eef6ff;font-weight:800;letter-spacing:.05px;
+ box-shadow:0 6px 18px #020b1d33;
+ transition:transform .2s,box-shadow .2s,border-color .2s,filter .2s;
+}
+.btn:hover{transform:translateY(-2px);border-color:#63c7ff;box-shadow:0 12px 26px #020b1d55}
+.btn.primary{
+ color:#052448;border:1px solid #7fe9df;
+ background:linear-gradient(115deg,#35d9c5,#5bb8fb);
+ box-shadow:0 10px 26px #23a8d94a;
+}
+.btn.primary:hover{filter:brightness(1.06);box-shadow:0 14px 30px #23a8d977}
+.btn.ghost{background:#ffffff09}
+.iconbtn{
+ border-color:#72a9df55;background:#12345c;color:#eef7ff;
+ border-radius:13px;box-shadow:0 5px 18px #020b1d30;
+}
+.field{
+ min-width:0;border:1px solid #7096c347;
+ background:color-mix(in srgb,var(--panel) 90%,#102e55);
+ border-radius:13px;color:var(--text);
+}
+.field:focus{border-color:#49c9ed;box-shadow:0 0 0 3px #35c9e51d}
+.hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ margin-top:26px;padding:clamp(26px,4.5vw,58px);
+ min-height:500px;gap:clamp(24px,4vw,56px);
+ border:1px solid #6bb9ff35;border-radius:34px;
+ background:
+  radial-gradient(circle at 4% 10%,#13b9bc18,transparent 34%),
+  linear-gradient(120deg,#0e2b50f5,#0a1e3af5 65%,#103b68e8);
+ box-shadow:0 30px 80px #020b1d66,inset 0 1px #ffffff13;
+}
+.hero::before{
+ content:"";position:absolute;width:430px;height:430px;border-radius:50%;
+ left:-210px;top:-230px;background:#168de933;filter:blur(15px);z-index:-1;
+}
+.hero::after{
+ content:"";position:absolute;right:48%;bottom:-230px;width:390px;height:390px;
+ border:1px solid #4dd6c21d;border-radius:50%;box-shadow:0 0 0 35px #4dd6c209,0 0 0 70px #4dd6c206;z-index:-1;
+}
+.heroCopy{position:relative;z-index:1;min-width:0}
+.eyebrow{
+ color:#6ce4d5;background:#32d4c218;border:1px solid #45d7c34d;
+ padding:8px 15px;font-weight:800;letter-spacing:.1px;
+}
+.eyebrowMark{color:var(--gold)}
+.hero h1{font-size:clamp(38px,4.8vw,62px);line-height:1.3;margin:22px 0 15px;letter-spacing:-1px}
+.gradient{
+ background:linear-gradient(90deg,#ffe18d 0%,#ffc44f 42%,#69d9d1 100%);
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.hero p{color:#c4d7ef;max-width:590px;font-size:clamp(15px,1.3vw,18px);line-height:2.05}
+.heroBtns{display:flex;gap:11px;flex-wrap:wrap;margin-top:27px}
+.heroBtns .btn{min-width:0;padding:12px 17px}
+.heroStartBtn{background:linear-gradient(115deg,#ffd15d,#ffb927)!important;color:#152847!important;border-color:#ffe39a!important}
+.heroLibraryBtn{background:#1b6db4!important;border-color:#5bb9ff!important}
+.heroAssistantBtn{background:#14675f!important;border-color:#4ce0c4!important}
+.photoHero{
+ min-height:390px;width:100%;position:relative;display:block;isolation:isolate;
+ padding:0;align-self:stretch;min-width:0;
+}
+.photoHero .photoFrame{
+ position:absolute;inset:8px 8px 16px 8px!important;
+ border:1px solid #a9d6ff70!important;border-radius:30px;overflow:hidden;
+ box-shadow:0 22px 54px #020b1d88,0 0 0 7px #ffffff09;
+ background:#102c50;transform:none!important;
+}
+.photoHero .photoFrame>.photoMotionImage{
+ width:100%;height:100%;object-fit:cover;object-position:center;
+ display:block;transform-origin:center;
+ animation:heroPhotoMotion 60s ease-in-out infinite;
+}
+.photoShade{
+ position:absolute;inset:0;
+ background:linear-gradient(180deg,#07152d05 22%,#07152d20 56%,#07152de8 100%);
+ pointer-events:none;
+}
+.photoLiveCaption{
+ position:absolute;right:20px;left:20px;bottom:24px;
+ display:flex;align-items:center;gap:11px;color:#fff;
+ text-shadow:0 2px 10px #0009;pointer-events:none;
+}
+.photoLiveIcon{
+ width:43px;height:43px;display:grid;place-items:center;flex:none;
+ border-radius:14px;color:#082b45;background:linear-gradient(135deg,#4de0cb,#8ee9d9);
+ font-size:21px;box-shadow:0 8px 22px #020b1d66;
+}
+.photoLiveCaption strong,.photoLiveCaption small{display:block}
+.photoLiveCaption strong{font-size:18px;font-weight:900}
+.photoLiveCaption small{font-size:12px;color:#e4f2ff}
+.photoCredit{
+ position:absolute;left:16px;top:14px;color:#fff;background:#07152d9c;
+ border:1px solid #ffffff38;border-radius:99px;padding:5px 9px;
+ font-size:10px;font-weight:700;backdrop-filter:blur(10px);
+}
+.photoFloatingTag{
+ position:absolute;z-index:3;display:flex;align-items:center;gap:7px;
+ padding:9px 13px;border-radius:14px;background:#092344e8;
+ border:1px solid #75c8ff70;color:#eef8ff;
+ box-shadow:0 12px 28px #020b1d66;backdrop-filter:blur(12px);
+ font-size:12px;font-weight:800;
+}
+.photoFloatingTag span{color:#ffe08c}
+.photoTagTop{top:-3px;right:0}
+.photoTagBottom{bottom:0;left:0}
+.photoMotionShimmer{
+ position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(112deg,transparent 0%,transparent 47%,#ffffff12 50%,transparent 53%,transparent 100%);
+ transform:translateX(-120%);animation:heroPhotoShimmer 60s ease-in-out infinite;
+ mix-blend-mode:screen;
+}
+@keyframes heroPhotoMotion{
+ 0%,100%{transform:scale(1)}
+ 28%{transform:scale(1.003)}
+ 58%{transform:scale(1.008)}
+ 82%{transform:scale(1.003)}
+}
+@keyframes heroPhotoShimmer{
+ 0%,18%{transform:translateX(-120%);opacity:0}
+ 26%{opacity:.08}
+ 54%{transform:translateX(120%);opacity:0}
+ 100%{transform:translateX(120%);opacity:0}
+}
+.stats{gap:14px;margin:24px auto 42px}
+.stat{
+ position:relative;overflow:hidden;padding:20px 22px;border:1px solid #5baafc35;
+ border-radius:19px;background:linear-gradient(145deg,#102d50,#0d2340);
+ box-shadow:0 14px 34px #020b1d40;
+}
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#41dbc8,#439cf5,#ffd06c)}
+.stat strong{color:#71e5d5;font-size:30px}
+.stat span{color:#bed1e9}
+.section{
+ margin-top:30px;margin-bottom:30px;
+ padding:clamp(21px,3vw,34px);
+ border:1px solid #5baafc26;border-radius:28px;
+ background:linear-gradient(145deg,#0c2240eF,#0b1b34ef);
+ box-shadow:0 20px 48px #020b1d36;
+}
+.sectionHead{align-items:center;margin-bottom:24px}
+.sectionHead h2{font-size:clamp(22px,2vw,29px);font-weight:900;color:#f5f9ff}
+.sectionHead h2::after{
+ content:"";display:block;width:54px;height:3px;margin-top:9px;
+ border-radius:9px;background:linear-gradient(90deg,#ffd16b,#36d7c3);
+}
+.sectionHead p{color:#b8cae1;line-height:1.85}
+#features .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.feature{
+ position:relative;overflow:hidden;min-width:0;min-height:190px;
+ padding:22px;border-radius:20px;border:1px solid #5aabe63b;
+ background:linear-gradient(150deg,#14375e,#102746);
+ box-shadow:0 12px 30px #020b1d36;
+}
+.feature::after{
+ content:"";position:absolute;width:130px;height:130px;left:-64px;bottom:-75px;
+ border-radius:50%;background:#51d8c51a;pointer-events:none;
+}
+.feature h3{font-weight:900;color:#f4f8ff}
+.feature p{color:#b9cee6;font-size:13px;line-height:1.9}
+.feature .emoji{
+ display:inline-grid;place-items:center;width:52px;height:52px;
+ border-radius:17px;color:#082b4d;background:linear-gradient(135deg,#75ddea,#4bb9ed);
+ box-shadow:0 8px 20px #1b91c533;
+}
+.feature:nth-child(2) .emoji{background:linear-gradient(135deg,#ffe08b,#ffc14b)}
+.feature:nth-child(3) .emoji{background:linear-gradient(135deg,#9aafff,#6e82ef);color:#10244b}
+.examFeature .emoji{background:linear-gradient(135deg,#7de9c8,#34c9a6);color:#073b38}
+.feature:hover,.level:hover,.resource:hover{
+ transform:translateY(-4px);border-color:#71d7e5;
+ box-shadow:0 18px 38px #020b1d60;
+}
+#library .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#library .toolbar .search{flex:1 1 260px;min-width:0}
+#library .toolbar select{flex:0 1 190px;max-width:100%!important}
+#resourceGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}
+.resource{
+ min-width:0;padding:20px;border:1px solid #5baafc38;border-radius:19px;
+ background:linear-gradient(145deg,#123257,#0f2745);
+ box-shadow:0 12px 28px #020b1d35;
+}
+.resource h3{color:#f2f7ff;font-weight:900}
+.resource p{color:#bdd0e8;line-height:1.9}
+.tag{
+ background:#1b6ba333;color:#79e8de;border:1px solid #4cb9db5e;
+ font-weight:800;padding:5px 11px;
+}
+.examSolverCard,.aiChat{
+ border:1px solid #5baafc45;border-radius:22px;
+ background:linear-gradient(145deg,#102c4e,#0c203a);
+ box-shadow:0 16px 38px #020b1d4d;
+}
+.examSolverIntro,.assistantHint{
+ background:#1b609020;border-color:#50bfe14a;color:#c0d5ec;
+}
+.examSourceOption{background:#0a1c34;border-color:#41628a}
+.examSourceOption:has(input:checked){border-color:#47d6c5;background:#1b897b28}
+.examImagePicker{
+ border-color:#4ccbbb88;background:linear-gradient(120deg,#1b8a8225,#1a609b22);
+}
+.examImagePicker>span:first-child{background:#1e8e9038;color:#71e8d7}
+.examStatus,.assistantFootnote{color:#a9bfd9}
+.chatlog{background:#07192f;border:1px solid #31547b;border-radius:18px}
+.bubble.bot{background:#153353;border-color:#38628c;color:#ecf5ff}
+.bubble.user{background:#135f65;color:#f1fffd}
+.chatrow .field{background:#081a32}
+.profile{
+ border:1px solid #5baafc3b;border-radius:21px;
+ background:linear-gradient(110deg,#12375e,#0d2442);
+ box-shadow:0 14px 34px #020b1d40;
+}
+.avatar{background:linear-gradient(140deg,#44ddca,#5aaaf7);color:#082744}
+.adminWelcome{
+ display:none;position:relative;align-items:center;justify-content:space-between;
+ gap:20px;flex-wrap:wrap;margin:22px auto 8px;padding:22px 25px;
+ border:1px solid #56dbcb75;border-radius:24px;
+ background:linear-gradient(110deg,#0d5c65,#123d69 62%,#182b50);
+ box-shadow:0 20px 50px #020b1d66;
+}
+.adminWelcome.show{display:flex}
+.adminWelcome .welcomeIcon{
+ width:58px;height:58px;flex:none;border-radius:19px;
+ display:grid;place-items:center;font-size:29px;
+ color:#082a47;background:linear-gradient(140deg,#ffe18d,#ffc34b);
+ box-shadow:0 10px 26px #020b1d55;
+}
+.welcomeMeta{display:grid;gap:4px;flex:1;min-width:220px}
+.welcomeMeta .welcomeEyebrow{font-size:11px;color:#80f2df;font-weight:900;letter-spacing:.6px}
+.welcomeMeta strong{font-size:20px;color:#fff}
+.welcomeMeta>span:last-child{font-size:12px;color:#d4e4f6}
+.adminWelcomeActions{display:flex;gap:8px;flex-wrap:wrap}
+.adminWelcomeActions .btn{min-height:40px;padding:8px 13px;font-size:12px}
+.adminPanel{
+ margin-top:22px;padding:clamp(18px,3vw,32px);
+ border:1px solid #5baafc35;border-radius:28px;
+ background:linear-gradient(145deg,#0d2340f5,#091b34f5);
+ box-shadow:0 22px 58px #020b1d55;
+}
+.adminPanel>.sectionHead{padding-bottom:17px;border-bottom:1px solid #34557775}
+.adminPanel .sectionHead h2,.adminPanel .sectionHead h3{color:#f4f8ff}
+.adminUploadGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.adminUploadCard{
+ min-height:245px;padding:23px;border:1px solid #579fe24a;
+ background:linear-gradient(145deg,#15395f,#102845);
+}
+.adminUploadCard:nth-child(2){border-color:#e7bb5b6b;background:linear-gradient(145deg,#3e3650,#1d2e4a)}
+.adminUploadCard:nth-child(3){border-color:#45d6c26b;background:linear-gradient(145deg,#124a54,#102b49)}
+.adminUploadCard .btn{width:100%;justify-content:center}
+.adminUploadCard .emoji{background:#57cce82a;color:#7adff0}
+.adminUploadCard:nth-child(2) .emoji{background:#ffd26b27;color:#ffd36e}
+.adminUploadCard:nth-child(3) .emoji{background:#3fe0c32c;color:#64e7d0}
+.adminPanel .card{
+ border:1px solid #4e719950;border-radius:21px;
+ background:linear-gradient(145deg,#112d4e,#0d2240);
+}
+.adminPanel .adminTableWrap,.adminPanel .studentDetailsPanel{
+ border-color:#3d5d80;background:#081a32;border-radius:15px;
+}
+.adminPanel .adminTable th{background:#183859;color:#d8e8fa}
+.adminPanel .adminTable td{color:#e0ebf8}
+.adminPanel .adminTable tr:hover td{background:#1a3b5b66}
+.adminPanel .adminTable .field{background:#07182e}
+.studentAnalyticsStats{gap:12px}
+.studentMetric{
+ border:1px solid #4a759b;background:linear-gradient(145deg,#173a5f,#102947);
+ border-radius:16px;padding:15px;
+}
+.studentMetric strong{color:#ffe08b}
+.studentMetric span{color:#eff7ff}
+.studentMetric small{color:#b5cbe2}
+.studentDetailsPanel{background:#091e38}
+.adminPanel .notice{background:#362d1d;border-color:#887047;color:#ffe3a0}
+.adminSecurityCard{
+ background:linear-gradient(145deg,#10395c,#112545);
+ border-color:#5ab7e977;
+}
+.dialog{
+ background:#0f2543;border-color:#5b83ac;border-radius:22px;
+ color:#f5f8ff;box-shadow:0 28px 90px #020b1dcc;
+}
+.dialog .field{background:#071a32;color:#f4f8ff}
+.tabs{background:#071a32}
+.tabs button.active{background:#1d6ca8;color:white}
+.toast{background:#123052;color:#fff;border-color:#4b87b1}
+.footer{border-color:#325174;color:#a9bfd8}
+@media(max-width:1020px){
+ .hero{grid-template-columns:1fr;gap:22px;min-height:0}
+ .photoHero{min-height:390px;width:min(100%,680px);margin:0 auto}
+ #features .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminUploadGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminWelcomeActions{width:100%}
+}
+@media(max-width:850px){
+ .wrap{width:calc(100% - 30px)}
+ .hero{padding:28px 24px;border-radius:26px}
+ .heroCopy{order:0}
+ .photoHero{order:1;min-height:360px}
+ .navlinks a{background:#12345b;border-color:#2c5982;color:#e6f2ff}
+}
+@media(max-width:620px){
+ .wrap{width:calc(100% - 24px)}
+ .nav{gap:7px;padding:8px 0 6px}
+ .brand{font-size:14px}
+ .brand small{font-size:10px}
+ .actions .iconbtn{width:40px;height:40px}
+ .navlinks{gap:6px;padding:6px 0 9px}
+ .navlinks a{font-size:11px;padding:7px 11px}
+ .hero{padding:25px 17px 20px;margin-top:14px;gap:17px}
+ .hero h1{font-size:clamp(34px,9vw,43px);line-height:1.35}
+ .hero p{font-size:14px}
+ .heroBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .heroBtns .btn{width:100%;min-height:46px;font-size:12px;padding:9px 8px;white-space:normal;text-align:center}
+ .heroBtns .heroStartBtn{grid-column:1/-1}
+ .photoHero{min-height:270px;width:100%}
+ .photoHero .photoFrame{inset:5px 2px 13px!important;border-radius:22px}
+ .photoLiveCaption{right:12px;left:12px;bottom:18px}
+ .photoLiveCaption strong{font-size:15px}
+ .photoLiveCaption small{font-size:10px}
+ .photoFloatingTag{font-size:10px;padding:7px 9px}
+ .photoTagTop{top:0;right:-2px}
+ .photoTagBottom{bottom:0;left:-2px}
+ .photoCredit{font-size:9px;top:10px;left:10px}
+ .stats{grid-template-columns:1fr 1fr;gap:8px;margin:18px auto 25px}
+ .stat{padding:14px 12px}
+ .stat:last-child{grid-column:1/-1}
+ .section{padding:20px 15px;margin-top:18px;margin-bottom:18px;border-radius:22px}
+ #features .grid{grid-template-columns:1fr}
+ .feature{padding:19px;min-height:0}
+ #resourceGrid{grid-template-columns:1fr}
+ .toolbar>*{width:100%;max-width:none}
+ .examSolverCard,.aiChat{padding:15px}
+ .adminPanel{padding:15px 12px;border-radius:21px}
+ .adminPanel>.sectionHead{align-items:flex-start}
+ .adminUploadGrid{grid-template-columns:1fr}
+ .adminUploadCard{min-height:0}
+ .adminWelcome{padding:17px;gap:13px;border-radius:20px}
+ .adminWelcome .welcomeIcon{width:48px;height:48px;border-radius:15px}
+ .welcomeMeta{min-width:0}
+ .welcomeMeta strong{font-size:17px}
+ .adminWelcomeActions{display:grid;grid-template-columns:1fr 1fr}
+ .adminWelcomeActions .btn:last-child{grid-column:1/-1}
+ .studentAnalyticsStats{grid-template-columns:1fr 1fr}
+ .assistantQuickActions .btn{min-width:0}
+ .profile{align-items:flex-start;gap:10px;padding:16px}
+ .profile .btn{flex:none}
+}
+@media(max-width:380px){
+ .wrap{width:calc(100% - 18px)}
+ .hero{padding-inline:13px}
+ .heroBtns{grid-template-columns:1fr}
+ .heroBtns .heroStartBtn,.adminWelcomeActions .btn:last-child{grid-column:auto}
+ .photoHero{min-height:230px}
+ .stats .stat strong{font-size:24px}
+ .adminWelcomeActions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .photoHero .photoMotionImage,.photoMotionShimmer,.logo,.logo::before,.logo svg,
+ .feature,.resource,.btn{animation:none!important;transition:none!important}
+}
+
+
+/* مظهر فاتح متوافق مع زر تبديل الثيم */
+:root.light body{
+ background:
+  radial-gradient(ellipse at 82% 7%,#318ee51c 0,transparent 36%),
+  radial-gradient(ellipse at 5% 32%,#25bba516 0,transparent 30%),
+  linear-gradient(180deg,#f5f9ff 0%,#edf4fd 54%,#f7faff 100%);
+ color:var(--text);
+}
+:root.light body::before{opacity:.35}
+:root.light .topbar{
+ background:#f7fbfff0;border-bottom-color:#c4d7ec;box-shadow:0 10px 28px #193c6218;
+}
+:root.light .brand small,:root.light .navlinks{color:#536a88}
+:root.light .navlinks a{color:#355474}
+:root.light .navlinks a:hover,:root.light .navlinks a:focus-visible{color:#125da0;background:#dceeff;border-color:#a7d1f4}
+:root.light .btn{
+ color:#1d3857;background:linear-gradient(145deg,#fff,#eaf2fc);
+ border-color:#c6d8eb;box-shadow:0 5px 15px #24456a12;
+}
+:root.light .btn.primary{
+ color:#062948;background:linear-gradient(115deg,#54dcca,#78c3fa);
+ border-color:#8edfdc;
+}
+:root.light .hero{
+ background:
+  radial-gradient(circle at 4% 10%,#13b9bc12,transparent 34%),
+  linear-gradient(120deg,#f8fbff,#e7f1ff 65%,#e4f4fb);
+ border-color:#bdd8f2;box-shadow:0 24px 56px #163e681a,inset 0 1px #fff;
+}
+:root.light .hero p{color:#526b89}
+:root.light .eyebrow{color:#0a7e76;background:#dcf7f1;border-color:#b2e7da}
+:root.light .photoHero .photoFrame{border-color:#c4dcf5!important;box-shadow:0 18px 45px #163b6328,0 0 0 6px #ffffffa8}
+:root.light .section{
+ background:linear-gradient(145deg,#ffffffed,#f0f6ffef);
+ border-color:#d4e2f1;box-shadow:0 16px 40px #1c42661a;
+}
+:root.light .sectionHead h2{color:#183858}
+:root.light .sectionHead p{color:#5b718d}
+:root.light .stat{
+ background:linear-gradient(145deg,#fff,#eaf3ff);border-color:#d1e1f2;box-shadow:0 10px 26px #24456a12;
+}
+:root.light .stat span{color:#5a708a}
+:root.light .feature,:root.light .resource{
+ background:linear-gradient(150deg,#fff,#edf5ff);border-color:#d2e2f2;box-shadow:0 10px 26px #20446b12;
+}
+:root.light .feature h3,:root.light .resource h3{color:#173859}
+:root.light .feature p,:root.light .resource p{color:#586f89}
+:root.light .tag{background:#e0f6f3;color:#087e78;border-color:#b9e8df}
+:root.light .examSolverCard,:root.light .aiChat,:root.light .profile{
+ background:linear-gradient(145deg,#fff,#edf5ff);border-color:#cbdff2;box-shadow:0 14px 34px #23496b16;
+}
+:root.light .examSolverIntro,:root.light .assistantHint{background:#eaf8f8;border-color:#c0e6e3;color:#4e6884}
+:root.light .examSourceOption{background:#f8fbff;border-color:#d4e2f0;color:#294665}
+:root.light .examImagePicker{background:#effaf8;border-color:#9edbd0}
+:root.light .examStatus,:root.light .assistantFootnote{color:#647b95}
+:root.light .chatlog{background:#f7fbff;border-color:#c8d9eb}
+:root.light .bubble.bot{background:#e9f2fd;border-color:#cddded;color:#244464}
+:root.light .bubble.user{background:#d9f6ef;color:#15594f}
+:root.light .chatrow .field,:root.light .field{background:#fff;color:#163754;border-color:#c8d9ec}
+:root.light .adminWelcome{background:linear-gradient(110deg,#d7f7f0,#dceeff 62%,#e9efff);border-color:#a9dfd6;box-shadow:0 16px 42px #1a45661a}
+:root.light .welcomeMeta strong{color:#173859}
+:root.light .welcomeMeta>span:last-child{color:#536c87}
+:root.light .welcomeMeta .welcomeEyebrow{color:#087e78}
+:root.light .adminPanel{
+ background:linear-gradient(145deg,#f7fbff,#eaf3fd);border-color:#cbdff2;box-shadow:0 20px 50px #23496b19;
+}
+:root.light .adminPanel .sectionHead h2,:root.light .adminPanel .sectionHead h3{color:#183858}
+:root.light .adminPanel .card{
+ background:linear-gradient(145deg,#fff,#edf5ff);border-color:#d0e1f1;
+}
+:root.light .adminUploadCard:nth-child(2){background:linear-gradient(145deg,#fff7e4,#f5edff)}
+:root.light .adminUploadCard:nth-child(3){background:linear-gradient(145deg,#e5faf5,#eff7ff)}
+:root.light .adminPanel .adminTableWrap,:root.light .adminPanel .studentDetailsPanel{background:#f8fbff;border-color:#c8d9eb}
+:root.light .adminPanel .adminTable th{background:#e7f0fb;color:#4a6480}
+:root.light .adminPanel .adminTable td{color:#244362}
+:root.light .adminPanel .adminTable tr:hover td{background:#e9f4ff}
+:root.light .adminPanel .adminTable .field{background:#fff;color:#193957}
+:root.light .studentMetric{background:linear-gradient(145deg,#fff,#eaf3fc);border-color:#d0e0ef}
+:root.light .studentMetric strong{color:#a66d00}
+:root.light .studentMetric span{color:#254564}
+:root.light .studentMetric small{color:#687e96}
+:root.light .adminSecurityCard{background:linear-gradient(145deg,#eef8ff,#eaf8f6);border-color:#bfdfee}
+:root.light .adminSecurityCard h2{color:#173859}
+:root.light .dialog{background:#fff;color:#163653;border-color:#cadbed;box-shadow:0 28px 80px #24466a28}
+:root.light .dialog .field{background:#fff;color:#163653}
+:root.light .dialog p{color:#5b718d}
+:root.light .tabs{background:#edf4fc}
+:root.light .tabs button.active{background:#d8ebff;color:#145995}
+:root.light .toast{background:#173757;color:#fff;border-color:#4b87b1}
+:root.light .footer{color:#617892;border-color:#d0deec}
+
+
+/* تفاصيل نهائية للمظهر الفاتح وأيقونات التحكم */
+:root.light .iconbtn{
+ background:linear-gradient(145deg,#fff,#eaf3fc);color:#245071;border-color:#c8d9eb;
+ box-shadow:0 5px 15px #24456a12;
+}
+:root.light .photoCredit{background:#102b48b8;color:#fff;border-color:#ffffff55}
+:root.light .photoFloatingTag{background:#102b48e8;color:#fff;border-color:#75c8ff90}
+:root.light .adminPanel .notice{background:#fff8e9;border-color:#ead6a5;color:#80601c}
+:root.light .adminPanel .studentProgressTrack{background:#e0eaf5}
+:root.light .adminPanel .studentProgressTrack span{background:linear-gradient(90deg,#19a994,#267ddd)}
+:root.light .examResult{background:#f7fbff;border-color:#ccdaea;color:#1c3d5d}
+:root.light .examAnswer{color:#294969}
+@media(max-width:850px){
+ body.admin-portal .adminWelcome{margin-top:14px}
+ body.admin-portal .hero{margin-top:18px}
+}
+
 </style>
 </head>
 <body>
@@ -438,12 +968,29 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 <div class="actions"><button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">☀</button><button class="btn small ghost authBtn" id="loginOpen">دخول</button><button class="btn small primary authBtn" id="signupOpen">إنشاء حساب</button><button class="iconbtn menu" id="menuBtn" aria-label="القائمة">☰</button><button class="btn small hide" id="logoutBtn">خروج</button></div>
 </div></header>
 <main>
-<section class="wrap adminWelcome" id="adminWelcome" aria-live="polite"><div class="welcomeIcon">✦</div><div><strong id="adminWelcomeTitle">مرحباً بك في حساب المسؤول زكريا</strong><span>لوحة التحكم وإدارة المحتوى أصبحت متاحة لك.</span></div></section>
-<section class="wrap hero" id="home"><div><span class="eyebrow"><span class="eyebrowMark">✦</span> منصة تعليمية متكاملة للمرحلة الثانوية</span><h1>بالعلم نرتقي، وبالمعرفة نصنع <span class="gradient">المستقبل.</span></h1><p>مساحة تعليمية تجمع الدروس والتمارين والحوليات والمراجعة الذكية، لترافق التلميذ في رحلته نحو الفهم والتميّز والنجاح.</p><div class="heroBtns"><button class="btn primary" id="heroStart">اكتشف المنصة <span>←</span></button><a class="btn" href="#library">تصفّح المكتبة</a></div><div class="notice hide" id="configNotice">يعمل الموقع بوضع العرض حاليًا. لتفعيل الحسابات والحفظ السحابي، أكمل إعداد Supabase كما هو موضح في ملف README.</div></div><div class="heroArt photoHero" aria-label="الصورة الترحيبية لمنصة علي بن أبي طالب">
+<section class="wrap adminWelcome" id="adminWelcome" aria-live="polite">
+ <div class="welcomeIcon" aria-hidden="true">✦</div>
+ <div class="welcomeMeta">
+  <span class="welcomeEyebrow">بوابة الإدارة والتحكم</span>
+  <strong id="adminWelcomeTitle">مرحباً بك في بوابة المسؤول</strong>
+  <span>إدارة الدروس والاختبارات ومتابعة تقدم الطلاب من مكان واحد.</span>
+ </div>
+ <div class="adminWelcomeActions">
+  <a class="btn primary" href="#adminPanel">إدارة المحتوى <span aria-hidden="true">←</span></a>
+  <a class="btn" href="#studentGrid">متابعة الطلاب</a>
+  <a class="btn" href="/student/">بوابة الطلاب</a>
+ </div>
+</section>
+<section class="wrap hero" id="home"><div class="heroCopy"><span class="eyebrow"><span class="eyebrowMark">✦</span> منصتك الذكية للمراجعة في المرحلة الثانوية</span><h1>تعلّم بذكاء، واصنع <span class="gradient">تفوقك.</span></h1><p>كل ما تحتاجه للنجاح في مكان واحد: دروس منظمة، مكتبة شاملة، اختبارات تفاعلية، ومساعد ذكي يرافقك خطوة بخطوة.</p><div class="heroBtns"><button class="btn primary heroStartBtn" id="heroStart"><span aria-hidden="true">✦</span> ابدأ المراجعة <span aria-hidden="true">←</span></button><a class="btn heroLibraryBtn" href="#library"><span aria-hidden="true">▤</span> المكتبة الدراسية</a><a class="btn heroAssistantBtn" href="#assistant"><span aria-hidden="true">✧</span> المساعد الذكي</a></div><div class="notice hide" id="configNotice">يعمل الموقع بوضع العرض حاليًا. لتفعيل الحسابات والحفظ السحابي، أكمل إعداد Supabase كما هو موضح في ملف README.</div></div><div class="heroArt photoHero" aria-label="طلاب شباب يتعلمون معاً في بيئة صفية">
  <div class="photoFrame">
-  <img class="photoMotionImage" src="/assets/hero-welcome.webp" alt="طالب يكتب في دفتره، مع شعار منصة علم وعبارة معاً نحو التميز" fetchpriority="high" decoding="async">
+  <img class="photoMotionImage" src="https://images.pexels.com/photos/10498787/pexels-photo-10498787.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" alt="مجموعة من الطلاب الشباب يعملون معاً في صف دراسي باستخدام الحاسوب والكتب" fetchpriority="high" decoding="async">
+  <div class="photoShade" aria-hidden="true"></div>
+  <div class="photoLiveCaption"><span class="photoLiveIcon" aria-hidden="true">✦</span><span><strong>معاً نحو التميّز</strong><small>مراجعة منظمة • تعلّم تفاعلي • إنجاز</small></span></div>
+  <a class="photoCredit" href="https://www.pexels.com/photo/students-in-classroom-10498787/" target="_blank" rel="noopener noreferrer">الصورة: Micah Eleazar / Pexels</a>
   <span class="photoMotionShimmer" aria-hidden="true"></span>
  </div>
+ <div class="photoFloatingTag photoTagTop"><span>✓</span> تعلّم مستمر</div>
+ <div class="photoFloatingTag photoTagBottom"><span>✧</span> أدوات ذكية للثانوي</div>
 </div></section>
 <div class="wrap stats"><div class="stat"><strong>3</strong><span>مستويات ثانوية</span></div><div class="stat"><strong>∞</strong><span>فرص للتعلّم والتطور</span></div><div class="stat"><strong>24/7</strong><span>مكتبتك في أي وقت</span></div></div>
 <section class="wrap section" id="features"><div class="sectionHead"><div><h2>كل ما تحتاجه في مكان واحد</h2><p>أدوات تساعدك على تنظيم المراجعة دون تعقيد.</p></div></div><div class="grid"><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>مكتبة دراسية</h3><p>تصفح الموارد حسب المستوى والشعبة والمادة.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><h3>مسار واضح</h3><p>اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>مساعد المراجعة</h3><p>مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.</p></article><a class="card feature examFeature" href="#examSolver"><span class="emoji" aria-hidden="true">📷</span><h3>تصوير الفرض</h3><p>صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.</p><span class="tag">حلّ مدعوم بالمراجع</span></a></div></section>
