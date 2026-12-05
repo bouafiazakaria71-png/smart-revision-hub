@@ -408,6 +408,27 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 .studyPathDialog .btn{width:100%;min-height:48px}
 .studyPathDialog .helpText{line-height:1.8}
 
+
+/* صورة الواجهة الأصلية: حركة هادئة متصلة مدتها 60 ثانية */
+.photoHero{min-height:450px;width:100%;position:relative;display:block;isolation:isolate;padding:0}
+.photoHero .photoFrame{position:absolute;inset:0!important;border:0!important;border-radius:26px;overflow:hidden;box-shadow:none;transform:none!important;background:#071426}
+.photoHero .photoFrame>.photoMotionImage{width:100%;height:100%;object-fit:contain;display:block;transform-origin:center;animation:heroPhotoMotion 60s ease-in-out infinite;will-change:transform,filter}
+.photoMotionShimmer{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(112deg,transparent 0%,transparent 43%,#ffffff20 49%,transparent 55%,transparent 100%);transform:translateX(-120%);animation:heroPhotoShimmer 60s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes heroPhotoMotion{
+ 0%,100%{transform:scale(1) translate3d(0,0,0);filter:brightness(1) saturate(1)}
+ 28%{transform:scale(1.018) translate3d(-.25%,.15%,0);filter:brightness(1.018) saturate(1.015)}
+ 58%{transform:scale(1.035) translate3d(-.35%,-.2%,0);filter:brightness(1.035) saturate(1.025)}
+ 82%{transform:scale(1.018) translate3d(.15%,-.1%,0);filter:brightness(1.012) saturate(1.01)}
+}
+@keyframes heroPhotoShimmer{
+ 0%,15%{transform:translateX(-120%);opacity:0}
+ 23%{opacity:.22}
+ 52%{transform:translateX(120%);opacity:0}
+ 100%{transform:translateX(120%);opacity:0}
+}
+@media(max-width:850px){.photoHero{min-height:380px;width:min(100%,560px);margin:0 auto}}
+@media(max-width:560px){.photoHero{min-height:290px;padding:0}.photoHero .photoFrame{inset:0!important;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.photoHero .photoMotionImage,.photoMotionShimmer{animation:none!important;transform:none!important;filter:none!important}}
 </style>
 </head>
 <body>
@@ -418,10 +439,11 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 </div></header>
 <main>
 <section class="wrap adminWelcome" id="adminWelcome" aria-live="polite"><div class="welcomeIcon">✦</div><div><strong id="adminWelcomeTitle">مرحباً بك في حساب المسؤول زكريا</strong><span>لوحة التحكم وإدارة المحتوى أصبحت متاحة لك.</span></div></section>
-<section class="wrap hero" id="home"><div><span class="eyebrow"><span class="eyebrowMark">✦</span> منصة تعليمية متكاملة للمرحلة الثانوية</span><h1>بالعلم نرتقي، وبالمعرفة نصنع <span class="gradient">المستقبل.</span></h1><p>مساحة تعليمية تجمع الدروس والتمارين والحوليات والمراجعة الذكية، لترافق التلميذ في رحلته نحو الفهم والتميّز والنجاح.</p><div class="heroBtns"><button class="btn primary" id="heroStart">اكتشف المنصة <span>←</span></button><a class="btn" href="#library">تصفّح المكتبة</a></div><div class="notice hide" id="configNotice">يعمل الموقع بوضع العرض حاليًا. لتفعيل الحسابات والحفظ السحابي، أكمل إعداد Supabase كما هو موضح في ملف README.</div></div><div class="heroArt photoHero" role="img" aria-label="طلاب يتعاونون في الدراسة داخل فصل تعليمي">
-  <div class="photoFrame"><img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1200&q=85" alt="طلاب يتعلمون ويتعاونون في الفصل" fetchpriority="high"><div class="photoShade"></div><div class="photoCaption"><span class="photoCaptionIcon">✦</span><span><strong>معاً نحو التميّز</strong><small>بيئة تعليمية تشجّع على الفهم والإنجاز</small></span></div></div>
-  <div class="photoMini"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="قاعة دراسية حديثة" loading="lazy"><span>التعلّم يصنع الفرص</span></div>
-  <div class="photoSeal"><strong>عِلْم</strong><small>طموح • معرفة • إنجاز</small></div>
+<section class="wrap hero" id="home"><div><span class="eyebrow"><span class="eyebrowMark">✦</span> منصة تعليمية متكاملة للمرحلة الثانوية</span><h1>بالعلم نرتقي، وبالمعرفة نصنع <span class="gradient">المستقبل.</span></h1><p>مساحة تعليمية تجمع الدروس والتمارين والحوليات والمراجعة الذكية، لترافق التلميذ في رحلته نحو الفهم والتميّز والنجاح.</p><div class="heroBtns"><button class="btn primary" id="heroStart">اكتشف المنصة <span>←</span></button><a class="btn" href="#library">تصفّح المكتبة</a></div><div class="notice hide" id="configNotice">يعمل الموقع بوضع العرض حاليًا. لتفعيل الحسابات والحفظ السحابي، أكمل إعداد Supabase كما هو موضح في ملف README.</div></div><div class="heroArt photoHero" aria-label="الصورة الترحيبية لمنصة علي بن أبي طالب">
+ <div class="photoFrame">
+  <img class="photoMotionImage" src="/assets/hero-welcome.webp" alt="طالب يكتب في دفتره، مع شعار منصة علم وعبارة معاً نحو التميز" fetchpriority="high" decoding="async">
+  <span class="photoMotionShimmer" aria-hidden="true"></span>
+ </div>
 </div></section>
 <div class="wrap stats"><div class="stat"><strong>3</strong><span>مستويات ثانوية</span></div><div class="stat"><strong>∞</strong><span>فرص للتعلّم والتطور</span></div><div class="stat"><strong>24/7</strong><span>مكتبتك في أي وقت</span></div></div>
 <section class="wrap section" id="features"><div class="sectionHead"><div><h2>كل ما تحتاجه في مكان واحد</h2><p>أدوات تساعدك على تنظيم المراجعة دون تعقيد.</p></div></div><div class="grid"><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>مكتبة دراسية</h3><p>تصفح الموارد حسب المستوى والشعبة والمادة.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><h3>مسار واضح</h3><p>اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>مساعد المراجعة</h3><p>مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.</p></article><a class="card feature examFeature" href="#examSolver"><span class="emoji" aria-hidden="true">📷</span><h3>تصوير الفرض</h3><p>صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.</p><span class="tag">حلّ مدعوم بالمراجع</span></a></div></section>
@@ -574,8 +596,9 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 <div class="modal" id="resourceModal" role="dialog" aria-modal="true" aria-labelledby="resourceTitle"><div class="dialog wide"><div class="dialogHead"><h2 id="resourceTitle">إضافة محتوى جديد</h2><button class="iconbtn" data-close="resourceModal">✕</button></div>
 <form class="form" id="resourceForm">
 <input type="hidden" id="resId">
-<div class="inlineFields"><label>عنوان الدرس أو الحولية<input class="field" id="resTitle" required maxlength="140"></label><label>المادة<input class="field" id="resSubject" required maxlength="80"></label></div>
-<div class="inlineFields"><label>المستوى<input class="field" id="resLevel" required maxlength="60"></label><label>الشعبة (اختياري)<input class="field" id="resStream" maxlength="80" placeholder="مثال: آداب وفلسفة"></label></div>
+<div class="inlineFields"><label>عنوان الدرس أو الحولية<input class="field" id="resTitle" required maxlength="140"></label><label>المادة<select class="field" id="resSubject" required disabled><option value="">اختر المستوى والشعبة أولاً</option></select><input class="field hide" id="resSubjectOther" maxlength="80" placeholder="اكتب اسم المادة" aria-label="اسم المادة الأخرى"></label></div>
+<div class="inlineFields"><label>المستوى الدراسي<select class="field" id="resLevel" required><option value="">اختر المستوى الدراسي</option><option value="الأولى ثانوي">الأولى ثانوي</option><option value="الثانية ثانوي">الثانية ثانوي</option><option value="الثالثة ثانوي">الثالثة ثانوي</option></select></label><label>الشعبة<select class="field" id="resStream" required disabled><option value="">اختر المستوى أولاً</option></select></label></div>
+<p class="helpText" id="resourceAcademicHint">اختر المستوى ثم الشعبة لتظهر المواد الخاصة بمسارك. يمكنك اختيار «جميع الشعب» للمحتوى المشترك أو «مادة أخرى» لإدخال اسم مادة غير موجودة في القائمة.</p>
 <label>نوع المحتوى<select class="field" id="resType"><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></label><p class="helpText" id="resourceTypeHint">أدخل نص الدرس في الحقل أعلاه وأرفق ملف PDF للملخص. يمكنك إضافة فيديو وأسئلة تدريبية اختيارياً.</p>
 <label>النص الكامل للدرس (يظهر للطلاب داخل الموقع)<textarea class="field" id="resDescription" rows="10" maxlength="12000" placeholder="اكتب شرح الدرس كاملًا، مع العناوين والفقرات والأمثلة والأسئلة..."></textarea></label><p class="helpText">سيظهر هذا النص للطلاب داخل صفحة قراءة مستقلة. أرفق ملف PDF للملخص في الحقل التالي.</p>
 <label>رابط ملف PDF للملخص (اختياري)<input class="field" id="resUrl" type="url" placeholder="https://..."></label>
@@ -857,8 +880,8 @@ async function retryAdminCaptcha(){
 }
 const STUDY_STREAMS_BY_LEVEL={
  "الأولى ثانوي":["جذع مشترك علوم وتكنولوجيا","جذع مشترك آداب"],
- "الثانية ثانوي":["علوم تجريبية","رياضيات","آداب وفلسفة","تسيير واقتصاد"],
- "الثالثة ثانوي":["علوم تجريبية","رياضيات","تقني رياضي","آداب وفلسفة","تسيير واقتصاد","لغات أجنبية"]
+ "الثانية ثانوي":["علوم تجريبية","رياضيات","تقني رياضي","تسيير واقتصاد","آداب وفلسفة","لغات أجنبية"],
+ "الثالثة ثانوي":["علوم تجريبية","رياضيات","تقني رياضي","تسيير واقتصاد","آداب وفلسفة","لغات أجنبية"]
 };
 function populateStudyStreamOptions(selectOrId,level,selected=""){
  const select=typeof selectOrId==="string"?$(selectOrId):selectOrId;
@@ -1506,8 +1529,9 @@ function openResourceEditor(resource=null,initialType="درس"){
  $("resourceForm").reset();$("resId").value=resource?.id||"";
  $("resourceTitle").textContent=resource?"تعديل المحتوى":(initialType==="حولية"?"رفع حولية جديدة":"إضافة درس جديد");
  $("saveResourceBtn").textContent=resource?"حفظ التعديلات":(initialType==="حولية"?"رفع الحولية":"حفظ الدرس");
- if(resource){$("resTitle").value=resource.title||"";$("resSubject").value=resource.subject||"";$("resLevel").value=resource.level||"";$("resStream").value=resource.stream||"";$("resType").value=resource.kind||"درس";$("resDescription").value=resource.description||"";$("resUrl").value=resource.file_url||"";$("resVideoUrl").value=resource.video_url||""}
+ if(resource){$("resTitle").value=resource.title||"";$("resType").value=resource.kind||"درس";$("resDescription").value=resource.description||"";$("resUrl").value=resource.file_url||"";$("resVideoUrl").value=resource.video_url||""}
  else $("resType").value=initialType;
+ populateResourceAcademicFields(resource?.level||"",resource?.stream||"",resource?.subject||"");
  updateResourceFormType();modal("resourceModal");
 }
 function updateResourceFormType(){
@@ -1518,6 +1542,79 @@ function updateResourceFormType(){
  $("resFile").required=!$("resId").value;
 }
 const ACADEMIC_LEVELS=["الأولى ثانوي","الثانية ثانوي","الثالثة ثانوي"];
+const RESOURCE_ALL_STREAMS="__all_streams__";
+const RESOURCE_OTHER_SUBJECT="__other_subject__";
+const ACADEMIC_SUBJECTS_BY_LEVEL={
+ "الأولى ثانوي":{
+  "جذع مشترك علوم وتكنولوجيا":["الرياضيات","العلوم الفيزيائية","علوم الطبيعة والحياة","اللغة العربية وآدابها","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","العلوم الإسلامية","التكنولوجيا","الإعلام الآلي","التربية البدنية والرياضية"],
+  "جذع مشترك آداب":["اللغة العربية وآدابها","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","الرياضيات","علوم الطبيعة والحياة","العلوم الفيزيائية والتكنولوجيا","العلوم الإسلامية","الإعلام الآلي","التربية البدنية والرياضية"]
+ },
+ "الثانية ثانوي":{
+  "علوم تجريبية":["علوم الطبيعة والحياة","العلوم الفيزيائية والتكنولوجيا","الرياضيات","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","التربية الإسلامية","الإعلام الآلي","التربية البدنية والرياضية"],
+  "رياضيات":["الرياضيات","العلوم الفيزيائية والتكنولوجيا","علوم الطبيعة والحياة","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","التربية الإسلامية","التربية البدنية والرياضية"],
+  "تقني رياضي":["الهندسة الكهربائية","الهندسة الميكانيكية","الهندسة المدنية","هندسة الطرائق","التكنولوجيا","الرياضيات","العلوم الفيزيائية والتكنولوجيا","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","التربية الإسلامية","التربية البدنية والرياضية"],
+  "تسيير واقتصاد":["التسيير المحاسبي والمالي","الاقتصاد والمناجمنت","الرياضيات","التاريخ والجغرافيا","اللغة العربية وآدابها","القانون","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التربية الإسلامية","التربية البدنية والرياضية"],
+  "آداب وفلسفة":["اللغة العربية وآدابها","الفلسفة","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","التربية الإسلامية","الرياضيات","العلوم الفيزيائية والتكنولوجيا","علوم الطبيعة والحياة","التربية البدنية والرياضية"],
+  "لغات أجنبية":["اللغة الإسبانية","اللغة الألمانية","اللغة الإيطالية","اللغة العربية وآدابها","اللغة الفرنسية","اللغة الإنجليزية","الفلسفة","التاريخ والجغرافيا","التربية الإسلامية","الرياضيات","التربية البدنية والرياضية"]
+ },
+ "الثالثة ثانوي":{
+  "علوم تجريبية":["علوم الطبيعة والحياة","الرياضيات","العلوم الفيزيائية","اللغة العربية وآدابها","الفلسفة","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","التربية البدنية والرياضية"],
+  "رياضيات":["الرياضيات","العلوم الفيزيائية","علوم الطبيعة والحياة","اللغة العربية وآدابها","الفلسفة","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","التربية البدنية والرياضية"],
+  "تقني رياضي":["الهندسة الكهربائية","الهندسة الميكانيكية","الهندسة المدنية","هندسة الطرائق","الرياضيات","العلوم الفيزيائية","التكنولوجيا","اللغة العربية وآدابها","الفلسفة","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","التربية البدنية والرياضية"],
+  "تسيير واقتصاد":["التسيير المحاسبي والمالي","الاقتصاد والمناجمنت","الرياضيات","التاريخ والجغرافيا","اللغة العربية وآدابها","القانون","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","التربية البدنية والرياضية"],
+  "آداب وفلسفة":["الفلسفة","اللغة العربية وآدابها","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","الرياضيات","التربية البدنية والرياضية"],
+  "لغات أجنبية":["اللغة العربية وآدابها","اللغة الفرنسية","اللغة الإنجليزية","اللغة الإسبانية","اللغة الألمانية","اللغة الإيطالية","التاريخ والجغرافيا","الفلسفة","الرياضيات","العلوم الإسلامية","التربية البدنية والرياضية"]
+ }
+};
+function appendSelectOption(select,value,label){
+ const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option);
+}
+function populateResourceStreamOptions(selected=""){
+ const select=$("resStream"),level=$("resLevel").value;
+ select.replaceChildren();
+ appendSelectOption(select,"",level?"اختر الشعبة":"اختر المستوى أولاً");
+ if(level){
+  appendSelectOption(select,RESOURCE_ALL_STREAMS,"جميع الشعب (محتوى مشترك)");
+  (STUDY_STREAMS_BY_LEVEL[level]||[]).forEach(stream=>appendSelectOption(select,stream,stream));
+  if(selected&&selected!==RESOURCE_ALL_STREAMS&&!(STUDY_STREAMS_BY_LEVEL[level]||[]).includes(selected)){
+   appendSelectOption(select,selected,selected+" (محفوظة سابقاً)");
+  }
+ }
+ select.disabled=!level;select.required=true;select.value=selected||"";
+}
+function getResourceSubjectChoices(level,stream){
+ const catalogue=ACADEMIC_SUBJECTS_BY_LEVEL[level]||{};
+ if(stream&&stream!==RESOURCE_ALL_STREAMS)return catalogue[stream]||[];
+ return [...new Set(Object.values(catalogue).flat())].sort((a,b)=>a.localeCompare(b,"ar"));
+}
+function updateResourceOtherSubjectField(){
+ const isOther=$("resSubject").value===RESOURCE_OTHER_SUBJECT;
+ $("resSubjectOther").classList.toggle("hide",!isOther);
+ $("resSubjectOther").required=isOther;
+ if(!isOther)$("resSubjectOther").value="";
+}
+function populateResourceSubjectOptions(selected=""){
+ const select=$("resSubject"),level=$("resLevel").value,stream=$("resStream").value;
+ select.replaceChildren();
+ appendSelectOption(select,"",level&&stream?"اختر المادة":"اختر المستوى والشعبة أولاً");
+ const subjects=getResourceSubjectChoices(level,stream);
+ subjects.forEach(subject=>appendSelectOption(select,subject,subject));
+ if(level&&stream)appendSelectOption(select,RESOURCE_OTHER_SUBJECT,"مادة أخرى (اكتبها)");
+ select.disabled=!(level&&stream);
+ select.value=selected&&subjects.includes(selected)?selected:(selected?RESOURCE_OTHER_SUBJECT:"");
+ $("resSubjectOther").value=selected&&!subjects.includes(selected)?selected:"";
+ updateResourceOtherSubjectField();
+}
+function getSelectedResourceSubject(){
+ return $("resSubject").value===RESOURCE_OTHER_SUBJECT
+  ?$("resSubjectOther").value.trim()
+  :$("resSubject").value;
+}
+function populateResourceAcademicFields(level="",stream="",subject=""){
+ $("resLevel").value=ACADEMIC_LEVELS.includes(level)?level:"";
+ populateResourceStreamOptions(stream||(level?RESOURCE_ALL_STREAMS:""));
+ populateResourceSubjectOptions(subject);
+}
 function formatAdminDate(value){
  if(!value)return "لم يبدأ بعد";
  const date=new Date(value);
@@ -1675,6 +1772,9 @@ $("menuBtn").addEventListener("click",()=>$("navlinks").classList.toggle("open")
 $("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));$("accountAction").addEventListener("click",()=>currentUser&&currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):openAuth("login"));$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>modal(b.dataset.close,false)));document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)modal(m.id,false)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>modal(m.id,false))});
 document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authTab)));
+$("resLevel").addEventListener("change",()=>{populateResourceStreamOptions();populateResourceSubjectOptions();});
+$("resStream").addEventListener("change",()=>populateResourceSubjectOptions());
+$("resSubject").addEventListener("change",updateResourceOtherSubjectField);
 $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("level").value));
  $("studyPathLevel").addEventListener("change",()=>populateStudyStreamOptions("studyPathStream",$("studyPathLevel").value));
  $("studyPathForm").addEventListener("submit",saveStudyPath);
@@ -1809,6 +1909,10 @@ $("resourceForm").addEventListener("submit",async e=>{
  const video_url=$("resVideoUrl").value.trim();if(video_url&&!safeUrl(video_url))return toast("أدخل رابط فيديو صحيحًا يبدأ بـ https://");
  const editingId=$("resId").value;
  const editingResource=resources.find(r=>r.id===editingId);
+ const selectedSubject=getSelectedResourceSubject();
+ const selectedLevel=$("resLevel").value;
+ const selectedStream=$("resStream").value;
+ if(!selectedLevel||!selectedStream||!selectedSubject)return toast("اختر المستوى والشعبة والمادة، أو اكتب اسم المادة الأخرى.");
 
  if(file){
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
@@ -1817,12 +1921,12 @@ $("resourceForm").addEventListener("submit",async e=>{
   if(uploadError)return toast("تعذر رفع PDF: "+uploadError.message);
   const {data:publicData}=supabase.storage.from("study-pdfs").getPublicUrl(path);file_url=publicData.publicUrl;
  }
- const payload={title:$("resTitle").value.trim(),subject:$("resSubject").value.trim(),level:$("resLevel").value.trim(),stream:$("resStream").value.trim()||null,kind:$("resType").value,description:$("resDescription").value.trim(),file_url:file_url||null,video_url:video_url||null};
+ const payload={title:$("resTitle").value.trim(),subject:selectedSubject,level:selectedLevel,stream:selectedStream===RESOURCE_ALL_STREAMS?null:selectedStream,kind:$("resType").value,description:$("resDescription").value.trim(),file_url:file_url||null,video_url:video_url||null};
  let result;
  if(editingId)result=await supabase.from("study_resources").update(payload).eq("id",editingId);
  else result=await supabase.from("study_resources").insert({...payload,created_by:currentUser.id});
  if(result.error)return toast("تعذر حفظ المورد: "+result.error.message);
- $("resourceForm").reset();modal("resourceModal",false);toast(editingId?"تم تحديث المورد بنجاح.":"تمت إضافة المورد بنجاح.");await loadResources();
+ $("resourceForm").reset();populateResourceAcademicFields();modal("resourceModal",false);toast(editingId?"تم تحديث المورد بنجاح.":"تمت إضافة المورد بنجاح.");await loadResources();
 });
 $("examSourceSearch").addEventListener("input",renderExamSources);
 $("examSourceList").addEventListener("change",e=>{
