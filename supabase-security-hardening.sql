@@ -40,13 +40,13 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.profiles AS p
     WHERE p.id = (SELECT auth.uid())
       AND (p.role = 'admin' OR p.account_approved IS TRUE)
   );
-$;
+$$;
 ALTER FUNCTION private.is_account_approved() OWNER TO postgres;
 REVOKE ALL ON FUNCTION private.is_account_approved() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.is_account_approved() TO authenticated;
@@ -55,7 +55,7 @@ CREATE OR REPLACE FUNCTION public.protect_profile_role()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = 'pg_catalog'
-AS $
+AS $$
 BEGIN
   IF NEW.role IS DISTINCT FROM OLD.role AND current_user <> 'postgres' THEN
     RAISE EXCEPTION 'Changing profile role is not allowed';
@@ -71,7 +71,7 @@ BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP POLICY IF EXISTS "profiles read own or admin" ON public.profiles;
 CREATE POLICY "profiles read own or admin"
