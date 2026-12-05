@@ -84,6 +84,8 @@ CREATE POLICY "profiles update own or admin"
   USING ((SELECT auth.uid()) = id OR (SELECT private.is_admin()))
   WITH CHECK ((SELECT auth.uid()) = id OR (SELECT private.is_admin()));
 
+GRANT UPDATE ON TABLE public.profiles TO authenticated;
+
 DROP POLICY IF EXISTS "resources admin insert" ON public.study_resources;
 CREATE POLICY "resources admin insert"
   ON public.study_resources FOR INSERT TO authenticated
