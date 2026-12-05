@@ -1296,6 +1296,7 @@ function stopAdminAnalyticsRealtime(){
  if(supabase&&adminAnalyticsChannel){supabase.removeChannel(adminAnalyticsChannel);adminAnalyticsChannel=null}
 }
 function updateAccount(user,role="student",profile=null){
+ currentProfile=profile||null;
  if(!user&&$("studyPathModal")?.classList.contains("show")){studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false}
  const nextUserId=user?.id||null;
  if((currentUser?.id||null)!==nextUserId){
