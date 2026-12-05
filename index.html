@@ -1625,7 +1625,6 @@ function renderResources(items){
  }
  const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value;
  const filtered=items.filter(r=>(!type||r.kind===type)&&(!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream)&&(!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q)));
- const grid=$("resourceGrid");
  if(!filtered.length){grid.innerHTML='<div class="empty">لا توجد موارد مطابقة حاليًا. جرّب تغيير البحث أو اختيار مستوى آخر.</div>';return}
  grid.innerHTML=filtered.map(r=>{
   const pdf=safeUrl(r.file_url||""),video=safeUrl(r.video_url||"");
