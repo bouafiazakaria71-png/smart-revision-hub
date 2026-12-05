@@ -849,6 +849,98 @@ body::before{
  .feature,.resource,.btn{animation:none!important;transition:none!important}
 }
 
+
+/* مظهر فاتح متوافق مع زر تبديل الثيم */
+:root.light body{
+ background:
+  radial-gradient(ellipse at 82% 7%,#318ee51c 0,transparent 36%),
+  radial-gradient(ellipse at 5% 32%,#25bba516 0,transparent 30%),
+  linear-gradient(180deg,#f5f9ff 0%,#edf4fd 54%,#f7faff 100%);
+ color:var(--text);
+}
+:root.light body::before{opacity:.35}
+:root.light .topbar{
+ background:#f7fbfff0;border-bottom-color:#c4d7ec;box-shadow:0 10px 28px #193c6218;
+}
+:root.light .brand small,:root.light .navlinks{color:#536a88}
+:root.light .navlinks a{color:#355474}
+:root.light .navlinks a:hover,:root.light .navlinks a:focus-visible{color:#125da0;background:#dceeff;border-color:#a7d1f4}
+:root.light .btn{
+ color:#1d3857;background:linear-gradient(145deg,#fff,#eaf2fc);
+ border-color:#c6d8eb;box-shadow:0 5px 15px #24456a12;
+}
+:root.light .btn.primary{
+ color:#062948;background:linear-gradient(115deg,#54dcca,#78c3fa);
+ border-color:#8edfdc;
+}
+:root.light .hero{
+ background:
+  radial-gradient(circle at 4% 10%,#13b9bc12,transparent 34%),
+  linear-gradient(120deg,#f8fbff,#e7f1ff 65%,#e4f4fb);
+ border-color:#bdd8f2;box-shadow:0 24px 56px #163e681a,inset 0 1px #fff;
+}
+:root.light .hero p{color:#526b89}
+:root.light .eyebrow{color:#0a7e76;background:#dcf7f1;border-color:#b2e7da}
+:root.light .photoHero .photoFrame{border-color:#c4dcf5!important;box-shadow:0 18px 45px #163b6328,0 0 0 6px #ffffffa8}
+:root.light .section{
+ background:linear-gradient(145deg,#ffffffed,#f0f6ffef);
+ border-color:#d4e2f1;box-shadow:0 16px 40px #1c42661a;
+}
+:root.light .sectionHead h2{color:#183858}
+:root.light .sectionHead p{color:#5b718d}
+:root.light .stat{
+ background:linear-gradient(145deg,#fff,#eaf3ff);border-color:#d1e1f2;box-shadow:0 10px 26px #24456a12;
+}
+:root.light .stat span{color:#5a708a}
+:root.light .feature,:root.light .resource{
+ background:linear-gradient(150deg,#fff,#edf5ff);border-color:#d2e2f2;box-shadow:0 10px 26px #20446b12;
+}
+:root.light .feature h3,:root.light .resource h3{color:#173859}
+:root.light .feature p,:root.light .resource p{color:#586f89}
+:root.light .tag{background:#e0f6f3;color:#087e78;border-color:#b9e8df}
+:root.light .examSolverCard,:root.light .aiChat,:root.light .profile{
+ background:linear-gradient(145deg,#fff,#edf5ff);border-color:#cbdff2;box-shadow:0 14px 34px #23496b16;
+}
+:root.light .examSolverIntro,:root.light .assistantHint{background:#eaf8f8;border-color:#c0e6e3;color:#4e6884}
+:root.light .examSourceOption{background:#f8fbff;border-color:#d4e2f0;color:#294665}
+:root.light .examImagePicker{background:#effaf8;border-color:#9edbd0}
+:root.light .examStatus,:root.light .assistantFootnote{color:#647b95}
+:root.light .chatlog{background:#f7fbff;border-color:#c8d9eb}
+:root.light .bubble.bot{background:#e9f2fd;border-color:#cddded;color:#244464}
+:root.light .bubble.user{background:#d9f6ef;color:#15594f}
+:root.light .chatrow .field,:root.light .field{background:#fff;color:#163754;border-color:#c8d9ec}
+:root.light .adminWelcome{background:linear-gradient(110deg,#d7f7f0,#dceeff 62%,#e9efff);border-color:#a9dfd6;box-shadow:0 16px 42px #1a45661a}
+:root.light .welcomeMeta strong{color:#173859}
+:root.light .welcomeMeta>span:last-child{color:#536c87}
+:root.light .welcomeMeta .welcomeEyebrow{color:#087e78}
+:root.light .adminPanel{
+ background:linear-gradient(145deg,#f7fbff,#eaf3fd);border-color:#cbdff2;box-shadow:0 20px 50px #23496b19;
+}
+:root.light .adminPanel .sectionHead h2,:root.light .adminPanel .sectionHead h3{color:#183858}
+:root.light .adminPanel .card{
+ background:linear-gradient(145deg,#fff,#edf5ff);border-color:#d0e1f1;
+}
+:root.light .adminUploadCard:nth-child(2){background:linear-gradient(145deg,#fff7e4,#f5edff)}
+:root.light .adminUploadCard:nth-child(3){background:linear-gradient(145deg,#e5faf5,#eff7ff)}
+:root.light .adminPanel .adminTableWrap,:root.light .adminPanel .studentDetailsPanel{background:#f8fbff;border-color:#c8d9eb}
+:root.light .adminPanel .adminTable th{background:#e7f0fb;color:#4a6480}
+:root.light .adminPanel .adminTable td{color:#244362}
+:root.light .adminPanel .adminTable tr:hover td{background:#e9f4ff}
+:root.light .adminPanel .adminTable .field{background:#fff;color:#193957}
+:root.light .studentMetric{background:linear-gradient(145deg,#fff,#eaf3fc);border-color:#d0e0ef}
+:root.light .studentMetric strong{color:#a66d00}
+:root.light .studentMetric span{color:#254564}
+:root.light .studentMetric small{color:#687e96}
+:root.light .adminSecurityCard{background:linear-gradient(145deg,#eef8ff,#eaf8f6);border-color:#bfdfee}
+:root.light .adminSecurityCard h2{color:#173859}
+:root.light .dialog{background:#fff;color:#163653;border-color:#cadbed;box-shadow:0 28px 80px #24466a28}
+:root.light .dialog .field{background:#fff;color:#163653}
+:root.light .dialog p{color:#5b718d}
+:root.light .tabs{background:#edf4fc}
+:root.light .tabs button.active{background:#d8ebff;color:#145995}
+:root.light .toast{background:#173757;color:#fff;border-color:#4b87b1}
+:root.light .footer{color:#617892;border-color:#d0deec}
+
 </style>
 </head>
 <body>
