@@ -49,6 +49,7 @@ BEGIN
     RAISE EXCEPTION 'Changing profile email is not allowed';
   END IF;
   IF NEW.account_approved IS DISTINCT FROM OLD.account_approved
+     AND current_user <> 'postgres'
      AND NOT (SELECT private.is_admin()) THEN
     RAISE EXCEPTION 'Only an administrator can change account approval';
   END IF;
