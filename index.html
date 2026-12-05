@@ -202,6 +202,19 @@ body{background:radial-gradient(ellipse at 78% -8%,#1d527255,transparent 43%),ra
 .questionBankItem{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);display:grid;gap:7px}
 .questionBankItem strong{font-size:13px}
 .questionBankItem small{color:var(--muted);font-size:11px}
+
+.lessonReaderDialog{max-height:91vh;overflow-y:auto}
+.lessonReaderBody{padding:14px 2px 20px;line-height:2.05;font-size:16px;color:var(--text);overflow-wrap:anywhere}
+.lessonReaderBody h2{font-size:21px;line-height:1.7;margin:0 0 15px;color:var(--brand)}
+.lessonReaderBody h3{font-size:18px;line-height:1.8;margin:22px 0 8px;color:var(--brand)}
+.lessonReaderBody p{margin:8px 0}
+.lessonReaderBody ul,.lessonReaderBody ol{padding-right:25px;margin:9px 0 14px}
+.lessonReaderBody li{padding:3px 0}
+.lessonReaderBody strong{color:var(--text);font-weight:800}
+.lessonReaderActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px;position:sticky;bottom:0;background:var(--panel)}
+.lessonReaderActions .btn{flex:0 0 auto}
+@media(max-width:560px){.lessonReaderDialog{max-height:94vh}.lessonReaderBody{font-size:15px;padding-inline:0}.lessonReaderBody h3{font-size:16px}.lessonReaderActions .btn{flex:1;text-align:center;justify-content:center}}
+
 .lessonQuizContent{padding:16px 0;min-height:160px}
 .lessonQuizProgress{height:7px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:10px 0 18px}
 .lessonQuizProgress span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:99px}
@@ -518,6 +531,11 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
   </form>
  </div>
 </div></div>
+<div class="modal" id="lessonReaderModal" role="dialog" aria-modal="true" aria-labelledby="lessonReaderTitle"><div class="dialog wide lessonReaderDialog">
+ <div class="dialogHead"><div><h2 id="lessonReaderTitle">قراءة الدرس</h2><p id="lessonReaderMeta" class="helpText"></p></div><button class="iconbtn" data-close="lessonReaderModal" aria-label="إغلاق الدرس">✕</button></div>
+ <div id="lessonReaderBody" class="lessonReaderBody"></div>
+ <div class="lessonReaderActions"><a id="lessonReaderPdfLink" class="btn primary" target="_blank" rel="noopener noreferrer">افتح ملخص الدرس PDF ↗</a><button class="btn" type="button" data-close="lessonReaderModal">إغلاق</button></div>
+</div></div>
 <div class="modal" id="lessonQuizModal" role="dialog" aria-modal="true" aria-labelledby="lessonQuizTitle"><div class="dialog wide lessonQuizDialog">
  <div class="dialogHead"><div><h2 id="lessonQuizTitle">اختبار الدرس</h2><p id="lessonQuizMeta" class="helpText">سؤال تدريبي</p></div><button class="iconbtn" data-close="lessonQuizModal" aria-label="إغلاق الاختبار">✕</button></div>
  <div id="lessonQuizContent" class="lessonQuizContent"></div>
@@ -528,9 +546,9 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 <input type="hidden" id="resId">
 <div class="inlineFields"><label>عنوان الدرس أو الحولية<input class="field" id="resTitle" required maxlength="140"></label><label>المادة<input class="field" id="resSubject" required maxlength="80"></label></div>
 <div class="inlineFields"><label>المستوى<input class="field" id="resLevel" required maxlength="60"></label><label>الشعبة (اختياري)<input class="field" id="resStream" maxlength="80" placeholder="مثال: آداب وفلسفة"></label></div>
-<label>نوع المحتوى<select class="field" id="resType"><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></label><p class="helpText" id="resourceTypeHint">أرفق ملف PDF للدرس. يمكنك إضافة فيديو وأسئلة تدريبية اختيارياً.</p>
-<label>وصف مختصر<textarea class="field" id="resDescription" rows="3" maxlength="500"></textarea></label>
-<label>رابط ملف PDF أو المورد (اختياري)<input class="field" id="resUrl" type="url" placeholder="https://..."></label>
+<label>نوع المحتوى<select class="field" id="resType"><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></label><p class="helpText" id="resourceTypeHint">أدخل نص الدرس في الحقل أعلاه وأرفق ملف PDF للملخص. يمكنك إضافة فيديو وأسئلة تدريبية اختيارياً.</p>
+<label>النص الكامل للدرس (يظهر للطلاب داخل الموقع)<textarea class="field" id="resDescription" rows="10" maxlength="12000" placeholder="اكتب شرح الدرس كاملًا، مع العناوين والفقرات والأمثلة والأسئلة..."></textarea></label><p class="helpText">سيظهر هذا النص للطلاب داخل صفحة قراءة مستقلة. أرفق ملف PDF للملخص في الحقل التالي.</p>
+<label>رابط ملف PDF للملخص (اختياري)<input class="field" id="resUrl" type="url" placeholder="https://..."></label>
 <label>ملف PDF للدرس أو الحولية (حتى 20 ميغابايت)<input class="field" id="resFile" type="file" accept="application/pdf,.pdf" required></label>
 <label id="resourceVideoField">رابط فيديو الشرح (اختياري)<input class="field" id="resVideoUrl" type="url" placeholder="https://..."></label>
 <p class="helpText" id="resourceQuestionHint">تُضاف أسئلة هذا الدرس من قسم «بنك الأسئلة التدريبية» في لوحة المسؤول.</p>
@@ -571,6 +589,55 @@ function toast(message){const el=$("toast");el.textContent=message;el.classList.
 function modal(id,show=true){$(id).classList.toggle("show",show);if(id==="lessonQuizModal"&&!show)activeLessonQuiz=null}
 function safeUrl(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}}
 function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function formatLessonContent(rawText){
+ const lines=String(rawText||"").replace(/\r/g,"").split("\n");
+ const out=[];
+ let listType=null,listItems=[];
+ const flushList=()=>{
+  if(!listItems.length)return;
+  const tag=listType==="ol"?"ol":"ul";
+  out.push("<"+tag+">"+listItems.map(item=>"<li>"+item+"</li>").join("")+"</"+tag+">");
+  listType=null;listItems=[];
+ };
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line){flushList();continue}
+  const safe=escapeHtml(line);
+  if(/^الدرس\s*:/u.test(line)){flushList();out.push('<h2 class="lessonReaderHeading">'+safe+'</h2>');continue}
+  if(/^(أولًا|أولاً|ثانيًا|ثانياً|ثالثًا|ثالثاً|رابعًا|رابعاً|خامسًا|خامساً|سادسًا|سادساً)\s*:/u.test(line)){flushList();out.push('<h3>'+safe+'</h3>');continue}
+  if(/^\d+\.\s+[^:]{3,}$/u.test(line)){flushList();out.push('<h3>'+safe+'</h3>');continue}
+  if(/^[-•]\s*/u.test(line)){
+   if(listType!=="ul"){flushList();listType="ul"}
+   listItems.push(escapeHtml(line.replace(/^[-•]\s*/u,"")));
+   continue;
+  }
+  if(/^\d+\.\s+/u.test(line)){
+   if(listType!=="ol"){flushList();listType="ol"}
+   listItems.push(escapeHtml(line.replace(/^\d+\.\s+/u,"")));
+   continue;
+  }
+  flushList();
+  const labelMatch=line.match(/^([^:：]{2,42})[:：]\s*(.*)$/u);
+  if(labelMatch){
+   out.push("<p><strong>"+escapeHtml(labelMatch[1])+":</strong>"+(labelMatch[2]?" "+escapeHtml(labelMatch[2]):"")+"</p>");
+  }else out.push("<p>"+safe+"</p>");
+ }
+ flushList();
+ return out.join("");
+}
+function openLessonReader(resourceId){
+ const resource=resources.find(item=>item.id===resourceId);
+ if(!resource)return;
+ $("lessonReaderTitle").textContent=resource.title||"قراءة الدرس";
+ $("lessonReaderMeta").textContent=[resource.subject,resource.level,resource.stream].filter(Boolean).join(" · ");
+ $("lessonReaderBody").innerHTML=formatLessonContent(resource.description||"لا يوجد نص مكتوب لهذا الدرس حتى الآن.");
+ const pdf=safeUrl(resource.file_url||"");
+ $("lessonReaderPdfLink").classList.toggle("hide",!pdf);
+ if(pdf)$("lessonReaderPdfLink").href=pdf;
+ modal("lessonReaderModal");
+}
+
 function setAuthMode(mode){if(isAdminPortal()&&mode==="signup")mode="login";authMode=mode;document.querySelectorAll("[data-auth-tab]").forEach(b=>b.classList.toggle("active",b.dataset.authTab===mode));$("authTitle").textContent=mode==="login"?"تسجيل الدخول":"إنشاء حساب جديد";$("authDesc").textContent=mode==="login"?"أدخل بيانات حسابك للمتابعة.":"أنشئ حسابًا شخصيًا لمتابعة رحلتك الدراسية."; $("nameWrap").classList.toggle("hide",mode!=="signup");$("levelWrap").classList.toggle("hide",mode!=="signup");$("streamWrap").classList.toggle("hide",mode!=="signup");$("fullName").required=mode==="signup";$("level").required=mode==="signup";$("stream").required=mode==="signup";$("authSubmit").textContent=mode==="login"?"دخول":"إنشاء الحساب";$("password").autocomplete=mode==="login"?"current-password":"new-password";$("password").minLength=mode==="signup"?12:8;$("forgotBtn").classList.toggle("hide",mode!=="login")}
 function openAuth(mode="login"){setAuthMode(mode);modal("authModal")}
 function ensureAdminAnalyticsRealtime(){
@@ -863,9 +930,12 @@ function renderResources(items){
   const progress=getLessonProgress(r.id),reviewed=!!progress?.reviewed_at;
   const adminButtons=hasAdminAccess()?'<div class="resourceActions"><button class="btn small" type="button" data-edit-resource="'+escapeHtml(r.id)+'">تعديل</button><button class="btn small" type="button" data-delete-resource="'+escapeHtml(r.id)+'">حذف</button></div>':'';
   const aiButtons='<div class="resourceActions"><button class="btn small" type="button" data-ai-select="'+escapeHtml(r.id)+'">اسأل عن المحتوى</button><button class="btn small" type="button" data-ai-quiz="'+escapeHtml(r.id)+'">اختبار ذكي</button></div>';
-  const links=(pdf?'<a class="btn small" href="'+escapeHtml(pdf)+'" target="_blank" rel="noopener noreferrer">افتح الدرس للمراجعة ↗</a>':'')+(video?'<a class="btn small" href="'+escapeHtml(video)+'" target="_blank" rel="noopener noreferrer">شاهد الشرح ▶</a>':'');
+  const preview=(r.description||"").replace(/\s+/g," ").trim();
+  const previewText=preview.length>190?preview.slice(0,190)+"…":preview;
+  const textReaderButton=(r.kind==="درس"&&preview.length)?'<div class="resourceActions"><button class="btn small primary" type="button" data-read-lesson="'+escapeHtml(r.id)+'">اقرأ الدرس نصيًا</button></div>':"";
+  const links=(pdf?'<a class="btn small" href="'+escapeHtml(pdf)+'" target="_blank" rel="noopener noreferrer">'+(r.kind==="درس"?"ملخص الدرس PDF":"فتح ملف PDF")+" ↗</a>":"")+(video?'<a class="btn small" href="'+escapeHtml(video)+'" target="_blank" rel="noopener noreferrer">شاهد الشرح ▶</a>':"");
   const journey=r.kind==="حولية"?'':('<div class="lessonJourney"><div class="lessonJourneyHead"><span class="lessonJourneyTitle">مسار التعلّم لهذا الدرس</span>'+(reviewed?'<span class="lessonDoneMark">✓ أتممت المراجعة</span>':'<span class="tag">الخطوة 1: مراجعة الدرس</span>')+'</div><p class="lessonJourneyHint">'+(reviewed?'أحسنت! انتقل الآن إلى اختبار قصير لقياس فهمك.':'افتح ملف الدرس أو شاهد الشرح، ثم اضغط «أتممت المراجعة» للانتقال إلى الاختبار.')+'</p><div class="resourceActions">'+(reviewed?'<button class="btn small" type="button" data-mark-reviewed="'+escapeHtml(r.id)+'">تحديث حالة المراجعة</button>':'<button class="btn small primary" type="button" data-mark-reviewed="'+escapeHtml(r.id)+'">✓ أتممت المراجعة</button>')+(reviewed?(questions.length?'<button class="btn small primary" type="button" data-start-lesson-quiz="'+escapeHtml(r.id)+'">اختبر فهمي · '+questions.length+' سؤال</button>':'<span class="helpText">لم تُضف أسئلة لهذا الدرس بعد. ستظهر هنا عند إضافتها من بنك الأسئلة.</span>'):'')+'</div>'+(reviewed&&progress?.best_score!==null&&progress?.best_score!==undefined?'<span class="helpText">أفضل نتيجة سابقة: '+Number(progress.best_score)+'% · المحاولات: '+Number(progress.attempt_count||0)+'</span>':'')+'</div>');
-  return '<article class="card resource"><div class="resourceTop"><span class="tag">'+escapeHtml(r.kind||"مورد")+'</span><span style="color:var(--muted);font-size:11px">'+escapeHtml(r.level||"")+(r.stream?' • '+escapeHtml(r.stream):'')+'</span></div><h3>'+escapeHtml(r.title)+'</h3><p>'+escapeHtml(r.subject||"")+' • '+escapeHtml(r.description||"لا يوجد وصف إضافي.")+'</p>'+(links?'<div class="resourceLinks">'+links+'</div>':'<span class="tag">محتوى نصي</span>')+journey+aiButtons+adminButtons+'</article>';
+  return '<article class="card resource"><div class="resourceTop"><span class="tag">'+escapeHtml(r.kind||"مورد")+'</span><span style="color:var(--muted);font-size:11px">'+escapeHtml(r.level||"")+(r.stream?' • '+escapeHtml(r.stream):'')+'</span></div><h3>'+escapeHtml(r.title)+'</h3><p>'+escapeHtml(r.subject||"")+' • '+escapeHtml(previewText||"لا يوجد نص مكتوب مضاف لهذا المحتوى.")+'</p>'+(textReaderButton||'')+(links?'<div class="resourceLinks">'+links+'</div>':'<span class="tag">محتوى نصي</span>')+journey+aiButtons+adminButtons+'</article>';
  }).join("");
 }
 function progressStorageKey(){return "ali-learning-progress:"+((currentUser?.id)||"guest")}
@@ -1525,6 +1595,8 @@ $("addLessonResourceBtn").addEventListener("click",()=>openResourceEditor(null,"
 
 
 $("resourceGrid").addEventListener("click",async e=>{
+ const readLesson=e.target.closest("[data-read-lesson]");
+ if(readLesson){openLessonReader(readLesson.dataset.readLesson);return}
  const markReviewed=e.target.closest("[data-mark-reviewed]");
  if(markReviewed){await markLessonReviewed(markReviewed.dataset.markReviewed);return}
  const startQuiz=e.target.closest("[data-start-lesson-quiz]");
