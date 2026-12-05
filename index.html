@@ -248,12 +248,12 @@ body.admin-portal main>#adminPanel {padding-top:24px;min-height:calc(100vh - 130
 body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 
 /* لوحة متابعة الطلاب */
-.studentAnalyticsStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.studentAnalyticsStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 18px}
 .studentMetric{min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,var(--panel2),var(--panel))}
 .studentMetric strong{display:block;font:700 25px "Space Grotesk",sans-serif;color:var(--brand);line-height:1.3}
 .studentMetric span{display:block;font-size:12px;font-weight:700;color:var(--text);margin-top:5px}
 .studentMetric small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.studentTable{min-width:1180px}
+.studentTable{min-width:1450px}
 .studentTable .field{min-width:125px;font-size:12px;padding:8px}
 .studentEmail{direction:ltr;text-align:left;display:inline-block;max-width:230px;overflow-wrap:anywhere;font-size:12px}
 .studentProgressCell{min-width:135px}
@@ -959,6 +959,18 @@ body::before{
  body.admin-portal .hero{margin-top:18px}
 }
 
+
+/* حالة انتظار تفعيل حساب الطالب */
+.approvalNotice{display:flex;align-items:center;gap:15px;margin:18px auto 24px;padding:18px 20px;border:1px solid #e4b65b66;border-radius:18px;background:linear-gradient(110deg,#5b431d30,#172944);box-shadow:0 12px 30px #0002}
+.approvalNoticeIcon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:14px;background:#ffc76b22;color:#ffd17a;font-size:25px}
+.approvalNoticeCopy{min-width:0;flex:1}
+.approvalNoticeCopy strong{display:block;font-size:16px;color:var(--text)}
+.approvalNoticeCopy p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.8}
+.approvalStatus{display:inline-flex;align-items:center;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.approvalActive{background:#46d6b21b;color:#70e4c4;border:1px solid #46d6b255}
+.approvalPending{background:#ffc76b1b;color:#ffd17a;border:1px solid #ffc76b55}
+.studentFixedValue{display:inline-block;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);white-space:nowrap}
+@media(max-width:650px){.approvalNotice{align-items:flex-start;flex-wrap:wrap}.approvalNoticeCopy{flex-basis:calc(100% - 65px)}.approvalNotice>.btn{margin-right:59px}}
 </style>
 </head>
 <body>
@@ -992,6 +1004,11 @@ body::before{
  <div class="photoFloatingTag photoTagTop"><span>✓</span> تعلّم مستمر</div>
  <div class="photoFloatingTag photoTagBottom"><span>✧</span> أدوات ذكية للثانوي</div>
 </div></section>
+<section class="wrap approvalNotice hide" id="accountApprovalNotice" aria-live="polite">
+ <div class="approvalNoticeIcon" aria-hidden="true">⌛</div>
+ <div class="approvalNoticeCopy"><strong>حسابك بانتظار تفعيل المسؤول</strong><p>تم استلام طلب إنشاء الحساب. ستظهر لك المكتبة والدروس والمساعد والاختبارات بعد مراجعة المسؤول وتفعيل حسابك.</p></div>
+ <button class="btn small primary" id="refreshApprovalBtn" type="button">تحقق من حالة التفعيل ↻</button>
+</section>
 <div class="wrap stats"><div class="stat"><strong>3</strong><span>مستويات ثانوية</span></div><div class="stat"><strong>∞</strong><span>فرص للتعلّم والتطور</span></div><div class="stat"><strong>24/7</strong><span>مكتبتك في أي وقت</span></div></div>
 <section class="wrap section" id="features"><div class="sectionHead"><div><h2>كل ما تحتاجه في مكان واحد</h2><p>أدوات تساعدك على تنظيم المراجعة دون تعقيد.</p></div></div><div class="grid"><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>مكتبة دراسية</h3><p>تصفح الموارد حسب المستوى والشعبة والمادة.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><h3>مسار واضح</h3><p>اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>مساعد المراجعة</h3><p>مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.</p></article><a class="card feature examFeature" href="#examSolver"><span class="emoji" aria-hidden="true">📷</span><h3>تصوير الفرض</h3><p>صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.</p><span class="tag">حلّ مدعوم بالمراجع</span></a></div></section>
 
@@ -1055,7 +1072,7 @@ body::before{
   <div class="card">
     <div class="sectionHead"><div><h3 style="margin:0">متابعة حسابات الطلاب وتقدمهم</h3><p>البريد الإلكتروني والمستوى والشعبة ونسب المراجعة ونتائج الاختبارات.</p></div><button class="btn small" id="refreshStudentsBtn" type="button">تحديث البيانات ↻</button></div>
     <div id="studentGrid"><p class="helpText">تحميل حسابات الطلاب...</p></div><div id="studentDetailsPanel" class="studentDetailsPanel hide"></div>
-    <p class="notice">تعرض هذه اللوحة البريد الإلكتروني والبيانات الدراسية وسجلات التقدم فقط. كلمات المرور لا تُعرض ولا تُقرأ ولا تُخزّن في لوحة المسؤول.</p>
+    <p class="notice">تعرض هذه اللوحة البريد الإلكتروني والبيانات الدراسية وسجلات التقدم فقط. الحسابات الجديدة تبقى بانتظار تفعيلك. يمكنك تفعيل الحساب أو إيقافه، وفتح «التفاصيل» لمراجعة الأداء. كلمات المرور لا تُعرض ولا تُقرأ ولا تُخزّن في لوحة المسؤول.</p>
   </div>
 </section>
 <section class="wrap section" id="assistant">
@@ -1175,7 +1192,9 @@ const ADMIN_CAPTCHA_TTL_MS=20*60*1000;
 function hasAdminAccess(){return isAdminPortal() && !!currentUser && currentRole==="admin" && (!ADMIN_CAPTCHA_ENABLED || (adminCaptchaVerified && adminCaptchaUserId===currentUser.id && Date.now()<adminCaptchaExpiresAt))}
 function applyPortalMode(){
  const adminPortal=isAdminPortal();
+ const pendingAccount=!!currentUser&&currentRole==="student"&&currentProfile?.account_approved!==true;
  document.body.classList.toggle("admin-portal",adminPortal);
+ document.body.classList.toggle("account-pending",pendingAccount);
  const brand=$("brandHomeLink");if(brand)brand.href=adminPortal?"/admin/":"/student/";
  $("signupOpen").classList.toggle("hide",adminPortal || !!currentUser);
  const signupTab=document.querySelector('[data-auth-tab="signup"]');if(signupTab)signupTab.classList.toggle("hide",adminPortal);
@@ -1185,6 +1204,13 @@ function applyPortalMode(){
   adminLink.textContent=adminPortal?"لوحة التحكم":"بوابة المسؤول";
   adminLink.classList.toggle("hide",!adminPortal);
  }
+ ["features","levels","library","examSolver","assistant"].forEach(id=>{
+  const section=$(id);if(section)section.classList.toggle("hide",pendingAccount);
+ });
+ document.querySelectorAll('.navlinks a[href="#features"],.navlinks a[href="#levels"],.navlinks a[href="#library"],.navlinks a[href="#examSolver"],.navlinks a[href="#assistant"],.heroLibraryBtn,.heroAssistantBtn,#heroStart,.examFeature')
+  .forEach(link=>link.classList.toggle("hide",pendingAccount));
+ const approvalNotice=$("accountApprovalNotice");
+ if(approvalNotice)approvalNotice.classList.toggle("hide",!pendingAccount);
 }
 applyPortalMode();
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3800)}
@@ -1270,6 +1296,7 @@ function stopAdminAnalyticsRealtime(){
  if(supabase&&adminAnalyticsChannel){supabase.removeChannel(adminAnalyticsChannel);adminAnalyticsChannel=null}
 }
 function updateAccount(user,role="student",profile=null){
+ currentProfile=profile||null;
  if(!user&&$("studyPathModal")?.classList.contains("show")){studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false}
  const nextUserId=user?.id||null;
  if((currentUser?.id||null)!==nextUserId){
@@ -1292,7 +1319,7 @@ function updateAccount(user,role="student",profile=null){
  $("accountAction").textContent=user?(role==="student"?"بياناتك الدراسية":"الحساب"):"تسجيل الدخول";
  const displayName=(profile?.full_name||user?.user_metadata?.full_name||"").trim();
  $("accountTitle").textContent=user?(displayName||user.email):"مساحة التلميذ";
- $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):"تم تسجيل الدخول")):"سجّل الدخول لمزامنة حسابك وبياناتك.";
+ $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):(role==="student"&&profile?.account_approved!==true?"الحساب بانتظار تفعيل المسؤول":"تم تسجيل الدخول"))):"سجّل الدخول لمزامنة حسابك وبياناتك.";
  $("avatar").textContent=user?(displayName||user.email||"م").trim().charAt(0).toUpperCase():"ز";
  $("adminNavLink").classList.add("hide");
  $("adminPanel").classList.toggle("hide",!adminAccess);
@@ -1504,7 +1531,7 @@ async function persistStudentStudyPath(){
  updateAccount(currentUser,currentRole,currentProfile);
 }
 async function loadProfile(user){
- const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email").eq("id",user.id).maybeSingle();
+ const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved").eq("id",user.id).maybeSingle();
  if(error){
   console.warn("profile",error.message);
   currentUser=user;updateAccount(user,"student",null);
@@ -1583,7 +1610,7 @@ async function readAllPages(queryFactory,pageSize=500){
  return {data:rows,error:null};
 }
 async function loadResources(){
- if(!currentUser){
+ if(!currentUser||(currentRole!=="admin"&&currentProfile?.account_approved!==true)){
   resources=[];studyQuestions=[];lessonProgress=[];
   renderResources([]);renderAssistantLessons();return;
  }
@@ -1615,6 +1642,11 @@ function questionsForResource(resource){
   .filter(q=>q&&typeof q.question==="string"&&Array.isArray(q.options)&&q.options.length>=2);
 }
 function getLessonProgress(resourceId){return lessonProgress.find(x=>x.resource_id===resourceId)||null}
+function requireApprovedAccount(){
+ if(!supabase||!currentUser){toast("سجّل الدخول أولاً لاستخدام خدمات المنصة.");openAuth("login");return false}
+ if(currentRole!=="admin"&&currentProfile?.account_approved!==true){toast("حسابك بانتظار تفعيل المسؤول. ستعمل المميزات بعد الموافقة.");return false}
+ return true;
+}
 function renderResources(items){
  const grid=$("resourceGrid");
  if(!currentUser){
@@ -1669,6 +1701,7 @@ async function saveLessonProgress(resourceId,patch){
  return localRow;
 }
 async function markLessonReviewed(resourceId){
+ if(!requireApprovedAccount())return;
  const resource=resources.find(x=>x.id===resourceId);if(!resource)return;
  if(!supabase||!currentUser){
   await saveLessonProgress(resourceId,{reviewed_at:new Date().toISOString()});
@@ -1711,7 +1744,7 @@ async function loadBankQuestions(){
  return true;
 }
 function startLessonQuiz(resourceId){
- if(!supabase||!currentUser){toast("سجّل الدخول أولاً لبدء الاختبار وحفظ نتيجتك.");openAuth("login");return}
+ if(!requireApprovedAccount())return;
  const resource=resources.find(x=>x.id===resourceId),questions=questionsForResource(resource);
  if(!resource||!questions.length)return toast("لا توجد أسئلة تدريبية لهذا الدرس حالياً.");
  activeLessonQuiz={resource,questions,index:0,answers:[],feedbacks:[],checking:false,submitting:false};
@@ -1883,9 +1916,7 @@ function showExamResult(message){
 }
 async function solvePhotographedExam(){
  if(examSolveBusy)return;
- if(!supabase||!currentUser){
-  toast("سجّل الدخول أولاً لاستخدام تصوير الفرض.");openAuth("login");return;
- }
+ if(!requireApprovedAccount())return;
  const sources=selectedExamSources();
  if(!sources.length)return toast("اختر درساً أو ملخصاً واحداً على الأقل ليكون مرجع الحل.");
  if(!examImageFile)return toast("التقط صورة الفرض أو ارفعها أولاً.");
@@ -1997,10 +2028,7 @@ async function extractLessonPdfText(fileUrl){
 }
 async function askStudyAssistant(mode="ask",messageOverride=null){
  if(assistantBusy)return;
- if(!supabase||!currentUser){
-  toast("سجّل الدخول أولاً لاستخدام المساعد الذكي.");
-  openAuth("login");return;
- }
+ if(!requireApprovedAccount())return;
  const selectedId=$("assistantLesson").value;
  const selected=resources.find(r=>r.id===selectedId);
  if((mode==="quiz"||mode==="explain")&&!selected){
@@ -2245,38 +2273,47 @@ function renderStudentDashboard(){
  const measurable=metrics.filter(x=>x.stats.percent!==null);
  const averageProgress=measurable.length?Math.round(measurable.reduce((sum,x)=>sum+x.stats.percent,0)/measurable.length):null;
  const active=metrics.filter(x=>x.stats.ownProgress.length>0).length;
+ const pending=metrics.filter(x=>studentNeedsApproval(x.student)).length;
  const totalAttempts=metrics.reduce((sum,x)=>sum+x.stats.totalAttempts,0);
  const summaries=[
   ["عدد الطلاب",adminStudentsData.length,"الحسابات ذات دور الطالب"],
+  ["بانتظار التفعيل",pending,"تحتاج موافقة المسؤول"],
   ["بدأوا التعلّم",active,"لديهم سجلات مراجعة أو اختبار"],
   ["محاولات الاختبار",totalAttempts,"إجمالي المحاولات المحفوظة"],
   ["متوسط الإنجاز",averageProgress===null?"—":averageProgress+"%","لمن اكتمل تحديد مستواهم وتوفرت دروس"]
  ];
  const summaryHtml='<div class="studentAnalyticsStats">'+summaries.map(x=>'<div class="studentMetric"><strong>'+x[1]+'</strong><span>'+x[0]+'</span><small>'+x[2]+'</small></div>').join("")+'</div>';
- const levelChoices=value=>'<option value="">غير محدد</option>'+ACADEMIC_LEVELS.map(level=>'<option value="'+escapeHtml(level)+'"'+(value===level?' selected':'')+'>'+escapeHtml(level)+'</option>').join("");
  const tableRows=metrics.map(({student,stats})=>{
   const percentage=stats.percent===null?"—":stats.percent+"%";
   const width=stats.percent===null?0:stats.percent;
+  const approved=student.account_approved===true;
+  const status=approved?'<span class="approvalStatus approvalActive">مفعّل</span>':'<span class="approvalStatus approvalPending">بانتظار التفعيل</span>';
+  const approvalButton=approved
+   ?'<button class="btn small" type="button" data-set-student-approval="false" data-student-id="'+escapeHtml(student.id)+'">إيقاف الحساب</button>'
+   :'<button class="btn small primary" type="button" data-set-student-approval="true" data-student-id="'+escapeHtml(student.id)+'">تفعيل الحساب</button>';
   return '<tr data-student-row="'+escapeHtml(student.id)+'">'+
-   '<td><input class="field student-name" maxlength="80" value="'+escapeHtml(student.full_name||"")+'"></td>'+
+   '<td>'+escapeHtml(student.full_name||"—")+'</td>'+
    '<td><span class="studentEmail">'+escapeHtml(student.email||"البريد غير محفوظ")+'</span></td>'+
-   '<td><select class="field student-level">'+levelChoices(student.level||"")+'</select></td>'+
-   '<td><input class="field student-stream" maxlength="80" value="'+escapeHtml(student.stream||"")+'" placeholder="الشعبة"></td>'+
+   '<td><span class="studentFixedValue">'+escapeHtml(student.level||"غير محدد")+'</span></td>'+
+   '<td><span class="studentFixedValue">'+escapeHtml(student.stream||"غير محددة")+'</span></td>'+
+   '<td>'+status+'</td>'+
    '<td>'+stats.completedLessons+'/'+stats.lessonResources.length+'</td>'+
    '<td class="studentProgressCell"><strong>'+percentage+'</strong><div class="studentProgressTrack"><span style="width:'+width+'%"></span></div></td>'+
    '<td>'+stats.totalAttempts+'</td>'+
    '<td>'+(stats.averageScore===null?"—":stats.averageScore+"%")+' / '+(stats.bestScore===null?"—":stats.bestScore+"%")+'</td>'+
    '<td>'+escapeHtml(formatAdminDate(stats.lastActivity))+'</td>'+
    '<td>'+escapeHtml(formatAdminDate(student.created_at))+'</td>'+
-   '<td><div class="resourceActions"><button class="btn small" type="button" data-view-student="'+escapeHtml(student.id)+'">التفاصيل</button><button class="btn small primary" type="button" data-save-student>حفظ</button></div></td>'+
+   '<td><div class="resourceActions"><button class="btn small" type="button" data-view-student="'+escapeHtml(student.id)+'">التفاصيل</button>'+approvalButton+'</div></td>'+
   '</tr>';
  }).join("");
  $("studentGrid").innerHTML=summaryHtml+
-  '<p class="helpText">نسبة الإنجاز = الدروس المنشورة المناسبة لمستوى الطالب وشعبته التي سجّل إتمام مراجعتها ÷ إجمالي تلك الدروس. لا تُحسب نسبة عند نقص المستوى أو الشعبة أو عدم وجود دروس مناسبة. النتائج المعروضة هي درجات الاختبارات المحفوظة؛ لا تُعرض كلمات المرور.</p>'+
-  (metrics.length?'<div class="adminTableWrap"><table class="adminTable studentTable"><thead><tr><th>اسم الطالب</th><th>البريد الإلكتروني</th><th>المستوى</th><th>الشعبة</th><th>دروس مكتملة</th><th>نسبة الإنجاز</th><th>محاولات الاختبار</th><th>متوسط / أفضل نتيجة</th><th>آخر نشاط دراسي</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead><tbody>'+tableRows+'</tbody></table></div>':'<div class="empty">لا توجد حسابات طلاب مسجلة حتى الآن. سيظهر كل طالب هنا تلقائيًا بعد إنشاء حساب طالب.</div>');
+  '<p class="helpText">السنة الدراسية والشعبة معروضتان كما أدخلهما الطالب عند التسجيل، ولا تُعدّلان من هذه القائمة. لا تتاح المكتبة والدروس والمساعد والاختبارات لأي حساب جديد حتى تفعّله من هنا. يمكنك فتح «التفاصيل» لمراجعة التقدم الدراسي. لا تُعرض كلمات المرور.</p>'+
+  (metrics.length?'<div class="adminTableWrap"><table class="adminTable studentTable"><thead><tr><th>اسم الطالب</th><th>البريد الإلكتروني</th><th>السنة الدراسية</th><th>الشعبة</th><th>حالة الحساب</th><th>دروس مكتملة</th><th>نسبة الإنجاز</th><th>محاولات الاختبار</th><th>متوسط / أفضل نتيجة</th><th>آخر نشاط دراسي</th><th>تاريخ التسجيل</th><th>الإجراءات</th></tr></thead><tbody>'+tableRows+'</tbody></table></div>':'<div class="empty">لا توجد حسابات طلاب مسجلة حتى الآن. سيظهر كل طالب هنا تلقائيًا بعد إنشاء حساب طالب.</div>');
  $("studentDetailsPanel").classList.add("hide");
  $("studentDetailsPanel").innerHTML="";
 }
+function studentNeedsApproval(student){return student?.account_approved!==true}
+
 async function loadStudents(){
  if(!supabase||!hasAdminAccess())return;
  ensureAdminAnalyticsRealtime();
@@ -2284,7 +2321,7 @@ async function loadStudents(){
  const [profilesResult,progressResult,contentResult]=await Promise.all([
   readAllPages(
    ()=>supabase.from("profiles")
-    .select("id,email,full_name,stream,level,created_at,role")
+    .select("id,email,full_name,stream,level,created_at,role,account_approved")
     .eq("role","student").order("created_at",{ascending:false}).order("id",{ascending:true}),
    500
   ),
@@ -2358,7 +2395,7 @@ $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("
     return toast("هذا البريد مرتبط بحساب موجود مسبقاً ولم يُنشأ حساب جديد. استخدم «نسيت كلمة المرور؟» لتعيين كلمة مرور، ثم ادخل بالبريد وكلمة المرور.");
    }
    modal("authModal",false);
-   toast(data.session?"تم إنشاء الحساب وتسجيل الدخول.":"تم إنشاء الحساب. افتح رسالة تأكيد البريد الإلكتروني، ثم ارجع لتسجيل الدخول.");
+   toast(data.session?"تم إنشاء الحساب، وهو الآن بانتظار موافقة المسؤول لتفعيل المميزات.":"تم إنشاء الحساب. افتح رسالة تأكيد البريد الإلكتروني، ثم سجّل الدخول؛ سيبقى الحساب بانتظار موافقة المسؤول لتفعيل المميزات.");
    if(data.user&&data.session)await loadProfile(data.user);
   }else{
    const {data,error}=await supabase.auth.signInWithPassword({email,password});
@@ -2444,16 +2481,31 @@ $("refreshStudentsBtn").addEventListener("click",loadStudents);
 $("studentGrid").addEventListener("click",async e=>{
  const details=e.target.closest("[data-view-student]");
  if(details){renderStudentDetails(details.dataset.viewStudent);return}
- const btn=e.target.closest("[data-save-student]");if(!btn)return;
+ const approvalButton=e.target.closest("[data-set-student-approval]");
+ if(!approvalButton)return;
  if(!hasAdminAccess())return toast("غير مصرح.");
- const row=btn.closest("[data-student-row]"),id=row.dataset.studentRow;
- const full_name=row.querySelector(".student-name").value.trim();
- const stream=row.querySelector(".student-stream").value.trim();
- const level=row.querySelector(".student-level").value;
- if(!full_name)return toast("اكتب اسم الطالب.");
- const {error}=await supabase.from("profiles").update({full_name,stream,level}).eq("id",id);
- if(error)return toast("تعذر تحديث بيانات الطالب: "+error.message);
- toast("تم تحديث بيانات الطالب.");await loadStudents();
+ const id=approvalButton.dataset.studentId;
+ const approved=approvalButton.dataset.setStudentApproval==="true";
+ approvalButton.disabled=true;
+ const {data,error}=await supabase.from("profiles")
+  .update({account_approved:approved})
+  .eq("id",id).eq("role","student")
+  .select("id,account_approved").single();
+ if(error){
+  console.error("update student approval",error);
+  approvalButton.disabled=false;
+  return toast("تعذر تغيير حالة الحساب. تحقق من صلاحية المسؤول ثم حاول مجدداً.");
+ }
+ toast(approved?"تم تفعيل حساب الطالب. أصبحت المميزات متاحة له بعد تحديث صفحته.":"تم إيقاف حساب الطالب ومنع وصوله إلى المميزات.");
+ await loadStudents();
+});
+$("refreshApprovalBtn").addEventListener("click",async()=>{
+ if(!currentUser)return openAuth("login");
+ const button=$("refreshApprovalBtn");button.disabled=true;
+ try{
+  await loadProfile(currentUser);
+  toast(currentRole==="admin"||currentProfile?.account_approved===true?"تم تفعيل حسابك. يمكنك الآن استخدام المميزات.":"لم يعتمد المسؤول حسابك بعد. يمكنك إعادة التحقق لاحقاً.");
+ }finally{button.disabled=false}
 });
 $("studentDetailsPanel").addEventListener("click",e=>{
  if(e.target.closest("[data-close-student-details]"))$("studentDetailsPanel").classList.add("hide");

@@ -164,11 +164,14 @@ export async function onRequest({ request, env }) {
     }
 
     const profileRows = await supabaseGet(
-      "/rest/v1/profiles?select=level,stream,role&id=eq." + encodeURIComponent(user.id) + "&limit=1",
+      "/rest/v1/profiles?select=level,stream,role,account_approved&id=eq." + encodeURIComponent(user.id) + "&limit=1",
       authorization
     );
     const profile = Array.isArray(profileRows) ? profileRows[0] : null;
     if (!profile) return json({ error: "تعذر العثور على ملف حسابك الدراسي." }, 403);
+    if (profile.role !== "admin" && profile.account_approved !== true) {
+      return json({ error: "حسابك بانتظار تفعيل المسؤول. ستعمل خدمات المساعد وتصوير الفرض بعد الموافقة." }, 403);
+    }
 
     let resource = null;
     let verifiedExamResources = [];

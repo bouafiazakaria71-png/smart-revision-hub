@@ -8,6 +8,7 @@ create table if not exists public.profiles (
   email text not null default '',
   stream text not null default '',
   role text not null default 'student' check (role in ('student','admin')),
+  account_approved boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -39,6 +40,9 @@ as $$
 begin
   if new.role is distinct from old.role and current_user <> 'postgres' then
     raise exception 'Changing profile role is not allowed';
+  end if;
+  if new.account_approved is distinct from old.account_approved and current_user <> 'postgres' then
+    raise exception 'Only the database owner can change account approval before the approval upgrade is applied';
   end if;
   new.updated_at = now();
   return new;
@@ -72,7 +76,11 @@ create policy "profiles read own" on public.profiles for select to authenticated
 drop policy if exists "profiles update own" on public.profiles;
 create policy "profiles update own" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 drop policy if exists "resources public read" on public.study_resources;
-create policy "resources public read" on public.study_resources for select to anon, authenticated using (true);
+create policy "resources authenticated read" on public.study_resources for select to authenticated
+using (exists (
+  select 1 from public.profiles p
+  where p.id = auth.uid() and (p.role = 'admin' or p.account_approved = true)
+));
 drop policy if exists "resources admin insert" on public.study_resources;
 create policy "resources admin insert" on public.study_resources for insert to authenticated
 with check (created_by = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
@@ -84,7 +92,7 @@ drop policy if exists "resources admin delete" on public.study_resources;
 create policy "resources admin delete" on public.study_resources for delete to authenticated
 using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
 
-grant select on public.study_resources to anon, authenticated;
+grant select on public.study_resources to authenticated;
 grant insert, update, delete on public.study_resources to authenticated;
 grant select, update on public.profiles to authenticated;
 
