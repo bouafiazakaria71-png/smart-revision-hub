@@ -409,26 +409,26 @@ body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 .studyPathDialog .helpText{line-height:1.8}
 
 
-/* صورة الواجهة الأصلية: حركة هادئة متصلة مدتها 60 ثانية */
+/* صورة الواجهة الأصلية: تحريك ناعم جداً من دون فلاتر أو تشويه */
 .photoHero{min-height:450px;width:100%;position:relative;display:block;isolation:isolate;padding:0}
 .photoHero .photoFrame{position:absolute;inset:0!important;border:0!important;border-radius:26px;overflow:hidden;box-shadow:none;transform:none!important;background:#071426}
-.photoHero .photoFrame>.photoMotionImage{width:100%;height:100%;object-fit:contain;display:block;transform-origin:center;animation:heroPhotoMotion 60s ease-in-out infinite;will-change:transform,filter}
-.photoMotionShimmer{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(112deg,transparent 0%,transparent 43%,#ffffff20 49%,transparent 55%,transparent 100%);transform:translateX(-120%);animation:heroPhotoShimmer 60s ease-in-out infinite;mix-blend-mode:screen}
+.photoHero .photoFrame>.photoMotionImage{width:100%;height:100%;object-fit:contain;display:block;transform-origin:center;animation:heroPhotoMotion 60s ease-in-out infinite}
+.photoMotionShimmer{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(112deg,transparent 0%,transparent 46%,#ffffff14 50%,transparent 54%,transparent 100%);transform:translateX(-120%);animation:heroPhotoShimmer 60s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes heroPhotoMotion{
- 0%,100%{transform:scale(1) translate3d(0,0,0);filter:brightness(1) saturate(1)}
- 28%{transform:scale(1.018) translate3d(-.25%,.15%,0);filter:brightness(1.018) saturate(1.015)}
- 58%{transform:scale(1.035) translate3d(-.35%,-.2%,0);filter:brightness(1.035) saturate(1.025)}
- 82%{transform:scale(1.018) translate3d(.15%,-.1%,0);filter:brightness(1.012) saturate(1.01)}
+ 0%,100%{transform:scale(1) translate3d(0,0,0)}
+ 25%{transform:scale(1.004) translate3d(-.05%,.03%,0)}
+ 55%{transform:scale(1.009) translate3d(-.10%,-.05%,0)}
+ 80%{transform:scale(1.004) translate3d(.04%,-.03%,0)}
 }
 @keyframes heroPhotoShimmer{
- 0%,15%{transform:translateX(-120%);opacity:0}
- 23%{opacity:.22}
- 52%{transform:translateX(120%);opacity:0}
+ 0%,18%{transform:translateX(-120%);opacity:0}
+ 26%{opacity:.10}
+ 54%{transform:translateX(120%);opacity:0}
  100%{transform:translateX(120%);opacity:0}
 }
 @media(max-width:850px){.photoHero{min-height:380px;width:min(100%,560px);margin:0 auto}}
 @media(max-width:560px){.photoHero{min-height:290px;padding:0}.photoHero .photoFrame{inset:0!important;border-radius:20px}}
-@media(prefers-reduced-motion:reduce){.photoHero .photoMotionImage,.photoMotionShimmer{animation:none!important;transform:none!important;filter:none!important}}
+@media(prefers-reduced-motion:reduce){.photoHero .photoMotionImage,.photoMotionShimmer{animation:none!important;transform:none!important}}
 </style>
 </head>
 <body>
