@@ -208,7 +208,7 @@ export async function onRequest({ request, env }) {
         return json({ error: "لا توجد نصوص كافية في المراجع المختارة. اختر دروساً تحتوي على نص قابل للقراءة أو ملخصات مكتوبة." }, 400);
       }
     } else if (resourceId) {
-      const fields = "id,title,subject,level,stream,description,questions";
+      const fields = "id,title,subject,level,stream,description";
       const rows = await supabaseGet(
         "/rest/v1/study_resources?select=" + fields + "&id=eq." + encodeURIComponent(resourceId) + "&limit=1",
         authorization
@@ -287,10 +287,7 @@ export async function onRequest({ request, env }) {
         "وصف الدرس: " + String(resource.description || "لا يوجد وصف."),
         lessonText.length > 60
           ? "نص PDF المستخرج:\n" + lessonText
-          : "لا يوجد نص PDF مقروء. لا تدّعِ قراءة ما لم يصل إليك.",
-        Array.isArray(resource.questions)
-          ? "أسئلة محفوظة:\n" + JSON.stringify(resource.questions.slice(0, 8)).slice(0, 1500)
-          : ""
+          : "لا يوجد نص PDF مقروء. لا تدّعِ قراءة ما لم يصل إليك."
       ].filter(Boolean).join("\n\n") : "سؤال عام دون درس محدد.";
 
     const systemPrompt = [
