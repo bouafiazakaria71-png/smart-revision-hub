@@ -210,6 +210,15 @@ body{background:radial-gradient(ellipse at 78% -8%,#1d527255,transparent 43%),ra
 .lessonQuizOption{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);cursor:pointer;transition:.15s}
 .lessonQuizOption:has(input:checked){border-color:var(--brand);background:#45d6b216}
 .lessonQuizOption input{margin-top:7px;accent-color:var(--brand)}
+.lessonQuizOption.is-correct{border-color:var(--brand);background:#45d6b216}
+.lessonQuizOption.is-wrong{border-color:var(--danger);background:#ff5f5f12}
+.lessonQuizFeedback{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);line-height:1.85}
+.lessonQuizFeedback.correct{border-color:var(--brand)}
+.lessonQuizFeedback.wrong{border-color:var(--danger)}
+.lessonQuizFeedback>strong{display:block;margin-bottom:7px}
+.lessonQuizFeedback.correct>strong{color:var(--brand)}
+.lessonQuizFeedback.wrong>strong{color:var(--danger)}
+.lessonQuizFeedback p{margin:6px 0;font-size:14px}
 .lessonQuizFooter{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .lessonQuizResult{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);text-align:center;margin-bottom:16px}
 .lessonQuizResult strong{display:block;font-size:36px;color:var(--brand)}
@@ -535,7 +544,7 @@ const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {aut
 const $ = id => document.getElementById(id);
 let authMode="login", currentUser=null, currentRole="student", selectedLevel="", selectedStream="", resources=[];
 
-let studyQuestions=[], lessonProgress=[], activeLessonQuiz=null, adminStudentsData=[], adminProgressData=[], adminContentData=[], adminAnalyticsChannel=null, adminAnalyticsTimer=null;
+let studyQuestions=[], adminQuestions=[], lessonProgress=[], activeLessonQuiz=null, adminStudentsData=[], adminProgressData=[], adminContentData=[], adminAnalyticsChannel=null, adminAnalyticsTimer=null;
 function isAdminPortal(){
  return /^\/admin\/?$/.test(location.pathname) ||
   (location.pathname==="/" && new URLSearchParams(location.search).get("panel")==="admin");
@@ -818,7 +827,7 @@ async function loadResources(){
  if(!supabase){resources=[];studyQuestions=[];await loadLessonProgress();renderResources([]);return}
  const resourceResult=await readAllPages(
   ()=>supabase.from("study_resources")
-    .select("id,title,subject,level,stream,kind,description,file_url,video_url,questions,created_at")
+    .select("id,title,subject,level,stream,kind,description,file_url,video_url,created_at")
     .order("created_at",{ascending:false}).order("id",{ascending:true}),
   500
  );
@@ -828,25 +837,19 @@ async function loadResources(){
   resources=[];renderResources([]);renderAssistantLessons();return;
  }
  resources=resourceResult.data||[];
- const questionResult=await readAllPages(
-  ()=>supabase.from("study_questions")
-    .select("id,resource_id,question,options,correct_answer,explanation,sort_order,created_at")
-    .order("sort_order",{ascending:true}).order("created_at",{ascending:true}).order("id",{ascending:true}),
-  500
- );
+ const questionResult=await supabase.rpc("get_quiz_questions",{p_resource_id:null});
  if(questionResult.error){
   console.error("study questions",questionResult.error);
   studyQuestions=[];
-  toast("تعذر تحميل بنك الأسئلة؛ تحقق من صلاحيات جدول الأسئلة.");
+  toast("تعذر تحميل أسئلة الدروس. تحقق من إعدادات بنك الأسئلة.");
  }else studyQuestions=questionResult.data||[];
  await loadLessonProgress();
  renderResources(resources);renderAssistantLessons();
  if(hasAdminAccess())await loadStudents();
 }
 function questionsForResource(resource){
- const legacy=(Array.isArray(resource?.questions)?resource.questions:[]).map((q,i)=>({...q,id:q.id||("legacy-"+resource.id+"-"+i)}));
- const managed=studyQuestions.filter(q=>q.resource_id===resource?.id);
- return [...legacy,...managed].filter(q=>q&&typeof q.question==="string"&&Array.isArray(q.options)&&q.options.length>=2);
+ return studyQuestions.filter(q=>q.resource_id===resource?.id)
+  .filter(q=>q&&typeof q.question==="string"&&Array.isArray(q.options)&&q.options.length>=2);
 }
 function getLessonProgress(resourceId){return lessonProgress.find(x=>x.resource_id===resourceId)||null}
 function renderResources(items){
@@ -861,7 +864,7 @@ function renderResources(items){
   const adminButtons=hasAdminAccess()?'<div class="resourceActions"><button class="btn small" type="button" data-edit-resource="'+escapeHtml(r.id)+'">تعديل</button><button class="btn small" type="button" data-delete-resource="'+escapeHtml(r.id)+'">حذف</button></div>':'';
   const aiButtons='<div class="resourceActions"><button class="btn small" type="button" data-ai-select="'+escapeHtml(r.id)+'">اسأل عن المحتوى</button><button class="btn small" type="button" data-ai-quiz="'+escapeHtml(r.id)+'">اختبار ذكي</button></div>';
   const links=(pdf?'<a class="btn small" href="'+escapeHtml(pdf)+'" target="_blank" rel="noopener noreferrer">افتح الدرس للمراجعة ↗</a>':'')+(video?'<a class="btn small" href="'+escapeHtml(video)+'" target="_blank" rel="noopener noreferrer">شاهد الشرح ▶</a>':'');
-  const journey=r.kind==="حولية"?'':('<div class="lessonJourney"><div class="lessonJourneyHead"><span class="lessonJourneyTitle">مسار التعلّم لهذا الدرس</span>'+(reviewed?'<span class="lessonDoneMark">✓ أتممت المراجعة</span>':'<span class="tag">الخطوة 1: مراجعة الدرس</span>')+'</div><p class="lessonJourneyHint">'+(reviewed?'أحسنت! انتقل الآن إلى اختبار قصير لقياس فهمك.':'افتح ملف الدرس أو شاهد الشرح، ثم اضغط «أتممت المراجعة» للانتقال إلى الاختبار.')+'</p><div class="resourceActions">'+(reviewed?'<button class="btn small" type="button" data-mark-reviewed="'+escapeHtml(r.id)+'">تحديث حالة المراجعة</button>':'<button class="btn small primary" type="button" data-mark-reviewed="'+escapeHtml(r.id)+'">✓ أتممت المراجعة</button>')+(reviewed?(questions.length?'<button class="btn small primary" type="button" data-start-lesson-quiz="'+escapeHtml(r.id)+'">اختبرني في هذا الدرس · '+questions.length+' سؤال</button>':'<span class="helpText">لم تُضف أسئلة لهذا الدرس بعد. ستظهر هنا عند إضافتها من بنك الأسئلة.</span>'):'')+'</div>'+(reviewed&&progress?.best_score!==null&&progress?.best_score!==undefined?'<span class="helpText">أفضل نتيجة سابقة: '+Number(progress.best_score)+'% · المحاولات: '+Number(progress.attempt_count||0)+'</span>':'')+'</div>');
+  const journey=r.kind==="حولية"?'':('<div class="lessonJourney"><div class="lessonJourneyHead"><span class="lessonJourneyTitle">مسار التعلّم لهذا الدرس</span>'+(reviewed?'<span class="lessonDoneMark">✓ أتممت المراجعة</span>':'<span class="tag">الخطوة 1: مراجعة الدرس</span>')+'</div><p class="lessonJourneyHint">'+(reviewed?'أحسنت! انتقل الآن إلى اختبار قصير لقياس فهمك.':'افتح ملف الدرس أو شاهد الشرح، ثم اضغط «أتممت المراجعة» للانتقال إلى الاختبار.')+'</p><div class="resourceActions">'+(reviewed?'<button class="btn small" type="button" data-mark-reviewed="'+escapeHtml(r.id)+'">تحديث حالة المراجعة</button>':'<button class="btn small primary" type="button" data-mark-reviewed="'+escapeHtml(r.id)+'">✓ أتممت المراجعة</button>')+(reviewed?(questions.length?'<button class="btn small primary" type="button" data-start-lesson-quiz="'+escapeHtml(r.id)+'">اختبر فهمي · '+questions.length+' سؤال</button>':'<span class="helpText">لم تُضف أسئلة لهذا الدرس بعد. ستظهر هنا عند إضافتها من بنك الأسئلة.</span>'):'')+'</div>'+(reviewed&&progress?.best_score!==null&&progress?.best_score!==undefined?'<span class="helpText">أفضل نتيجة سابقة: '+Number(progress.best_score)+'% · المحاولات: '+Number(progress.attempt_count||0)+'</span>':'')+'</div>');
   return '<article class="card resource"><div class="resourceTop"><span class="tag">'+escapeHtml(r.kind||"مورد")+'</span><span style="color:var(--muted);font-size:11px">'+escapeHtml(r.level||"")+(r.stream?' • '+escapeHtml(r.stream):'')+'</span></div><h3>'+escapeHtml(r.title)+'</h3><p>'+escapeHtml(r.subject||"")+' • '+escapeHtml(r.description||"لا يوجد وصف إضافي.")+'</p>'+(links?'<div class="resourceLinks">'+links+'</div>':'<span class="tag">محتوى نصي</span>')+journey+aiButtons+adminButtons+'</article>';
  }).join("");
 }
@@ -895,70 +898,142 @@ async function saveLessonProgress(resourceId,patch){
 }
 async function markLessonReviewed(resourceId){
  const resource=resources.find(x=>x.id===resourceId);if(!resource)return;
- await saveLessonProgress(resourceId,{reviewed_at:new Date().toISOString()});
- toast("تم تسجيل إتمام مراجعة الدرس. أصبح الاختبار متاحاً لك.");
+ if(!supabase||!currentUser){
+  await saveLessonProgress(resourceId,{reviewed_at:new Date().toISOString()});
+  toast("تم حفظ حالة المراجعة على هذا الجهاز. سجّل الدخول لمزامنة تقدمك.");return;
+ }
+ const {data,error}=await supabase.rpc("mark_lesson_reviewed",{p_resource_id:resourceId});
+ if(error){console.error("mark lesson reviewed",error);toast("تعذر تسجيل إتمام المراجعة على الخادم. حاول مجدداً.");return;}
+ const localRow={user_id:currentUser.id,resource_id:resourceId,...(data||{})};
+ const localRows=readLocalProgress().filter(x=>x.resource_id!==resourceId);localRows.push(localRow);writeLocalProgress(localRows);
+ lessonProgress=[...lessonProgress.filter(x=>x.resource_id!==resourceId),localRow];
+ renderResources(resources);toast("تم تسجيل إتمام مراجعة الدرس. أصبح الاختبار متاحاً لك.");
 }
-function openQuestionBank(){
+async function openQuestionBank(){
  if(!hasAdminAccess())return toast("هذه الميزة متاحة لمسؤول المنصة فقط.");
+ const loaded=await loadBankQuestions();
  const select=$("questionResourceSelect"),eligible=resources.filter(r=>r.kind!=="حولية");
  select.innerHTML='<option value="">اختر درساً...</option>'+eligible.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.subject,r.title,r.level,r.stream].filter(Boolean).join(" • "))+'</option>').join("");
  if(eligible.length){select.value=eligible[0].id;renderQuestionBankExisting()}else{$("questionBankMeta").textContent="أضف درساً إلى المكتبة أولاً، ثم ارجع هنا لإضافة أسئلته.";$("questionBankExisting").innerHTML='<p class="helpText">لا توجد دروس متاحة حالياً.</p>'}
+ if(!loaded)$("questionBankExisting").innerHTML='<p class="notice">تعذر تحميل الأسئلة الحالية. أعد المحاولة بعد التحقق من الاتصال.</p>';
  modal("questionBankModal");
 }
 function renderQuestionBankExisting(){
  const id=$("questionResourceSelect").value,resource=resources.find(r=>r.id===id);
  const host=$("questionBankExisting");
  if(!resource){$("questionBankMeta").textContent="اختر درساً لعرض أسئلته الحالية وإضافة أسئلة جديدة.";host.innerHTML='<p class="helpText">لا يوجد درس محدد.</p>';return}
- const questions=questionsForResource(resource);
+ const questions=adminQuestions.filter(q=>q.resource_id===resource.id);
  $("questionBankMeta").textContent="المادة: "+(resource.subject||"غير محددة")+" · المستوى: "+(resource.level||"غير محدد")+" · الدرس: "+resource.title+" · عدد الأسئلة: "+questions.length;
  if(!questions.length){host.innerHTML='<p class="helpText">لم تُضف أسئلة لهذا الدرس بعد.</p>';return}
- host.innerHTML=questions.map((q,i)=>'<div class="questionBankItem"><div class="resourceTop"><strong>'+(i+1)+'. '+escapeHtml(q.question)+'</strong>'+(String(q.id).startsWith("legacy-")?'<small>سؤال قديم ضمن بيانات الدرس</small>':'<button class="btn small" type="button" data-delete-bank-question="'+escapeHtml(q.id)+'">حذف</button>')+'</div><small>عدد الخيارات: '+q.options.length+' · الإجابة الصحيحة محددة</small></div>').join("");
+ host.innerHTML=questions.map((q,i)=>{
+  const correct=Number(q.correct_answer),correctText=Array.isArray(q.options)?q.options[correct]:"";
+  return '<div class="questionBankItem"><div class="resourceTop"><strong>'+(i+1)+'. '+escapeHtml(q.question)+'</strong>'+(String(q.id).startsWith("legacy-")?'<small>سؤال قديم ضمن بيانات الدرس</small>':'<button class="btn small" type="button" data-delete-bank-question="'+escapeHtml(q.id)+'">حذف</button>')+'</div><small>عدد الخيارات: '+q.options.length+' · الإجابة الصحيحة: '+escapeHtml(correctText||"—")+'</small></div>';
+ }).join("");
 }
 async function loadBankQuestions(){
- const {data,error}=await supabase.from("study_questions").select("id,resource_id,question,options,correct_answer,explanation,sort_order,created_at").order("sort_order",{ascending:true}).order("created_at",{ascending:true}).limit(1000);
- if(error){console.error(error);return false}
- studyQuestions=data||[];return true;
+ if(!hasAdminAccess()||!supabase)return false;
+ const {data,error}=await supabase.rpc("admin_get_quiz_questions");
+ if(error){console.error("admin quiz questions",error);return false}
+ adminQuestions=data||[];
+ studyQuestions=adminQuestions.map(({correct_answer,explanation,...question})=>question);
+ return true;
 }
 function startLessonQuiz(resourceId){
+ if(!supabase||!currentUser){toast("سجّل الدخول أولاً لبدء الاختبار وحفظ نتيجتك.");openAuth("login");return}
  const resource=resources.find(x=>x.id===resourceId),questions=questionsForResource(resource);
  if(!resource||!questions.length)return toast("لا توجد أسئلة تدريبية لهذا الدرس حالياً.");
- activeLessonQuiz={resource,questions,index:0,answers:[]};
- $("lessonQuizTitle").textContent="اختبر نفسك: "+resource.title;
+ activeLessonQuiz={resource,questions,index:0,answers:[],feedbacks:[],checking:false,submitting:false};
+ $("lessonQuizTitle").textContent="اختبر فهمي: "+resource.title;
  renderLessonQuiz();modal("lessonQuizModal");
+}
+async function handleLessonQuizAnswer(selectedIndex){
+ const quiz=activeLessonQuiz;
+ if(!quiz||quiz.checking||quiz.answers[quiz.index]!==undefined)return;
+ const q=quiz.questions[quiz.index],options=Array.isArray(q.options)?q.options:[];
+ if(!Number.isInteger(selectedIndex)||selectedIndex<0||selectedIndex>=options.length)return;
+ quiz.checking=true;
+ $("lessonQuizContent").querySelectorAll('input[name="lessonQuizAnswer"]').forEach(input=>input.disabled=true);
+ $("lessonQuizFooter").innerHTML='<span class="helpText">جارٍ تصحيح إجابتك...</span>';
+ try{
+  const {data,error}=await supabase.rpc("check_quiz_question_answer",{p_resource_id:quiz.resource.id,p_question_id:String(q.id),p_selected:selectedIndex});
+  if(error)throw error;
+  if(!data||typeof data.is_correct!=="boolean"||!Number.isInteger(Number(data.correct_answer)))throw new Error("Invalid feedback response");
+  quiz.answers[quiz.index]=selectedIndex;quiz.feedbacks[quiz.index]=data;
+  const content=$("lessonQuizContent");
+  content.querySelectorAll(".lessonQuizOption").forEach((row,i)=>{
+   if(i===Number(data.correct_answer))row.classList.add("is-correct");
+   else if(i===selectedIndex&&!data.is_correct)row.classList.add("is-wrong");
+  });
+  const selectedLabel=String(options[selectedIndex]??""),correctLabel=String(data.correct_option??options[Number(data.correct_answer)]??"");
+  const explanation=String(data.explanation||"").trim();
+  const feedbackHeading=data.is_correct?"✓ أحسنت! إجابتك صحيحة":"✕ إجابتك غير صحيحة";
+  const explanationHeading=data.is_correct?"لماذا إجابتك صحيحة؟":"لماذا إجابتك خاطئة؟";
+  content.insertAdjacentHTML("beforeend",
+   '<section class="lessonQuizFeedback '+(data.is_correct?"correct":"wrong")+'" aria-live="polite">'+
+   '<strong>'+feedbackHeading+'</strong><p>إجابتك: '+escapeHtml(selectedLabel)+'</p>'+
+   (!data.is_correct?'<p>الإجابة الصحيحة: <strong>'+escapeHtml(correctLabel)+'</strong></p>':'')+
+   (explanation?'<p><b>'+explanationHeading+'</b> '+escapeHtml(explanation)+'</p>':'<p>'+explanationHeading+' راجع المفهوم المرتبط بهذا السؤال في الدرس.</p>')+
+   '</section>');
+  const isLast=quiz.index===quiz.questions.length-1;
+  $("lessonQuizFooter").innerHTML='<span class="helpText">'+(isLast?"انتهت الأسئلة. اعرض نتيجتك النهائية.":"بعد فهم التوضيح، انتقل إلى السؤال التالي.")+'</span>'+
+   '<button class="btn primary" id="lessonQuizNextBtn" type="button">'+(isLast?"إنهاء الاختبار وعرض النتيجة":"السؤال التالي")+'</button>';
+  $("lessonQuizNextBtn").addEventListener("click",()=>{if(isLast){finishLessonQuiz();return}quiz.index++;renderLessonQuiz()});
+ }catch(error){
+  console.error("check lesson quiz answer",error);
+  $("lessonQuizContent").querySelectorAll('input[name="lessonQuizAnswer"]').forEach(input=>{input.disabled=false;input.checked=false});
+  $("lessonQuizFooter").innerHTML='<span class="helpText">تعذر تصحيح الإجابة الآن. اختر إجابتك مجدداً للمحاولة.</span>';
+ }finally{quiz.checking=false}
 }
 function renderLessonQuiz(){
  const quiz=activeLessonQuiz;if(!quiz)return;
- const index=quiz.index,q=quiz.questions[index];
+ const index=quiz.index,q=quiz.questions[index],options=Array.isArray(q.options)?q.options:[];
  $("lessonQuizMeta").textContent="السؤال "+(index+1)+" من "+quiz.questions.length+" · "+(quiz.resource.subject||"مراجعة الدرس");
- $("lessonQuizContent").innerHTML='<div class="lessonQuizProgress"><span style="width:'+Math.round((index+1)/quiz.questions.length*100)+'%"></span></div><h3 class="lessonQuizQuestion">'+(index+1)+'. '+escapeHtml(q.question)+'</h3><div class="lessonQuizOptions">'+q.options.map((option,i)=>'<label class="lessonQuizOption"><input type="radio" name="lessonQuizAnswer" value="'+i+'"><span>'+escapeHtml(option)+'</span></label>').join("")+'</div>';
- const nextLabel=index===quiz.questions.length-1?"إنهاء الاختبار وعرض النتيجة":"السؤال التالي";
- $("lessonQuizFooter").innerHTML='<span class="helpText">اختر إجابة واحدة للمتابعة.</span><button class="btn primary" id="lessonQuizNextBtn" type="button" disabled>'+nextLabel+'</button>';
- $("lessonQuizContent").querySelectorAll('input[name="lessonQuizAnswer"]').forEach(input=>input.addEventListener("change",()=>{$("lessonQuizNextBtn").disabled=false;}));
- $("lessonQuizNextBtn").addEventListener("click",()=>{
-  const selected=$("lessonQuizContent").querySelector('input[name="lessonQuizAnswer"]:checked');
-  if(!selected)return toast("اختر إجابة أولاً.");
-  quiz.answers[index]=Number(selected.value);
-  quiz.index++;
-  if(quiz.index>=quiz.questions.length)finishLessonQuiz();else renderLessonQuiz();
- });
+ $("lessonQuizContent").innerHTML='<div class="lessonQuizProgress"><span style="width:'+Math.round((index+1)/quiz.questions.length*100)+'%"></span></div>'+
+  '<h3 class="lessonQuizQuestion">'+(index+1)+'. '+escapeHtml(q.question)+'</h3>'+
+  '<div class="lessonQuizOptions">'+options.map((option,i)=>'<label class="lessonQuizOption"><input type="radio" name="lessonQuizAnswer" value="'+i+'"><span>'+escapeHtml(option)+'</span></label>').join("")+'</div>';
+ $("lessonQuizFooter").innerHTML='<span class="helpText">اختر إجابة واحدة، وسيظهر التصحيح والتوضيح مباشرة.</span>';
+ $("lessonQuizContent").querySelectorAll('input[name="lessonQuizAnswer"]').forEach(input=>input.addEventListener("change",()=>handleLessonQuizAnswer(Number(input.value))));
 }
 async function finishLessonQuiz(){
- const quiz=activeLessonQuiz;if(!quiz)return;
- const total=quiz.questions.length;
- const correct=quiz.questions.reduce((sum,q,i)=>sum+(Number(q.correct_answer)===Number(quiz.answers[i])?1:0),0);
- const score=Math.round(correct/total*100);
+ const quiz=activeLessonQuiz;if(!quiz||quiz.submitting)return;
+ if(!supabase||!currentUser){toast("سجّل الدخول أولاً ليتم تصحيح الاختبار وحفظ نتيجتك.");openAuth("login");return}
+ quiz.submitting=true;
+ $("lessonQuizMeta").textContent="جارٍ تصحيح الاختبار · "+quiz.resource.title;
+ $("lessonQuizContent").innerHTML='<div class="lessonQuizResult"><span>جارٍ التصحيح</span><strong>…</strong><div>يتم التحقق من إجاباتك على الخادم.</div></div>';
+ $("lessonQuizFooter").innerHTML='';
+ let result;
+ try{
+  const {data,error}=await supabase.rpc("submit_quiz_attempt",{p_resource_id:quiz.resource.id,p_answers:quiz.answers});
+  if(error)throw error;result=data;
+ }catch(error){
+  console.error("submit quiz",error);quiz.submitting=false;
+  const message=error?.code==="PGRST202"?"خدمة تصحيح الاختبارات غير مهيأة بعد. تواصل مع إدارة المنصة.":"تعذر حفظ النتيجة. تحقق من اتصالك وحاول مجدداً.";
+  $("lessonQuizMeta").textContent="لم تكتمل النتيجة · "+quiz.resource.title;
+  $("lessonQuizContent").innerHTML='<div class="lessonQuizResult"><span>لم تُحفظ النتيجة</span><strong>!</strong><div>'+escapeHtml(message)+'</div></div>';
+  $("lessonQuizFooter").innerHTML='<button class="btn primary" id="retrySubmitQuizBtn" type="button">إعادة المحاولة</button><button class="btn" id="closeLessonQuizBtn" type="button">إغلاق</button>';
+  $("retrySubmitQuizBtn").addEventListener("click",finishLessonQuiz);$("closeLessonQuizBtn").addEventListener("click",()=>modal("lessonQuizModal",false));return;
+ }
+ const score=Number(result?.score),correct=Number(result?.correct),serverTotal=Number(result?.total),details=Array.isArray(result?.details)?result.details:[];
+ if(!Number.isFinite(score)||!Number.isFinite(correct)||!Number.isFinite(serverTotal)||!details.length){
+  quiz.submitting=false;
+  $("lessonQuizContent").innerHTML='<div class="lessonQuizResult"><span>لم تُحفظ النتيجة</span><strong>!</strong><div>وصل رد غير مكتمل من الخادم. أعد المحاولة.</div></div>';
+  $("lessonQuizFooter").innerHTML='<button class="btn primary" id="retrySubmitQuizBtn" type="button">إعادة المحاولة</button><button class="btn" id="closeLessonQuizBtn" type="button">إغلاق</button>';
+  $("retrySubmitQuizBtn").addEventListener("click",finishLessonQuiz);$("closeLessonQuizBtn").addEventListener("click",()=>modal("lessonQuizModal",false));return;
+ }
  $("lessonQuizMeta").textContent="اكتمل الاختبار · "+quiz.resource.title;
- $("lessonQuizContent").innerHTML='<div class="lessonQuizResult"><span>نتيجتك</span><strong>'+score+'%</strong><div>'+correct+' إجابة صحيحة من '+total+'</div></div><div class="lessonQuizReview">'+quiz.questions.map((q,i)=>{
-  const options=q.options||[],chosen=quiz.answers[i],right=Number(q.correct_answer),isCorrect=chosen===right;
-  return '<div class="lessonQuizReviewItem"><strong>'+(i+1)+'. '+escapeHtml(q.question)+'</strong><p class="'+(isCorrect?'correct':'wrong')+'">'+(isCorrect?'✓ إجابتك صحيحة':'✕ إجابتك: '+escapeHtml(options[chosen]??"لم تُحدد"))+'</p><p>الإجابة الصحيحة: <strong>'+escapeHtml(options[right]??"")+'</strong></p>'+(q.explanation?'<p>التوضيح: '+escapeHtml(q.explanation)+'</p>':'')+'</div>';
+ $("lessonQuizContent").innerHTML='<div class="lessonQuizResult"><span>نتيجتك</span><strong>'+score+'%</strong><div>'+correct+' إجابة صحيحة من '+serverTotal+'</div></div><div class="lessonQuizReview">'+details.map((detail,i)=>{
+  const q=quiz.questions[i]||{},options=Array.isArray(q.options)?q.options:[],chosen=Number(detail.selected),right=Number(detail.correct_answer),isCorrect=detail.is_correct===true;
+  return '<div class="lessonQuizReviewItem"><strong>'+(i+1)+'. '+escapeHtml(q.question||"سؤال")+'</strong><p class="'+(isCorrect?'correct':'wrong')+'">'+(isCorrect?'✓ إجابتك صحيحة':'✕ إجابتك: '+escapeHtml(options[chosen]??"لم تُحدد"))+'</p><p>الإجابة الصحيحة: <strong>'+escapeHtml(options[right]??"")+'</strong></p>'+(detail.explanation?'<p>التوضيح: '+escapeHtml(detail.explanation)+'</p>':'')+'</div>';
  }).join("")+'</div>';
  $("lessonQuizFooter").innerHTML='<button class="btn" id="retryLessonQuizBtn" type="button">إعادة الاختبار</button><button class="btn primary" id="closeLessonQuizBtn" type="button">إنهاء</button>';
- $("retryLessonQuizBtn").addEventListener("click",()=>{activeLessonQuiz.index=0;activeLessonQuiz.answers=[];renderLessonQuiz()});
+ $("retryLessonQuizBtn").addEventListener("click",()=>{quiz.submitting=false;quiz.index=0;quiz.answers=[];quiz.feedbacks=[];renderLessonQuiz()});
  $("closeLessonQuizBtn").addEventListener("click",()=>modal("lessonQuizModal",false));
- const previous=getLessonProgress(quiz.resource.id)||{};
- await saveLessonProgress(quiz.resource.id,{reviewed_at:previous.reviewed_at||new Date().toISOString(),attempt_count:Number(previous.attempt_count||0)+1,last_score:score,best_score:Math.max(score,Number(previous.best_score||0))});
+ if(result.progress){
+  const localRow={user_id:currentUser.id,resource_id:quiz.resource.id,...result.progress};
+  const localRows=readLocalProgress().filter(x=>x.resource_id!==quiz.resource.id);localRows.push(localRow);writeLocalProgress(localRows);
+  lessonProgress=[...lessonProgress.filter(x=>x.resource_id!==quiz.resource.id),localRow];renderResources(resources);
+ }
 }
-
 function renderAssistantLessons(){
  const select=$("assistantLesson");
  if(select){
@@ -1487,7 +1562,6 @@ $("resourceForm").addEventListener("submit",async e=>{
  const video_url=$("resVideoUrl").value.trim();if(video_url&&!safeUrl(video_url))return toast("أدخل رابط فيديو صحيحًا يبدأ بـ https://");
  const editingId=$("resId").value;
  const editingResource=resources.find(r=>r.id===editingId);
- const questions=editingResource&&Array.isArray(editingResource.questions)?editingResource.questions:[];
 
  if(file){
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
@@ -1496,7 +1570,7 @@ $("resourceForm").addEventListener("submit",async e=>{
   if(uploadError)return toast("تعذر رفع PDF: "+uploadError.message);
   const {data:publicData}=supabase.storage.from("study-pdfs").getPublicUrl(path);file_url=publicData.publicUrl;
  }
- const payload={title:$("resTitle").value.trim(),subject:$("resSubject").value.trim(),level:$("resLevel").value.trim(),stream:$("resStream").value.trim()||null,kind:$("resType").value,description:$("resDescription").value.trim(),file_url:file_url||null,video_url:video_url||null,questions};
+ const payload={title:$("resTitle").value.trim(),subject:$("resSubject").value.trim(),level:$("resLevel").value.trim(),stream:$("resStream").value.trim()||null,kind:$("resType").value,description:$("resDescription").value.trim(),file_url:file_url||null,video_url:video_url||null};
  let result;
  if(editingId)result=await supabase.from("study_resources").update(payload).eq("id",editingId);
  else result=await supabase.from("study_resources").insert({...payload,created_by:currentUser.id});
