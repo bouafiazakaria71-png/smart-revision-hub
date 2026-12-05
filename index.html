@@ -248,12 +248,12 @@ body.admin-portal main>#adminPanel {padding-top:24px;min-height:calc(100vh - 130
 body.admin-portal .adminWelcome {width:min(1160px,calc(100% - 36px))}
 
 /* لوحة متابعة الطلاب */
-.studentAnalyticsStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.studentAnalyticsStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 18px}
 .studentMetric{min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,var(--panel2),var(--panel))}
 .studentMetric strong{display:block;font:700 25px "Space Grotesk",sans-serif;color:var(--brand);line-height:1.3}
 .studentMetric span{display:block;font-size:12px;font-weight:700;color:var(--text);margin-top:5px}
 .studentMetric small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.studentTable{min-width:1180px}
+.studentTable{min-width:1450px}
 .studentTable .field{min-width:125px;font-size:12px;padding:8px}
 .studentEmail{direction:ltr;text-align:left;display:inline-block;max-width:230px;overflow-wrap:anywhere;font-size:12px}
 .studentProgressCell{min-width:135px}
@@ -1204,10 +1204,10 @@ function applyPortalMode(){
   adminLink.textContent=adminPortal?"لوحة التحكم":"بوابة المسؤول";
   adminLink.classList.toggle("hide",!adminPortal);
  }
- ["library","examSolver","assistant"].forEach(id=>{
+ ["features","levels","library","examSolver","assistant"].forEach(id=>{
   const section=$(id);if(section)section.classList.toggle("hide",pendingAccount);
  });
- document.querySelectorAll('.navlinks a[href="#library"],.navlinks a[href="#examSolver"],.navlinks a[href="#assistant"],.heroLibraryBtn,.heroAssistantBtn,#heroStart,.examFeature')
+ document.querySelectorAll('.navlinks a[href="#features"],.navlinks a[href="#levels"],.navlinks a[href="#library"],.navlinks a[href="#examSolver"],.navlinks a[href="#assistant"],.heroLibraryBtn,.heroAssistantBtn,#heroStart,.examFeature')
   .forEach(link=>link.classList.toggle("hide",pendingAccount));
  const approvalNotice=$("accountApprovalNotice");
  if(approvalNotice)approvalNotice.classList.toggle("hide",!pendingAccount);
