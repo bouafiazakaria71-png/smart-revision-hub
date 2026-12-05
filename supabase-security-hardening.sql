@@ -180,4 +180,20 @@ $$;
 REVOKE ALL ON FUNCTION public.consume_ai_request() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.consume_ai_request() TO authenticated;
 
+
+-- Least-privilege table grants. RLS determines which rows are available:
+-- published resources are readable publicly, while content writes remain admin-only.
+REVOKE ALL PRIVILEGES ON TABLE public.study_resources FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.study_resources TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.study_resources TO authenticated;
+
+-- Students receive quiz prompts/options through get_quiz_questions; the underlying
+-- answer key table is only accessible to authenticated administrators via RLS/RPC.
+REVOKE ALL PRIVILEGES ON TABLE public.study_questions FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.study_questions TO authenticated;
+
+-- Student progress is read-only through the Data API. Validated RPCs perform writes.
+REVOKE ALL PRIVILEGES ON TABLE public.lesson_progress FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.lesson_progress TO authenticated;
+
 COMMIT;
