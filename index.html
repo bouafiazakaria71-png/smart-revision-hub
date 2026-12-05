@@ -1538,8 +1538,7 @@ async function loadProfile(user){
   studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;
  }
  if(hasAdminAccess())await loadStudents();
- await loadLessonProgress();
- renderResources(resources);
+ await loadResources();
 }
 function handleAdminRoute(){
  applyPortalMode();
@@ -1584,6 +1583,10 @@ async function readAllPages(queryFactory,pageSize=500){
  return {data:rows,error:null};
 }
 async function loadResources(){
+ if(!currentUser){
+  resources=[];studyQuestions=[];lessonProgress=[];
+  renderResources([]);renderAssistantLessons();return;
+ }
  if(!supabase){resources=[];studyQuestions=[];await loadLessonProgress();renderResources([]);return}
  const resourceResult=await readAllPages(
   ()=>supabase.from("study_resources")
@@ -1613,6 +1616,13 @@ function questionsForResource(resource){
 }
 function getLessonProgress(resourceId){return lessonProgress.find(x=>x.resource_id===resourceId)||null}
 function renderResources(items){
+ const grid=$("resourceGrid");
+ if(!currentUser){
+  grid.innerHTML='<div class="empty"><strong>المكتبة الدراسية مخصّصة للمستخدمين المسجّلين.</strong><p>سجّل الدخول أو أنشئ حسابًا مجانيًا حتى تتمكن من مشاهدة الدروس والملخصات والتمارين.</p><button class="btn primary" type="button" id="libraryLoginBtn">تسجيل الدخول أو إنشاء حساب</button></div>';
+  const loginButton=$("libraryLoginBtn");
+  if(loginButton)loginButton.addEventListener("click",()=>openAuth("login"));
+  return;
+ }
  const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value;
  const filtered=items.filter(r=>(!type||r.kind===type)&&(!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream)&&(!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q)));
  const grid=$("resourceGrid");
