@@ -693,6 +693,7 @@ function stopAdminAnalyticsRealtime(){
  if(supabase&&adminAnalyticsChannel){supabase.removeChannel(adminAnalyticsChannel);adminAnalyticsChannel=null}
 }
 function updateAccount(user,role="student",profile=null){
+ if(!user&&$("studyPathModal")?.classList.contains("show")){studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false}
  const nextUserId=user?.id||null;
  if((currentUser?.id||null)!==nextUserId){
   examSelectedSourceIds.clear();
@@ -877,7 +878,7 @@ function showStudyPathSetup(user=currentUser,profile=currentProfile){
  $("studyPathLevel").value=profile?.level||selectedLevel||"";
  populateStudyStreamOptions("studyPathStream",$("studyPathLevel").value,profile?.stream||selectedStream||"");
  $("saveStudyPathBtn").disabled=false;
- $("saveStudyPathBtn").textContent=isValidStudyPath($("studyPathLevel").value,$("studyPathStream").value)?"حفظ البيانات ومتابعة الدراسة":"حفظ البيانات ومتابعة الدراسة";
+ $("saveStudyPathBtn").textContent="حفظ البيانات ومتابعة الدراسة";
  modal("studyPathModal",true);
 }
 async function saveStudyPath(event){
