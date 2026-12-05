@@ -15,6 +15,9 @@ ALTER TABLE public.profiles
 ALTER TABLE public.profiles
   ALTER COLUMN account_approved SET NOT NULL;
 
+-- Needed for the self-profile and admin-only approval update policies.
+GRANT UPDATE ON TABLE public.profiles TO authenticated;
+
 -- Internal approval check. Admins are always allowed; students need explicit approval.
 CREATE OR REPLACE FUNCTION private.is_account_approved()
 RETURNS boolean
