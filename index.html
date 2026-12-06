@@ -1585,6 +1585,9 @@ body.studyPathLocked .mobileDock{display:none!important}
   <article class="card accountDetail"><span>الشعبة</span><strong id="accountStream">—</strong></article>
   <article class="card accountDetail"><span>حالة الحساب</span><strong id="accountStatus">—</strong></article>
   <article class="card accountDetail"><span>تاريخ إنشاء الحساب</span><strong id="accountCreated">—</strong></article>
+  <article class="card accountDetail"><span>طريقة التسجيل</span><strong id="accountProvider">—</strong></article>
+  <article class="card accountDetail"><span>آخر تسجيل دخول</span><strong id="accountLastLogin">—</strong></article>
+  <article class="card accountDetail"><span>رقم الهاتف</span><strong id="accountPhone">—</strong></article>
  </div>
  <p class="helpText accountPrivacyNote">لأمان حسابك، لا نعرض كلمات المرور أو رموز تسجيل الدخول هنا. لا يمكن للطالب تغيير نوع حسابه أو صلاحياته.</p>
 </section>
@@ -1681,6 +1684,35 @@ let passwordRecoveryActive=false;
 let studyPathSaving=false, studyPathSetupBusy=false;
 
 let studyQuestions=[], adminQuestions=[], lessonProgress=[], activeLessonQuiz=null, adminStudentsData=[], adminProgressData=[], adminContentData=[], adminAnalyticsChannel=null, adminAnalyticsTimer=null;
+function getStudentAuthRedirect(openAccount=false){
+ const productionHost="ali-ibn-abi-talib-smart-revision-hub.pages.dev";
+ const previewHost="design-2026-premium-bilingua.ali-ibn-abi-talib-smart-revision-hub.pages.dev";
+ const host=location.hostname.toLowerCase();
+ const origin=host===productionHost
+  ?"https://"+productionHost
+  :host.endsWith(".ali-ibn-abi-talib-smart-revision-hub.pages.dev")
+   ?"https://"+previewHost
+   :location.origin;
+ return origin+"/student/"+(openAccount?"#account":"");
+}
+function openAccountSection(){
+ const section=$("account");
+ if(!section)return;
+ history.replaceState(null,document.title,"#account");
+ if(!currentUser){openAuth("login");return}
+ section.classList.remove("hide");
+ renderAccountDetails(currentUser,currentRole,currentProfile);
+ const displayName=(currentProfile?.full_name||currentUser.user_metadata?.full_name||"").trim();
+ $("accountTitle").textContent=displayName||currentUser.email||"حسابي";
+ $("accountSub").textContent=currentUser.email||"";
+ $("accountAvatarControls").classList.remove("hide");
+ $("accountDetails").classList.remove("hide");
+ $("avatarPicker").classList.remove("hide");
+ $("avatarPickerToggle").setAttribute("aria-expanded","true");
+ $("avatarPickerToggle").textContent="إخفاء الصور الرمزية";
+ syncAccountAvatar(currentUser,displayName);
+ section.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function isAdminPortal(){
  return /^\/admin\/?$/.test(location.pathname) ||
   (location.pathname==="/" && new URLSearchParams(location.search).get("panel")==="admin");
@@ -1809,16 +1841,87 @@ function stopAdminAnalyticsRealtime(){
  if(adminAnalyticsTimer){clearTimeout(adminAnalyticsTimer);adminAnalyticsTimer=null}
  if(supabase&&adminAnalyticsChannel){supabase.removeChannel(adminAnalyticsChannel);adminAnalyticsChannel=null}
 }
+function formatAccountDate(value){
+ if(!value)return "غير متاح";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"غير متاح":date.toLocaleString("ar-DZ",{year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
 function renderAccountDetails(user,role="student",profile=null){
- const fields={accountFullName:profile?.full_name||user?.user_metadata?.full_name||"—",accountEmail:user?.email||profile?.email||"—",accountRole:role==="admin"?"مسؤول":"طالب",accountLevel:role==="student"?(profile?.level||"لم تُحدد بعد"):"غير منطبق",accountStream:role==="student"?(profile?.stream||"لم تُحدد بعد"):"غير منطبق",accountStatus:!user?"غير مسجل":role==="admin"?"حساب مسؤول":profile?.account_approved===true?"مفعّل": "بانتظار موافقة المسؤول",accountCreated:profile?.created_at?new Date(profile.created_at).toLocaleDateString("ar-DZ",{year:"numeric",month:"long",day:"numeric"}):"غير متاح"};
+ const provider=user?.app_metadata?.provider||user?.identities?.[0]?.provider||"";
+ const providerLabel=provider==="google"?"Google":provider==="email"?"البريد الإلكتروني":provider||"غير متاح";
+ const fields={
+  accountFullName:profile?.full_name||user?.user_metadata?.full_name||user?.user_metadata?.name||"—",
+  accountEmail:user?.email||profile?.email||"—",
+  accountRole:role==="admin"?"مسؤول":"طالب",
+  accountLevel:role==="student"?(profile?.level||"لم تُحدد بعد"):"غير منطبق",
+  accountStream:role==="student"?(profile?.stream||"لم تُحدد بعد"):"غير منطبق",
+  accountStatus:!user?"غير مسجل":role==="admin"?"حساب مسؤول":profile?.account_approved===true?"مفعّل":"بانتظار موافقة المسؤول",
+  accountCreated:formatAccountDate(profile?.created_at||user?.created_at),
+  accountProvider:providerLabel,
+  accountLastLogin:formatAccountDate(user?.last_sign_in_at),
+  accountPhone:user?.phone||"غير مضاف"
+ };
  Object.entries(fields).forEach(([id,value])=>{const node=$(id);if(node)node.textContent=value});
  $("accountDetails")?.classList.toggle("hide",!user);
  document.querySelector(".accountPrivacyNote")?.classList.toggle("hide",!user);
 }
 const PROFILE_AVATARS={owl:"🦉",fox:"🦊",panda:"🐼",cat:"🐱",lion:"🦁",penguin:"🐧",book:"📚",rocket:"🚀"};
 function setAvatarElement(imageId,fallbackId,src,fallback){const image=$(imageId),node=$(fallbackId);if(!image||!node)return;image.onerror=()=>{image.classList.add("hide");node.classList.remove("hide")};if(src){image.src=src;image.classList.remove("hide");node.classList.add("hide")}else{image.removeAttribute("src");image.classList.add("hide");node.classList.remove("hide");node.textContent=fallback}}
-function syncAccountAvatar(user,displayName=""){const meta=user?.user_metadata||{},choice=meta.profile_avatar_choice||"",custom=meta.profile_avatar_url||"",provider=choice||custom?"":(meta.avatar_url||meta.picture||""),source=custom||provider,initial=String(displayName||user?.email||"ط").trim().charAt(0).toUpperCase()||"ط",fallback=PROFILE_AVATARS[choice]||initial;setAvatarElement("avatarImage","avatar",source,fallback);setAvatarElement("headerAvatarImage","headerAvatarFallback",source,fallback);document.querySelectorAll("[data-profile-avatar]").forEach(button=>{const selected=button.dataset.profileAvatar===choice;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected))})}
-async function saveProfileAvatar(metadata,successMessage){if(!currentUser||!supabase){toast("سجّل الدخول أولاً لتعديل الصورة الشخصية.");return false}try{const {data,error}=await supabase.auth.updateUser({data:metadata});if(error)throw error;const merged={...(currentUser.user_metadata||{}),...metadata};currentUser=data?.user||{...currentUser,user_metadata:merged};updateAccount(currentUser,currentRole,currentProfile);toast(successMessage);return true}catch(error){console.error("profile avatar update",error);toast("تعذر حفظ الصورة الشخصية. تحقق من الاتصال ثم حاول مجدداً.");return false}}
+function readLocalAvatar(user){
+ if(!user?.id)return {};
+ try{return JSON.parse(localStorage.getItem("rr-profile-avatar-"+user.id)||"{}")}catch{return {}}
+}
+function syncAccountAvatar(user,displayName=""){
+ const meta=user?.user_metadata||{},local=readLocalAvatar(user);
+ const googlePhoto=meta.avatar_url||meta.picture||"";
+ const custom=meta.profile_avatar_url||local.profile_avatar_url||"";
+ const chosen=meta.profile_avatar_choice||local.profile_avatar_choice||"";
+ const choice=chosen||(!custom&&!googlePhoto?"owl":"");
+ const source=custom||googlePhoto;
+ const initial=String(displayName||user?.email||"ط").trim().charAt(0).toUpperCase()||"ط";
+ const fallback=PROFILE_AVATARS[choice]||initial;
+ setAvatarElement("avatarImage","avatar",source,fallback);
+ setAvatarElement("headerAvatarImage","headerAvatarFallback",source,fallback);
+ document.querySelectorAll("[data-profile-avatar]").forEach(button=>{
+  const selected=button.dataset.profileAvatar===choice;
+  button.classList.toggle("selected",selected);
+  button.setAttribute("aria-pressed",String(selected));
+ });
+}
+async function saveProfileAvatar(metadata,successMessage){
+ if(!currentUser||!supabase){toast("سجّل الدخول أولاً لتعديل الصورة الشخصية.");return false}
+ const storageKey="rr-profile-avatar-"+currentUser.id;
+ const hasAvatar=!!(metadata.profile_avatar_choice||metadata.profile_avatar_url);
+ try{
+  const {data,error}=await supabase.auth.updateUser({data:metadata});
+  if(error)throw error;
+  currentUser=data?.user||{...currentUser,user_metadata:{...(currentUser.user_metadata||{}),...metadata}};
+  if(hasAvatar)localStorage.setItem(storageKey,JSON.stringify({
+   profile_avatar_choice:metadata.profile_avatar_choice||null,
+   profile_avatar_url:metadata.profile_avatar_url||null
+  }));
+  else localStorage.removeItem(storageKey);
+  updateAccount(currentUser,currentRole,currentProfile);
+  toast(successMessage);
+  return true;
+ }catch(error){
+  console.error("profile avatar update",error);
+  try{
+   if(hasAvatar)localStorage.setItem(storageKey,JSON.stringify({
+    profile_avatar_choice:metadata.profile_avatar_choice||null,
+    profile_avatar_url:metadata.profile_avatar_url||null
+   }));
+   else localStorage.removeItem(storageKey);
+   currentUser={...currentUser,user_metadata:{...(currentUser.user_metadata||{}),...metadata}};
+   updateAccount(currentUser,currentRole,currentProfile);
+   toast("تعذر المزامنة مع الحساب؛ حُفظت الصورة على هذا الجهاز فقط.");
+   return true;
+  }catch(localError){
+   console.error("local avatar fallback",localError);
+   toast("تعذر حفظ الصورة. جرّب اختيار رمز جاهز أو أعد المحاولة.");
+   return false;
+  }
+ }}
 async function prepareAvatarImage(file){if(!file||!file.type.startsWith("image/"))throw new Error("اختر ملف صورة صالحاً.");if(file.size>5*1024*1024)throw new Error("حجم الصورة أكبر من 5 ميغابايت.");let bitmap;if("createImageBitmap" in window)bitmap=await createImageBitmap(file);else bitmap=await new Promise((resolve,reject)=>{const image=new Image(),url=URL.createObjectURL(file);image.onload=()=>{URL.revokeObjectURL(url);resolve(image)};image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("تعذر قراءة الصورة."))};image.src=url});const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;if(!width||!height)throw new Error("الصورة غير صالحة.");const canvas=document.createElement("canvas");canvas.width=96;canvas.height=96;const context=canvas.getContext("2d");if(!context)throw new Error("تعذر معالجة الصورة.");const scale=Math.max(96/width,96/height),cropWidth=96/scale,cropHeight=96/scale;context.drawImage(bitmap,(width-cropWidth)/2,(height-cropHeight)/2,cropWidth,cropHeight,0,0,96,96);if(typeof bitmap.close==="function")bitmap.close();let dataUrl=canvas.toDataURL("image/jpeg",.48);if(dataUrl.length>6000)dataUrl=canvas.toDataURL("image/jpeg",.34);if(dataUrl.length>6000)throw new Error("الصورة كبيرة بعد الضغط. اختر صورة أبسط أو استخدم الصور الرمزية الجاهزة.");return dataUrl}
 function updateAccount(user,role="student",profile=null){
  currentProfile=profile||null;
@@ -1842,12 +1945,14 @@ function updateAccount(user,role="student",profile=null){
  $("signupOpen").classList.toggle("hide",!!user||isAdminPortal());
  $("logoutBtn").classList.toggle("hide",!user);
  $("accountAvatarControls").classList.toggle("hide",!user);
+ if(user)$("account").classList.remove("hide");
  $("accountAction").textContent=user?(role==="student"?"تعديل المسار الدراسي":"عرض الحساب"):"تسجيل الدخول";
  renderAccountDetails(user,role,profile);
  const displayName=(profile?.full_name||user?.user_metadata?.full_name||"").trim();
  $("accountTitle").textContent=user?(displayName||user.email):"مساحة التلميذ";
  $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):(role==="student"&&profile?.account_approved!==true?"الحساب بانتظار تفعيل المسؤول":"تم تسجيل الدخول"))):"سجّل الدخول لمزامنة حسابك وبياناتك.";
  syncAccountAvatar(user,displayName);
+ if(user&&location.hash==="#account"&&!document.body.classList.contains("study-path-required"))openAccountSection();
  $("adminNavLink").classList.add("hide");
  $("adminPanel").classList.toggle("hide",!adminAccess);
  if(!isAdminPortal())$("adminSecurityGate").classList.add("hide");
@@ -2938,7 +3043,11 @@ async function refreshSession(){if(!supabase){$("configNotice").classList.remove
 $("themeBtn").addEventListener("click",()=>{document.documentElement.classList.toggle("light");localStorage.setItem("rr-theme",document.documentElement.classList.contains("light")?"light":"dark");$("themeBtn").textContent=document.documentElement.classList.contains("light")?"☾":"☀"});
 if(localStorage.getItem("rr-theme")==="light"){document.documentElement.classList.add("light");$("themeBtn").textContent="☾"}
 $("menuBtn").addEventListener("click",()=>$("navlinks").classList.toggle("open"));document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
-$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));$("accountNavBtn").addEventListener("click",event=>{if(!currentUser){event.preventDefault();openAuth("login");}});$("accountNavLink").addEventListener("click",event=>{if(!currentUser){event.preventDefault();openAuth("login");}});$("accountAction").addEventListener("click",()=>currentUser?(currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):$("account").scrollIntoView({behavior:"smooth"})):openAuth("login"));
+$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));
+ $("accountNavBtn").addEventListener("click",event=>{event.preventDefault();openAccountSection()});
+ $("accountNavLink").addEventListener("click",event=>{event.preventDefault();openAccountSection()});
+ document.querySelectorAll('.mobileDock a[href="#account"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openAccountSection()}));
+ $("accountAction").addEventListener("click",()=>currentUser?(currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):openAccountSection()):openAccountSection());
  $("avatarUploadBtn").addEventListener("click",()=>$("avatarUploadInput").click());
  $("avatarUploadInput").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;const button=$("avatarUploadBtn");button.disabled=true;button.textContent="جارٍ تجهيز الصورة...";try{const avatarData=await prepareAvatarImage(file);await saveProfileAvatar({profile_avatar_url:avatarData,profile_avatar_choice:null},"تم تحديث صورتك الشخصية بنجاح.")}catch(error){toast(error.message||"تعذر تجهيز الصورة.")}finally{button.disabled=false;button.textContent="رفع صورة شخصية";event.target.value=""}});
  $("avatarPickerToggle").addEventListener("click",()=>{const picker=$("avatarPicker"),opening=picker.classList.contains("hide");picker.classList.toggle("hide",!opening);$("avatarPickerToggle").setAttribute("aria-expanded",String(opening));$("avatarPickerToggle").textContent=opening?"إخفاء الصور الرمزية":"اختيار صورة رمزية"});
@@ -2965,7 +3074,7 @@ $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("
    if(password.length<12)return toast("كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل.");
    const full_name=$("fullName").value.trim(),level=$("level").value,stream=$("stream").value;
    if(!full_name||!level||!stream)return toast("أكمل الاسم والمستوى والشعبة.");
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name,level,stream},emailRedirectTo:new URL("/student/",location.origin).toString()}});
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name,level,stream},emailRedirectTo:getStudentAuthRedirect(false)}});
    if(error){
     const message=String(error.message||"");
     if(/already registered|already exists|user exists/i.test(message))return toast("هذا البريد مسجل مسبقاً. انتقل إلى تسجيل الدخول، أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور.");
@@ -3001,8 +3110,8 @@ $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("
   submit.disabled=false;
  }
 });
-$("googleAuthBtn").addEventListener("click",async()=>{if(!supabase)return toast("تسجيل Google غير مفعّل بعد. أكمل إعداد Supabase وGoogle OAuth في README.md.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+location.search,queryParams:{prompt:"select_account"}}});if(error)toast("تعذر بدء تسجيل Google: "+error.message)});
-$("forgotBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const email=$("email").value.trim().toLowerCase();if(!email)return toast("اكتب بريدك الإلكتروني أولًا.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:new URL("/student/",location.origin).toString()});toast(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلاً، فستصلك رسالة لتعيين كلمة مرور جديدة. افتحها من هذا المتصفح، ثم احفظ كلمة المرور لتتمكن من الدخول بالبريد وكلمة المرور.")});
+$("googleAuthBtn").addEventListener("click",async()=>{if(!supabase)return toast("تسجيل Google غير مفعّل بعد. أكمل إعداد Supabase وGoogle OAuth في README.md.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:getStudentAuthRedirect(true),queryParams:{prompt:"select_account"}}});if(error)toast("تعذر بدء تسجيل Google: "+error.message)});
+$("forgotBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const email=$("email").value.trim().toLowerCase();if(!email)return toast("اكتب بريدك الإلكتروني أولًا.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getStudentAuthRedirect(false)});toast(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلاً، فستصلك رسالة لتعيين كلمة مرور جديدة. افتحها من هذا المتصفح، ثم احفظ كلمة المرور لتتمكن من الدخول بالبريد وكلمة المرور.")});
 $("passwordRecoveryForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabase)return toast("اتصال المصادقة غير متاح.");const password=$("newPassword").value,confirmation=$("confirmNewPassword").value;if(password.length<12)return toast("كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل.");if(password!==confirmation)return toast("كلمتا المرور غير متطابقتين.");const button=$("saveNewPasswordBtn");if(button.disabled)return;button.disabled=true;try{const {data,error}=await supabase.auth.updateUser({password});if(error)return toast("تعذر حفظ كلمة المرور: "+error.message);$("newPassword").value="";$("confirmNewPassword").value="";passwordRecoveryActive=false;modal("authModal",false);history.replaceState(null,document.title,"/student/");toast("تم تعيين كلمة المرور بنجاح. أصبح بإمكانك الدخول باستخدام البريد الإلكتروني وكلمة المرور.");if(data.user)await loadProfile(data.user);await loadResources()}catch(error){console.error("Password recovery failed",error);toast("تعذر حفظ كلمة المرور. تحقق من صلاحية رابط الاستعادة وحاول من جديد.")}finally{button.disabled=false}});
 $("cancelRecoveryBtn").addEventListener("click",()=>setAuthMode("login"));
 document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",async()=>{
@@ -3168,7 +3277,7 @@ refreshSession();
 (function(){
  const root=document.documentElement;
  const arabicToFrench={
-  "الرئيسية":"Accueil","المستويات":"Parcours","المميزات":"Fonctionnalités","المكتبة":"Bibliothèque","المكتبة الدراسية":"Bibliothèque de cours","المساعد":"Assistant","المساعد الذكي":"Assistant IA","تصوير الفرض":"Scanner un devoir","الفرض":"Devoir","حسابي":"Mon compte","بوابة المسؤول":"Espace administration","الصورة الشخصية":"Photo de profil","صورتك تظهر بجوار اسمك في المنصة.":"Votre photo apparaît à côté de votre nom sur la plateforme.","رفع صورة شخصية":"Téléverser une photo","اختيار صورة رمزية":"Choisir un avatar","إخفاء الصور الرمزية":"Masquer les avatars","إزالة الصورة المخصصة":"Retirer la photo personnalisée","اختر الصورة الرمزية التي تعجبك":"Choisissez votre avatar préféré","يمكنك تغييرها في أي وقت.":"Vous pouvez le modifier à tout moment.",
+  "الرئيسية":"Accueil","المستويات":"Parcours","المميزات":"Fonctionnalités","المكتبة":"Bibliothèque","المكتبة الدراسية":"Bibliothèque de cours","المساعد":"Assistant","المساعد الذكي":"Assistant IA","تصوير الفرض":"Scanner un devoir","الفرض":"Devoir","حسابي":"Mon compte","بوابة المسؤول":"Espace administration","طريقة التسجيل":"Méthode d'inscription","آخر تسجيل دخول":"Dernière connexion","رقم الهاتف":"Numéro de téléphone","الصورة الشخصية":"Photo de profil","صورتك تظهر بجوار اسمك في المنصة.":"Votre photo apparaît à côté de votre nom sur la plateforme.","رفع صورة شخصية":"Téléverser une photo","اختيار صورة رمزية":"Choisir un avatar","إخفاء الصور الرمزية":"Masquer les avatars","إزالة الصورة المخصصة":"Retirer la photo personnalisée","اختر الصورة الرمزية التي تعجبك":"Choisissez votre avatar préféré","يمكنك تغييرها في أي وقت.":"Vous pouvez le modifier à tout moment.",
   "تبديل المظهر":"Changer le thème","منصتك الذكية للمراجعة في المرحلة الثانوية":"La plateforme intelligente de révision au lycée","تعلّم بذكاء، واصنع":"Apprenez intelligemment et construisez","تفوقك.":"votre réussite.","كل ما تحتاجه للنجاح في مكان واحد: دروس منظمة، مكتبة شاملة، اختبارات تفاعلية، ومساعد ذكي يرافقك خطوة بخطوة.":"Cours structurés, bibliothèque complète, quiz interactifs et assistant intelligent : tout pour progresser au même endroit.","ابدأ المراجعة":"Commencer à réviser","ابدأ رحلتك":"Commencer","المكتبة الدراسية":"Bibliothèque de cours","المساعد الذكي":"Assistant intelligent","معاً نحو التميّز":"Ensemble vers la réussite","مراجعة منظمة • تعلّم تفاعلي • إنجاز":"Révision • Interaction • Progrès","تعلّم مستمر":"Apprentissage continu","أدوات ذكية للثانوي":"Outils pour le lycée",
   "مستويات ثانوية":"Niveaux du lycée","فرص للتعلّم والتطور":"Possibilités d'apprendre","مكتبتك في أي وقت":"Votre bibliothèque, à tout moment",
   "كل ما تحتاجه في مكان واحد":"Tout pour apprendre au même endroit","أدوات تساعدك على تنظيم المراجعة دون تعقيد.":"Des outils simples pour organiser vos révisions.","مكتبة دراسية":"Bibliothèque de cours","تصفح الموارد حسب المستوى والشعبة والمادة.":"Parcourez les ressources par niveau, filière et matière.","مسار واضح":"Parcours clair","اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.":"Choisissez votre niveau et votre filière pour accéder au bon contenu.","مساعد المراجعة":"Assistant de révision","مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.":"Un assistant qui explique les cours et répond aux questions.","تصوير الفرض":"Scanner un devoir","صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.":"Photographiez votre devoir : l'assistant s'appuie sur les cours et résumés sélectionnés.","حلّ مدعوم بالمراجع":"Réponses avec références",
