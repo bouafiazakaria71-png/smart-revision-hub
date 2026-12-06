@@ -2007,8 +2007,6 @@ async function solvePhotographedExam(){
   if(!response.ok)throw new Error(data?.error||("فشل الاتصال بالمساعد (HTTP "+response.status+")."));
   if(typeof data.answer!=="string"||!data.answer.trim())throw new Error("لم يصل حل نصي من المساعد. حاول بصورة أوضح.");
   let answer=data.answer.trim();
-  const references=Array.isArray(data.references)?data.references:[];
-  if(references.length)answer+="\n\nالمراجع المعتمدة:\n- "+references.join("\n- ");
   if(notes.length)answer+="\n\nملاحظات قراءة الملفات:\n- "+notes.join("\n- ");
   showExamResult(answer);
   $("examStatus").textContent="اكتمل الحل. راجع الإجابات مع دروسك، خصوصًا الحسابات والرموز المكتوبة بخط اليد.";
