@@ -266,7 +266,8 @@ export async function onRequest({ request, env }) {
       "في الأسئلة المقالية، نظّم الإجابة حسب المطلوب وبمصطلحات الدرس، ولا تضف أسماء أو تواريخ أو حججاً غير واردة في المراجع.",
       "إذا كان جزء من الصورة غير واضح، اذكر رقم السؤال واطلب صورة أوضح بدلاً من تخمين نصه.",
       "إذا لم تتضمن المراجع المعلومة اللازمة لسؤال ما، اكتب بوضوح: لا تكفي الدروس والملخصات المختارة للإجابة عن هذا السؤال. لا تخترع حلاً.",
-      "ابدأ بذكر المادة أو الموضوع الذي تعرفت عليه، ثم اعرض الحل مرقماً حسب ترتيب الفرض، واختم بمراجعة قصيرة للنتائج."
+      "ابدأ بذكر المادة أو الموضوع الذي تعرفت عليه، ثم اعرض الحل مرقماً حسب ترتيب الفرض، واختم بمراجعة قصيرة للنتائج.",
+      "في نهاية الإجابة أضف قسماً بعنوان المراجع التي استندت إليها، واكتب أسماء الدروس والملخصات المحددة التي استخدمت نصوصها فعلاً لدعم الحل فقط. لا تذكر مرجعاً لم تستخدمه."
     ].join("\n");
     if (mode === "summarize") task = "لخّص الدرس: " + title + ". اعرض الفكرة العامة والأفكار الأساسية والمصطلحات والخلاصة للحفظ، اعتماداً على الدرس فقط.";
     if (mode === "quiz") task = "أنشئ 6 أسئلة متدرجة حول الدرس: " + title + "، ثم اعرض التصحيح والتفسير في قسم مستقل.";
@@ -313,6 +314,7 @@ export async function onRequest({ request, env }) {
         "تعرّف على مادة الفرض من الصورة، ثم انتقِ من المراجع المرفقة كل الدروس والملخصات التي تحمل المادة نفسها أو تتناول الموضوع نفسه، مع مراعاة المستوى والشعبة. لا تطلب من الطالب اختيار المراجع يدوياً.",
         "التزم حصراً بالمراجع المطابقة من مكتبة الموقع. لا تستعمل المعرفة العامة لسد الثغرات، ولا تدّعِ قراءة ملف لم يُرسل نصه.",
         "افصل بين المسائل التي تدعمها المراجع وتلك التي لا تدعمها، وصرّح بوضوح عند غياب الدليل.",
+        "اذكر في نهاية الجواب أسماء المراجع المطابقة التي استخدمت محتواها فعلياً فقط، ولا تسرد بقية المراجع غير المتعلقة بالفرض.",
         "لا تدّعِ قراءة كتابة غير واضحة ولا تخترع أرقاماً أو رموزاً أو معطيات غير ظاهرة."
       ] : [])
     ].join("\n");
@@ -323,8 +325,8 @@ export async function onRequest({ request, env }) {
       role: "user",
       content: mode === "solve_exam"
         ? [
-            { type: "text", text: userPrompt },
-            { type: "image_url", image_url: { url: examImageData } }
+            { type: "image_url", image_url: { url: examImageData } },
+            { type: "text", text: userPrompt }
           ]
         : userPrompt
     };
@@ -339,7 +341,7 @@ export async function onRequest({ request, env }) {
       n: 1,
       // Gemma 4 enables reasoning by default. Spend the output budget on the visible answer.
       chat_template_kwargs: { enable_thinking: false },
-      max_completion_tokens: mode === "solve_exam" ? 2000 : mode === "explain" ? 1800 : mode === "quiz" ? 1600 : 1200,
+      max_completion_tokens: mode === "solve_exam" ? 3000 : mode === "explain" ? 1800 : mode === "quiz" ? 1600 : 1200,
       temperature: mode === "solve_exam" ? 0.2 : 0.5
     };
     const result = await env.AI.run(MODEL, aiOptions);
@@ -364,7 +366,6 @@ export async function onRequest({ request, env }) {
       answer,
       model: MODEL,
       resourceTitle: resource?.title || null,
-      references: mode === "solve_exam" ? verifiedExamResources.map(item => item.title || "دون عنوان") : undefined
     });
   } catch (error) {
     console.error("Cloudflare Pages AI function failed:", error?.message || "unknown");
