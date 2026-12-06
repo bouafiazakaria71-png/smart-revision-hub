@@ -231,3 +231,15 @@ where id = (select id from auth.users where email = 'YOUR_LOGIN_EMAIL');
 لا تنفّذ إيقاف حساب Auth أو حذفه مباشرة من المتصفح؛ أي إدارة لحالة حسابات Auth مستقبلاً يجب أن تمر عبر دالة خادمية موثوقة تتحقق من هوية المسؤول ولا تكشف مفتاح `service_role`.
 
 <!-- Cloudflare Pages redeploy check: 2026-12-05 -->
+
+## الظهور في Google ومحركات البحث
+
+أضيفت ملفات robots.txt وsitemap.xml، ورابط الصفحة الأساسية (canonical)، وبيانات تعريف عربية وبيانات منظمة للموقع. يحتوي ملف Sitemap على بوابة الطلاب العامة فقط؛ ولا تُدرج لوحة المسؤول فيه، كما تحمل مسارات الإدارة توجيهًا بعدم الفهرسة.
+
+بعد اكتمال نشر Cloudflare Pages:
+1. أضف عنوان URL-prefix التالي في Google Search Console: https://ali-ibn-abi-talib-smart-revision-hub.pages.dev/
+2. أثبت ملكية الموقع بالطريقة التي يعرضها Google. على نطاق pages.dev استخدم عادةً طريقة HTML file أو HTML meta tag؛ لا تستخدم سجل DNS لنطاق لا تملكه.
+3. أرسل ملف Sitemap: https://ali-ibn-abi-talib-smart-revision-hub.pages.dev/sitemap.xml
+4. افحص عنوان بوابة الطلاب باستخدام URL Inspection واطلب الفهرسة.
+
+طلب الفهرسة وخريطة الموقع يساعدان Google على اكتشاف الصفحة، لكنهما لا يضمنان إدراجها أو ترتيبها. ولا تعني الفهرسة اعتمادًا رسميًا أو شهادة أمنية من Google.

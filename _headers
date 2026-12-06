@@ -9,3 +9,10 @@
 /api/*
   Cache-Control: no-store
   X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow
+
+/admin/
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive
