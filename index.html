@@ -1046,9 +1046,9 @@ body::before{
 <section class="wrap section" id="examSolver">
   <div class="sectionHead"><div><h2>📷 تصوير الفرض</h2><p>التقط صورة واضحة للفرض أو ارفعها، واختر الدروس والملخصات التي يجب أن يعتمد عليها الحل.</p></div></div>
   <div class="card examSolverCard">
-    <div class="examSolverIntro">يعتمد المساعد على المراجع التي تختارها من مكتبة المنصة فقط. سيشرح خطوات الحل، وإذا لم يجد معلومة كافية في الدروس المختارة فسيذكر ذلك بدل اختراع إجابة. تأكد من وضوح الصورة وظهور جميع الأسئلة.</div>
+    <div class="examSolverIntro">تُحدد المنصة تلقائياً جميع الدروس والملخصات المنشورة المطابقة لمستواك وشعبتك. يقرأ المساعد صورة الفرض لتعرّف المادة والأسئلة، ثم يستخدم المراجع المطابقة من مكتبة المنصة فقط. إذا لم يجد نصاً كافياً في أحد ملفات PDF، سيبيّن ذلك ولن يخترع إجابة.</div>
     <div class="examSourcesBlock">
-      <div class="examSourcesHead"><strong>1. اختر الدروس والملخصات المرجعية</strong><span class="helpText" id="examSourceCount">اختر حتى 5 مراجع</span></div>
+      <div class="examSourcesHead"><strong>1. المراجع الدراسية لمسارك (محددة تلقائياً)</strong><span class="helpText" id="examSourceCount">ستظهر المراجع بعد تسجيل الدخول</span></div>
       <input class="field examSourceSearch" id="examSourceSearch" type="search" placeholder="ابحث عن درس أو مادة...">
       <div class="examSourceList" id="examSourceList"><p class="helpText">سجّل الدخول لتحميل الدروس المتاحة لمستواك وشعبتك.</p></div>
     </div>
@@ -1877,27 +1877,36 @@ function renderAssistantLessons(){
 }
 function updateExamSourceCount(){
  const counter=$("examSourceCount");if(!counter)return;
- counter.textContent="المحدد: "+examSelectedSourceIds.size+" من 5 مراجع";
+ const level=selectedLevel||currentProfile?.level||"";
+ const stream=selectedStream||currentProfile?.stream||"";
+ const eligible=resources.filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level&&(!r.stream||r.stream===stream));
+ counter.textContent="تم تحديد "+examSelectedSourceIds.size+" من "+eligible.length+" مرجعاً تلقائياً";
 }
 function renderExamSources(){
  const list=$("examSourceList");if(!list)return;
  const search=($("examSourceSearch")?.value||"").trim().toLowerCase();
  if(!currentUser){
   list.innerHTML='<p class="helpText">سجّل الدخول أولاً حتى تظهر الدروس والملخصات المناسبة لحسابك.</p>';
-  examSelectedSourceIds.clear();updateExamSourceCount();return;
+  examSelectedSourceIds.clear();examSourcesScopeKey="";updateExamSourceCount();return;
  }
  const level=selectedLevel||currentProfile?.level||"";
  const stream=selectedStream||currentProfile?.stream||"";
  if(!level||!stream){
-  list.innerHTML='<p class="helpText">حدد المستوى والشعبة من قسم «اختر مستواك وشعبتك» أولاً حتى تظهر لك مراجع مسارك الدراسي فقط.</p>';
-  examSelectedSourceIds.clear();updateExamSourceCount();return;
+  list.innerHTML='<p class="helpText">يجب تحديد المستوى والشعبة في حسابك أولاً حتى تستخدم الميزة المراجع المناسبة.</p>';
+  examSelectedSourceIds.clear();examSourcesScopeKey="";updateExamSourceCount();return;
  }
  const eligible=resources.filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level&&(!r.stream||r.stream===stream));
  const eligibleIds=new Set(eligible.map(r=>r.id));
- for(const id of examSelectedSourceIds)if(!eligibleIds.has(id))examSelectedSourceIds.delete(id);
+ const scopeKey=[currentUser.id,level,stream,[...eligibleIds].sort().join(",")].join("|");
+ if(scopeKey!==examSourcesScopeKey){
+  examSelectedSourceIds=new Set(eligibleIds);
+  examSourcesScopeKey=scopeKey;
+ }else{
+  for(const id of examSelectedSourceIds)if(!eligibleIds.has(id))examSelectedSourceIds.delete(id);
+ }
  const filtered=eligible.filter(r=>[r.title,r.subject,r.kind,r.description].join(" ").toLowerCase().includes(search));
  if(!filtered.length){
-  list.innerHTML='<p class="helpText">لا توجد دروس مطابقة. اختر مستواك وشعبتك أو اطلب من المسؤول إضافة المراجع إلى المكتبة.</p>';
+  list.innerHTML='<p class="helpText">لا توجد دروس أو ملخصات منشورة مطابقة لمستواك وشعبتك بعد. اطلب من المسؤول إضافة المراجع أولاً.</p>';
   updateExamSourceCount();return;
  }
  list.innerHTML=filtered.map(r=>'<label class="examSourceOption"><input type="checkbox" data-exam-source="'+escapeHtml(r.id)+'" '+(examSelectedSourceIds.has(r.id)?"checked":"")+'><span><strong>'+escapeHtml(r.title||"درس دون عنوان")+'</strong><small>'+escapeHtml([r.subject,r.kind,r.level,r.stream].filter(Boolean).join(" • "))+'</small></span></label>').join("");
@@ -1945,7 +1954,7 @@ async function solvePhotographedExam(){
  if(examSolveBusy)return;
  if(!requireApprovedAccount())return;
  const sources=selectedExamSources();
- if(!sources.length)return toast("اختر درساً أو ملخصاً واحداً على الأقل ليكون مرجع الحل.");
+ if(!sources.length)return toast("لم يتم تحديد أي مرجع. أعد تحديد دروس مسارك ثم حاول مجدداً.");
  if(!examImageFile)return toast("التقط صورة الفرض أو ارفعها أولاً.");
  examSolveBusy=true;
  const button=$("solveExamBtn");button.disabled=true;
@@ -1954,23 +1963,34 @@ async function solvePhotographedExam(){
  const controller=new AbortController();
  const timeoutId=setTimeout(()=>controller.abort(),150000);
  try{
-  const examResources=[];
+  if(sources.length>100)throw new Error("عدد الدروس والملخصات في مسارك يتجاوز الحد الآمن للطلب الواحد. أزل تحديد بعض المراجع غير المتعلقة بالفرض ثم أعد المحاولة.");
+  const examResources=new Array(sources.length);
   const notes=[];
-  for(let i=0;i<sources.length;i++){
-   const resource=sources[i];
-   $("examStatus").textContent="جارٍ قراءة المرجع "+(i+1)+" من "+sources.length+": "+(resource.title||"درس");
-   let text=String(resource.description||"").trim();
-   if(resource.file_url){
-    try{
-     const pdf=await extractLessonPdfText(resource.file_url);
-     if(pdf.hasText)text=(text?text+"\n\n":"")+pdf.text;
-     else notes.push("لم يُستخرج نص من ملف: "+(resource.title||"درس"));
-    }catch(error){notes.push("تعذرت قراءة ملف "+(resource.title||"درس")+": "+(error?.message||"خطأ"))}
+  let nextSourceIndex=0;
+  const readSourceWorker=async()=>{
+   while(true){
+    const index=nextSourceIndex++;
+    if(index>=sources.length)return;
+    const resource=sources[index];
+    $("examStatus").textContent="جارٍ قراءة المرجع "+(index+1)+" من "+sources.length+": "+(resource.title||"درس");
+    let text=String(resource.description||"").trim();
+    if(resource.file_url){
+     try{
+      const pdf=await extractLessonPdfText(resource.file_url);
+      if(pdf.hasText&&pdf.text.length>text.length)text=pdf.text;
+      else if(!pdf.hasText)notes.push("ملف PDF لا يحتوي نصاً قابلاً للاستخراج: "+(resource.title||"درس")+". استُخدم وصف الدرس إن كان متاحاً.");
+     }catch(error){
+      notes.push("تعذرت قراءة PDF للمرجع "+(resource.title||"درس")+": "+(error?.message||"خطأ")+". استُخدم وصف الدرس إن كان متاحاً.");
+     }
+    }
+    text=text.trim().slice(0,10000);
+    if(text.length>60)examResources[index]={id:resource.id,text};
+    else notes.push("لا يوجد نص قابل للقراءة في المرجع: "+(resource.title||"درس"));
    }
-   text=text.trim().slice(0,5200);
-   if(text.length>60)examResources.push({id:resource.id,text});
-  }
-  if(!examResources.length)throw new Error("لم أجد نصًا كافيًا في ملفات المراجع المختارة. اختر دروسًا تحتوي على نص قابل للقراءة أو أضف ملخصًا نصيًا في وصف الدرس.");
+  };
+  await Promise.all(Array.from({length:Math.min(3,sources.length)},()=>readSourceWorker()));
+  const usableExamResources=examResources.filter(Boolean);
+  if(!usableExamResources.length)throw new Error("لم أجد نصاً قابلاً للقراءة في الدروس أو الملخصات المحددة. يجب أن يحتوي الدرس على نص مستخرج من PDF أو وصف نصي محفوظ في المكتبة.");
   $("examStatus").textContent="جارٍ ضغط الصورة وإرسال الفرض والمراجع إلى الذكاء الاصطناعي...";
   const imageData=await compressExamImage(examImageFile);
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
@@ -1980,15 +2000,13 @@ async function solvePhotographedExam(){
   if(!assistantEndpoint.startsWith("/"))headers.apikey=SUPABASE_ANON_KEY;
   const response=await fetch(assistantEndpoint,{
    method:"POST",headers,
-   body:JSON.stringify({mode:"solve_exam",imageData,examResources}),
+   body:JSON.stringify({mode:"solve_exam",imageData,examResources:usableExamResources}),
    signal:controller.signal
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data?.error||("فشل الاتصال بالمساعد (HTTP "+response.status+")."));
   if(typeof data.answer!=="string"||!data.answer.trim())throw new Error("لم يصل حل نصي من المساعد. حاول بصورة أوضح.");
   let answer=data.answer.trim();
-  const references=Array.isArray(data.references)?data.references:[];
-  if(references.length)answer+="\n\nالمراجع المعتمدة:\n- "+references.join("\n- ");
   if(notes.length)answer+="\n\nملاحظات قراءة الملفات:\n- "+notes.join("\n- ");
   showExamResult(answer);
   $("examStatus").textContent="اكتمل الحل. راجع الإجابات مع دروسك، خصوصًا الحسابات والرموز المكتوبة بخط اليد.";
@@ -2009,7 +2027,7 @@ function readAssistantHistory(key){
 let assistantHistory=readAssistantHistory("guest");
 let assistantHistoryUserId=null;
 let assistantBusy=false;
-let examImageFile=null, examImageUrl=null, examSelectedSourceIds=new Set(), examSolveBusy=false;
+let examImageFile=null, examImageUrl=null, examSelectedSourceIds=new Set(), examSourcesScopeKey="", examSolveBusy=false;
 let pdfjsModule=null;
 const pdfTextCache=new Map();
 
@@ -2567,10 +2585,8 @@ $("examSourceSearch").addEventListener("input",renderExamSources);
 $("examSourceList").addEventListener("change",e=>{
  const checkbox=e.target.closest("[data-exam-source]");if(!checkbox)return;
  const id=checkbox.dataset.examSource;
- if(checkbox.checked){
-  if(examSelectedSourceIds.size>=5){checkbox.checked=false;toast("يمكنك اختيار خمسة مراجع فقط في الطلب الواحد.");return}
-  examSelectedSourceIds.add(id);
- }else examSelectedSourceIds.delete(id);
+ if(checkbox.checked)examSelectedSourceIds.add(id);
+ else examSelectedSourceIds.delete(id);
  updateExamSourceCount();
 });
 $("examImageInput").addEventListener("change",e=>{
