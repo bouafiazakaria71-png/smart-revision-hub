@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /api/
 
 Sitemap: https://ali-ibn-abi-talib-smart-revision-hub.pages.dev/sitemap.xml
