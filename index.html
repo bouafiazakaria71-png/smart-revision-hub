@@ -1321,7 +1321,7 @@ html[dir="ltr"] .form label{text-align:left}
 .accountDetail{padding:18px;display:grid;gap:9px;min-width:0}
 .accountDetail span{font-size:12px;color:var(--muted);font-weight:700}
 .accountDetail strong{font-size:15px;overflow-wrap:anywhere}
-.accountPrivacyNote{margin-top:12px}
+.accountPrivacyNote{margin-top:12px}.accountLogoutRow{display:flex;justify-content:flex-start;margin-top:12px}
 @media(max-width:620px){.accountDetailsGrid{grid-template-columns:1fr 1fr;gap:8px}.accountDetail{padding:13px}.accountDetail strong{font-size:13px}}
 html.studyPathLocked,body.studyPathLocked{overflow:hidden!important;overscroll-behavior:none!important}
 body.studyPathLocked .mobileDock{display:none!important}
@@ -1590,6 +1590,7 @@ body.studyPathLocked .mobileDock{display:none!important}
   <article class="card accountDetail"><span>رقم الهاتف</span><strong id="accountPhone">—</strong></article>
  </div>
  <p class="helpText accountPrivacyNote">لأمان حسابك، لا نعرض كلمات المرور أو رموز تسجيل الدخول هنا. لا يمكن للطالب تغيير نوع حسابه أو صلاحياته.</p>
+ <div class="accountLogoutRow hide" id="accountLogoutRow"><button class="btn ghost small" id="accountLogoutBtn" type="button">تسجيل الخروج من الحساب</button></div>
 </section>
 </main>
 
@@ -1609,6 +1610,8 @@ body.studyPathLocked .mobileDock{display:none!important}
   <div class="dialogHead"><h2 id="studyPathTitle">أكمل بياناتك الدراسية</h2><span class="tag">خطوة مطلوبة</span></div>
   <p class="studyPathIntro">مرحباً بك في منصة علي بن أبي طالب. اختر سنتك الدراسية وشعبتك حتى نعرض لك دروس سنتك وشعبتك فقط دون خلط مع مسارات أخرى. لن تدخل إلى المكتبة قبل حفظ هذا الاختيار.</p>
   <p class="studyPathEmail" id="studyPathEmail"></p>
+  <p class="notice hide" id="studyPathStatus" role="status" aria-live="polite"></p>
+  <button class="btn small hide" id="retryStudyPathProfileBtn" type="button">إعادة المحاولة</button>
   <form class="form" id="studyPathForm">
    <label>السنة الدراسية
     <select class="field" id="studyPathLevel" required>
@@ -1945,6 +1948,7 @@ function updateAccount(user,role="student",profile=null){
  $("signupOpen").classList.toggle("hide",!!user||isAdminPortal());
  $("logoutBtn").classList.toggle("hide",!user);
  $("accountAvatarControls").classList.toggle("hide",!user);
+ $("accountLogoutRow").classList.toggle("hide",!user);
  if(user)$("account").classList.remove("hide");
  $("accountAction").textContent=user?(role==="student"?"تعديل المسار الدراسي":"عرض الحساب"):"تسجيل الدخول";
  renderAccountDetails(user,role,profile);
@@ -2108,11 +2112,25 @@ function populateStudyStreamOptions(selectOrId,level,selected=""){
 function isValidStudyPath(level,stream){
  return Array.isArray(STUDY_STREAMS_BY_LEVEL[level])&&STUDY_STREAMS_BY_LEVEL[level].includes(stream);
 }
-function showStudyPathSetup(user=currentUser,profile=currentProfile){
+function resourcesForCurrentStudent(items=resources){
+ const list=Array.isArray(items)?items:[];
+ if(currentRole!=="student")return list;
+ const level=selectedLevel||currentProfile?.level||"",stream=selectedStream||currentProfile?.stream||"";
+ if(!currentUser||!isValidStudyPath(level,stream))return [];
+ // Empty stream means the administrator explicitly marked this resource as shared across streams.
+ return list.filter(resource=>resource.level===level&&(!resource.stream||resource.stream===stream));
+}
+function showStudyPathSetup(user=currentUser,profile=currentProfile,unavailable=false){
  if(!user||currentRole!=="student")return;
  $("studyPathEmail").textContent=user.email||"";
  $("studyPathLevel").value=profile?.level||selectedLevel||"";
  populateStudyStreamOptions("studyPathStream",$("studyPathLevel").value,profile?.stream||selectedStream||"");
+ $("studyPathForm").classList.toggle("hide",unavailable);
+ $("studyPathStatus").classList.toggle("hide",!unavailable);
+ $("retryStudyPathProfileBtn").classList.toggle("hide",!unavailable);
+ $("studyPathStatus").textContent=unavailable
+  ?"تعذّر تحميل ملفك الدراسي من قاعدة البيانات. لم يتم تغيير أي بيانات. اضغط «إعادة المحاولة» لإعادة تحميل الحساب، وإذا استمرت المشكلة تواصل مع المسؤول."
+  :"";
  $("saveStudyPathBtn").disabled=false;
  $("saveStudyPathBtn").textContent="حفظ البيانات ومتابعة الدراسة";
  modal("studyPathModal",true);
@@ -2166,15 +2184,17 @@ async function persistStudentStudyPath(){
 }
 async function loadProfile(user){
  const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved,created_at").eq("id",user.id).maybeSingle();
- if(error){
-  console.warn("profile",error.message);
-  currentUser=user;updateAccount(user,"student",null);
-  toast("تعذر تحميل ملفك الدراسي. حدّث الصفحة أو أعد تسجيل الدخول.");
-  return;
- }
- if(!data){
-  currentUser=user;updateAccount(user,"student",null);
-  toast("لم يتم العثور على ملف حسابك في قاعدة البيانات. تواصل مع المسؤول.");
+ if(error||!data){
+  console.warn("profile",error?.message||"Profile row not found");
+  currentUser=user;currentRole="student";currentProfile=null;selectedLevel="";selectedStream="";
+  updateAccount(user,"student",null);
+  if(isAdminPortal()){
+   handleAdminRoute();
+   toast("تعذّر تحميل ملف الصلاحيات. لم يتم فتح لوحة المسؤول؛ أعد تسجيل الدخول أو أعد المحاولة من بوابة الطلاب.");
+  }else{
+   showStudyPathSetup(user,null,true);
+   toast("لم نتمكن من تحميل ملفك الدراسي. أعد المحاولة من الصفحة الظاهرة.");
+  }
   return;
  }
  const profile=data,role=data.role||"student";
@@ -2305,13 +2325,8 @@ function renderResources(items){
   return;
  }
  const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value;
- const filtered=items.filter(r=>
-  (!type||r.kind===type)&&
-  (currentRole==="student"
-   ? r.level===selectedLevel&&r.stream===selectedStream
-   : (!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream))&&
-  (!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q))
- );
+ const scopedItems=currentRole==="student"?resourcesForCurrentStudent(items):items.filter(r=>(!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream));
+ const filtered=scopedItems.filter(r=>(!type||r.kind===type)&&(!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q)));
  if(!filtered.length){grid.innerHTML='<div class="empty">لا توجد موارد مطابقة حاليًا. جرّب تغيير البحث أو اختيار مستوى آخر.</div>';return}
  grid.innerHTML=filtered.map(r=>{
   const pdf=safeUrl(r.file_url||""),video=safeUrl(r.video_url||"");
@@ -2502,9 +2517,7 @@ function renderAssistantLessons(){
    select.innerHTML='<option value="">أكمل اختيار السنة والشعبة أولاً</option>';
    select.value="";
   }else{
-   const visibleResources=currentRole==="student"
-    ?resources.filter(r=>r.level===selectedLevel&&(!r.stream||r.stream===selectedStream))
-    :resources;
+   const visibleResources=currentRole==="student"?resourcesForCurrentStudent(resources):resources;
    select.innerHTML='<option value="">أسئلة عامة — دون اختيار درس</option>'+visibleResources.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.title,r.subject,r.level].filter(Boolean).join(" • "))+'</option>').join("");
    if(visibleResources.some(r=>r.id===previous))select.value=previous;
   }
@@ -2515,7 +2528,7 @@ function updateExamSourceCount(){
  const counter=$("examSourceCount");if(!counter)return;
  const level=selectedLevel||currentProfile?.level||"";
  const stream=selectedStream||currentProfile?.stream||"";
- const eligible=resources.filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level&&(!r.stream||r.stream===stream));
+ const eligible=resourcesForCurrentStudent(resources).filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level);
  counter.textContent="تم تحديد "+examSelectedSourceIds.size+" من "+eligible.length+" مرجعاً تلقائياً";
 }
 function renderExamSources(){
@@ -2531,7 +2544,7 @@ function renderExamSources(){
   list.innerHTML='<p class="helpText">يجب تحديد المستوى والشعبة في حسابك أولاً حتى تستخدم الميزة المراجع المناسبة.</p>';
   examSelectedSourceIds.clear();examSourcesScopeKey="";updateExamSourceCount();return;
  }
- const eligible=resources.filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level&&(!r.stream||r.stream===stream));
+ const eligible=resourcesForCurrentStudent(resources).filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level);
  const eligibleIds=new Set(eligible.map(r=>r.id));
  const scopeKey=[currentUser.id,level,stream,[...eligibleIds].sort().join(",")].join("|");
  if(scopeKey!==examSourcesScopeKey){
@@ -3054,6 +3067,7 @@ $("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").a
  document.querySelectorAll("[data-profile-avatar]").forEach(button=>button.addEventListener("click",async()=>{const saved=await saveProfileAvatar({profile_avatar_choice:button.dataset.profileAvatar,profile_avatar_url:null},"تم تحديث الصورة الرمزية.");if(saved){$("avatarPicker").classList.add("hide");$("avatarPickerToggle").setAttribute("aria-expanded","false");$("avatarPickerToggle").textContent="اختيار صورة رمزية"}}));
  $("avatarResetBtn").addEventListener("click",()=>saveProfileAvatar({profile_avatar_choice:null,profile_avatar_url:null},"تمت إعادة الصورة الافتراضية للحساب."));
 $("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
+ $("accountLogoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("اتصال الحساب غير متاح.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>modal(b.dataset.close,false)));document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)modal(m.id,false)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>modal(m.id,false))});
 document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authTab)));
 $("resLevel").addEventListener("change",()=>{populateResourceStreamOptions();populateResourceSubjectOptions();});
@@ -3062,6 +3076,7 @@ $("resSubject").addEventListener("change",updateResourceOtherSubjectField);
 $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("level").value));
  $("studyPathLevel").addEventListener("change",()=>populateStudyStreamOptions("studyPathStream",$("studyPathLevel").value));
  $("studyPathForm").addEventListener("submit",saveStudyPath);
+ $("retryStudyPathProfileBtn").addEventListener("click",async()=>{if(!currentUser)return;const button=$("retryStudyPathProfileBtn");if(button.disabled)return;button.disabled=true;button.textContent="جارٍ إعادة تحميل الحساب...";try{await loadProfile(currentUser)}finally{button.disabled=false;button.textContent="إعادة المحاولة"}});
  $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!supabase)return toast("المصادقة غير مفعّلة بعد. تحقق من اتصال Supabase.");
