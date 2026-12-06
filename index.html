@@ -998,13 +998,27 @@ body::before{
 .approvalPending{background:#ffc76b1b;color:#ffd17a;border:1px solid #ffc76b55}
 .studentFixedValue{display:inline-block;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);white-space:nowrap}
 @media(max-width:650px){.approvalNotice{align-items:flex-start;flex-wrap:wrap}.approvalNoticeCopy{flex-basis:calc(100% - 65px)}.approvalNotice>.btn{margin-right:59px}}
+
+/* Persistent account navigation and profile */
+.accountNavBtn{display:inline-flex!important;align-items:center;gap:7px;flex:0 0 auto;padding:4px 10px 4px 5px;border:1px solid color-mix(in srgb,var(--brand) 48%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--text);font-size:13px;font-weight:800;white-space:nowrap;visibility:visible;opacity:1}
+.accountNavAvatar{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:linear-gradient(140deg,#44ddca,#5aaaf7);color:#082744;font-weight:900;font-size:17px;border:2px solid #ffffff55}
+.accountNavLabel{padding-inline:2px}.accountProfileCard{display:flex;align-items:center;gap:16px;padding:20px;flex-wrap:wrap}
+.accountAvatarWrap{width:78px;height:78px;flex:none;position:relative}.accountAvatarFallback,.accountAvatarImage{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;object-fit:cover;font-size:29px;border:3px solid #ffffff55;box-shadow:0 8px 25px #0003}
+.accountProfileIdentity{flex:1;min-width:180px;display:grid;gap:4px}.accountProfileIdentity>strong{font-size:19px;overflow-wrap:anywhere}.accountProfileSub{font-size:13px;color:var(--muted);overflow-wrap:anywhere;direction:ltr;text-align:right}.accountPhotoHint{font-size:11px;color:var(--muted)}
+.accountProfileActions{display:grid;gap:8px;justify-items:stretch}.accountAvatarControls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.accountAvatarControls .btn{font-size:11px;padding:8px 10px}
+.avatarPicker{margin-top:12px;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--panel);display:grid;gap:13px}.avatarPickerHeading{display:grid;gap:2px}.avatarPickerHeading strong{font-size:14px}.avatarPickerHeading span{font-size:11px;color:var(--muted)}.avatarOptions{display:flex;flex-wrap:wrap;gap:10px}
+.avatarOption{width:54px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);font-size:28px;display:grid;place-items:center;transition:.18s}.avatarOption:hover,.avatarOption.selected{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 17%,var(--panel2));transform:translateY(-2px)}
+.accountDetailsGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px;gap:11px}.accountDetail{padding:16px;display:grid;gap:7px;min-width:0}.accountDetail span{font-size:12px;color:var(--muted);font-weight:700}.accountDetail strong{font-size:14px;overflow-wrap:anywhere}.accountPrivacyNote{margin-top:12px}.accountLogoutRow{display:flex;justify-content:flex-start;margin-top:12px}
+@media(max-width:850px){.accountNavBtn{padding:3px 8px 3px 4px}.accountNavAvatar{width:30px;height:30px}.accountNavLabel{font-size:12px}}
+@media(max-width:560px){.actions{gap:5px}.actions #logoutBtn{display:none!important}.accountNavBtn{gap:4px;padding:3px 7px 3px 3px}.accountNavAvatar{width:28px;height:28px}.accountNavLabel{font-size:11px}.accountProfileCard{align-items:flex-start;gap:12px;padding:14px}.accountAvatarWrap,.accountAvatarFallback,.accountAvatarImage{width:66px;height:66px}.accountProfileIdentity{min-width:calc(100% - 82px)}.accountProfileIdentity>strong{font-size:16px}.accountProfileActions{width:100%;grid-template-columns:1fr}.accountAvatarControls{justify-content:flex-start}.accountDetailsGrid{grid-template-columns:1fr 1fr;gap:8px}.accountDetail{padding:12px}.accountDetail strong{font-size:12px}.avatarOption{width:48px;height:48px}}
+
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <a class="brand" id="brandHomeLink" href="/student/"><span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5 29 18 43 24 29 30 24 43 19 30 5 24 19 18Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg></span><span>علي بن أبي طالب<small>منصة المعرفة والتعلّم</small></span></a>
-<nav class="navlinks" id="navlinks"><a href="#home">الرئيسية</a><a href="#features">المميزات</a><a href="#library">المكتبة</a><a href="#examSolver">📷 تصوير الفرض</a><a href="#assistant">المساعد</a><a href="/admin/" id="adminNavLink" class="hide">بوابة المسؤول</a></nav>
-<div class="actions"><button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">☀</button><button class="btn small ghost authBtn" id="loginOpen">دخول</button><button class="btn small primary authBtn" id="signupOpen">إنشاء حساب</button><button class="iconbtn menu" id="menuBtn" aria-label="القائمة">☰</button><button class="btn small hide" id="logoutBtn">خروج</button></div>
+<nav class="navlinks" id="navlinks"><a href="#home">الرئيسية</a><a href="#features">المميزات</a><a href="#library">المكتبة</a><a href="#examSolver">📷 تصوير الفرض</a><a href="#assistant">المساعد</a><a href="#account" id="accountNavLink">حسابي</a><a href="/admin/" id="adminNavLink" class="hide">بوابة المسؤول</a></nav>
+<div class="actions"><button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">☀</button><a class="accountNavBtn" id="accountNavBtn" href="#account" aria-label="حسابي"><span class="accountNavAvatar" id="headerAvatarFallback">ح</span><img class="accountNavAvatar accountNavImage hide" id="headerAvatarImage" alt=""><span class="accountNavLabel">حسابي</span></a><button class="btn small ghost authBtn" id="loginOpen">دخول</button><button class="btn small primary authBtn" id="signupOpen">إنشاء حساب</button><button class="iconbtn menu" id="menuBtn" aria-label="القائمة">☰</button><button class="btn small hide" id="logoutBtn">خروج</button></div>
 </div></header>
 <main>
 <section class="wrap adminWelcome" id="adminWelcome" aria-live="polite">
@@ -1124,7 +1138,42 @@ body::before{
     <div class="assistantFootnote">تُرسل الأسئلة ومقتطف الدرس إلى مزوّد الذكاء الاصطناعي لمعالجتها. لا تكتب بيانات شخصية أو كلمات مرور. قد يخطئ المساعد؛ راجع المعلومات المهمة مع الدرس أو الأستاذ.</div>
   </div>
 </section>
-<section class="wrap section" id="account"><div class="card profile"><div class="avatar" id="avatar">ز</div><div style="flex:1"><strong id="accountTitle">مساحة التلميذ</strong><div id="accountSub" style="color:var(--muted);font-size:13px">سجّل الدخول لمزامنة حسابك وبياناتك.</div></div><button class="btn small" id="accountAction">تسجيل الدخول</button></div></section>
+<section class="wrap section" id="account">
+ <div class="sectionHead"><div><span class="eyebrow">ملفك الشخصي</span><h2>حسابي</h2><p>كل معلومات حسابك وبياناتك الدراسية في مكان واحد.</p></div></div>
+ <div class="card accountProfileCard">
+  <div class="accountAvatarWrap"><div class="avatar accountAvatarFallback" id="avatar">ح</div><img class="accountAvatarImage hide" id="avatarImage" alt="الصورة الشخصية"></div>
+  <div class="accountProfileIdentity"><strong id="accountTitle">مساحة التلميذ</strong><div id="accountSub" class="accountProfileSub">سجّل الدخول لمزامنة حسابك وبياناتك.</div><span class="accountPhotoHint">يمكنك اختيار صورة رمزية أو رفع صورة من جهازك.</span></div>
+  <div class="accountProfileActions">
+   <button class="btn small" id="accountAction" type="button">تسجيل الدخول</button>
+   <div class="accountAvatarControls hide" id="accountAvatarControls">
+    <button class="btn small primary" id="avatarUploadBtn" type="button">رفع صورة</button>
+    <button class="btn small ghost" id="avatarPickerToggle" type="button" aria-expanded="false">اختيار صورة رمزية</button>
+    <button class="btn small ghost" id="avatarResetBtn" type="button">إعادة الافتراضية</button>
+    <input id="avatarUploadInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+   </div>
+  </div>
+ </div>
+ <div class="avatarPicker hide" id="avatarPicker" aria-label="اختر صورة رمزية">
+  <div class="avatarPickerHeading"><strong>اختر صورتك الرمزية</strong><span>تُحفظ في حسابك عند نجاح المزامنة.</span></div>
+  <div class="avatarOptions">
+   <button class="avatarOption" type="button" data-profile-avatar="owl" aria-label="بومة">🦉</button><button class="avatarOption" type="button" data-profile-avatar="fox" aria-label="ثعلب">🦊</button><button class="avatarOption" type="button" data-profile-avatar="panda" aria-label="باندا">🐼</button><button class="avatarOption" type="button" data-profile-avatar="cat" aria-label="قط">🐱</button><button class="avatarOption" type="button" data-profile-avatar="lion" aria-label="أسد">🦁</button><button class="avatarOption" type="button" data-profile-avatar="penguin" aria-label="بطريق">🐧</button><button class="avatarOption" type="button" data-profile-avatar="book" aria-label="كتاب">📚</button><button class="avatarOption" type="button" data-profile-avatar="rocket" aria-label="صاروخ">🚀</button>
+  </div>
+ </div>
+ <div class="grid accountDetailsGrid" id="accountDetails" aria-live="polite">
+  <article class="card accountDetail"><span>الاسم الكامل</span><strong id="accountFullName">—</strong></article>
+  <article class="card accountDetail"><span>البريد الإلكتروني</span><strong id="accountEmail">—</strong></article>
+  <article class="card accountDetail"><span>نوع الحساب</span><strong id="accountRole">—</strong></article>
+  <article class="card accountDetail"><span>السنة الدراسية</span><strong id="accountLevel">—</strong></article>
+  <article class="card accountDetail"><span>الشعبة</span><strong id="accountStream">—</strong></article>
+  <article class="card accountDetail"><span>حالة الحساب</span><strong id="accountStatus">—</strong></article>
+  <article class="card accountDetail"><span>تاريخ إنشاء الحساب</span><strong id="accountCreated">—</strong></article>
+  <article class="card accountDetail"><span>طريقة التسجيل</span><strong id="accountProvider">—</strong></article>
+  <article class="card accountDetail"><span>آخر تسجيل دخول</span><strong id="accountLastLogin">—</strong></article>
+  <article class="card accountDetail"><span>رقم الهاتف</span><strong id="accountPhone">—</strong></article>
+ </div>
+ <p class="helpText accountPrivacyNote">لا نعرض كلمات المرور أو رموز تسجيل الدخول. ولا يستطيع الطالب تغيير نوع حسابه أو صلاحياته.</p>
+ <div class="accountLogoutRow hide" id="accountLogoutRow"><button class="btn ghost small" id="accountLogoutBtn" type="button">تسجيل الخروج من الحساب</button></div>
+</section>
 </main>
 <footer class="footer"><div class="wrap footerInner"><span>© <span id="year"></span> علي بن أبي طالب — منصة تعليمية لدعم التلميذ الجزائري.</span><span>التعلّم رحلة، وكل خطوة تصنع فرقًا.</span></div></footer>
 <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="dialog"><div class="dialogHead"><h2 id="authTitle">مرحبًا بك</h2><button class="iconbtn" data-close="authModal" aria-label="إغلاق">✕</button></div><p id="authDesc">أنشئ حسابك أو سجّل الدخول للمتابعة.</p><div class="tabs" id="authTabs"><button class="active" data-auth-tab="login">تسجيل الدخول</button><button data-auth-tab="signup">إنشاء حساب</button></div>
@@ -1322,6 +1371,59 @@ function stopAdminAnalyticsRealtime(){
  if(adminAnalyticsTimer){clearTimeout(adminAnalyticsTimer);adminAnalyticsTimer=null}
  if(supabase&&adminAnalyticsChannel){supabase.removeChannel(adminAnalyticsChannel);adminAnalyticsChannel=null}
 }
+function formatAccountDate(value){
+ if(!value)return "غير متاح";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"غير متاح":date.toLocaleString("ar-DZ",{year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function renderAccountDetails(user,role="student",profile=null){
+ const provider=user?.app_metadata?.provider||user?.identities?.[0]?.provider||"";
+ const providerLabel=provider==="google"?"Google":provider==="email"?"البريد الإلكتروني":provider||"غير متاح";
+ const fields={
+  accountFullName:profile?.full_name||user?.user_metadata?.full_name||user?.user_metadata?.name||"—",
+  accountEmail:user?.email||profile?.email||"—",
+  accountRole:user?(role==="admin"?"مسؤول":"طالب"):"—",
+  accountLevel:role==="student"?(profile?.level||user?.user_metadata?.level||"لم تُحدد بعد"):"غير منطبق",
+  accountStream:role==="student"?(profile?.stream||user?.user_metadata?.stream||"لم تُحدد بعد"):"غير منطبق",
+  accountStatus:!user?"غير مسجل":role==="admin"?"حساب مسؤول":profile?.account_approved===true?"مفعّل":"بانتظار موافقة المسؤول",
+  accountCreated:formatAccountDate(profile?.created_at||user?.created_at),
+  accountProvider:providerLabel,accountLastLogin:formatAccountDate(user?.last_sign_in_at),accountPhone:user?.phone||"غير مضاف"
+ };
+ Object.entries(fields).forEach(([id,value])=>{const node=$(id);if(node)node.textContent=value});
+ $("accountDetails")?.classList.toggle("hide",!user);
+ document.querySelector(".accountPrivacyNote")?.classList.toggle("hide",!user);
+ $("accountLogoutRow")?.classList.toggle("hide",!user);
+}
+const PROFILE_AVATARS={owl:"🦉",fox:"🦊",panda:"🐼",cat:"🐱",lion:"🦁",penguin:"🐧",book:"📚",rocket:"🚀"};
+function getLocalAvatar(user){if(!user?.id)return {};try{return JSON.parse(localStorage.getItem("rr-profile-avatar-"+user.id)||"{}")}catch{return {}}}
+function setAvatarElement(imageId,fallbackId,src,fallback){const image=$(imageId),node=$(fallbackId);if(!image||!node)return;image.onerror=()=>{image.classList.add("hide");node.classList.remove("hide")};if(src){image.src=src;image.classList.remove("hide");node.classList.add("hide")}else{image.removeAttribute("src");image.classList.add("hide");node.classList.remove("hide");node.textContent=fallback}}
+function syncAccountAvatar(user,displayName=""){
+ const meta=user?.user_metadata||{},local=getLocalAvatar(user),choice=meta.profile_avatar_choice||local.profile_avatar_choice||"",custom=meta.profile_avatar_url||local.profile_avatar_url||"",googlePhoto=meta.avatar_url||meta.picture||"",source=custom||(!choice?googlePhoto:""),initial=String(displayName||user?.email||"ح").trim().charAt(0).toUpperCase()||"ح",fallback=PROFILE_AVATARS[choice]||initial;
+ setAvatarElement("avatarImage","avatar",source,fallback);setAvatarElement("headerAvatarImage","headerAvatarFallback",source,fallback);
+ document.querySelectorAll("[data-profile-avatar]").forEach(button=>{const selected=button.dataset.profileAvatar===choice;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected))});
+}
+function openAccountSection(){
+ const section=$("account");if(!section)return;if(!currentUser){openAuth("login");return}
+ renderAccountDetails(currentUser,currentRole,currentProfile);const name=(currentProfile?.full_name||currentUser.user_metadata?.full_name||"").trim();
+ $("accountTitle").textContent=name||currentUser.email||"حسابي";$("accountSub").textContent=currentUser.email||"";
+ $("accountAvatarControls").classList.remove("hide");$("avatarPicker").classList.remove("hide");$("avatarPickerToggle").setAttribute("aria-expanded","true");$("avatarPickerToggle").textContent="إخفاء الصور الرمزية";
+ syncAccountAvatar(currentUser,name);section.scrollIntoView({behavior:"smooth",block:"start"});history.replaceState(null,document.title,location.pathname+location.search+"#account");
+}
+async function prepareAvatarImage(file){
+ if(!file||!file.type.startsWith("image/"))throw new Error("اختر ملف صورة صالحاً.");if(file.size>5*1024*1024)throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.");
+ let bitmap;if("createImageBitmap" in window)bitmap=await createImageBitmap(file);else bitmap=await new Promise((resolve,reject)=>{const image=new Image(),url=URL.createObjectURL(file);image.onload=()=>{URL.revokeObjectURL(url);resolve(image)};image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("تعذر قراءة الصورة."))};image.src=url});
+ const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;if(!width||!height)throw new Error("الصورة غير صالحة.");
+ const canvas=document.createElement("canvas");canvas.width=96;canvas.height=96;const context=canvas.getContext("2d");if(!context)throw new Error("تعذر تجهيز الصورة.");
+ const scale=Math.max(96/width,96/height),cropWidth=96/scale,cropHeight=96/scale;context.drawImage(bitmap,(width-cropWidth)/2,(height-cropHeight)/2,cropWidth,cropHeight,0,0,96,96);if(typeof bitmap.close==="function")bitmap.close();
+ let dataUrl=canvas.toDataURL("image/jpeg",.48);if(dataUrl.length>6000)dataUrl=canvas.toDataURL("image/jpeg",.34);if(dataUrl.length>6000)throw new Error("الصورة كبيرة بعد الضغط. جرّب صورة أخرى.");return dataUrl;
+}
+async function saveProfileAvatar(metadata,successMessage){
+ if(!currentUser||!supabase){toast("سجّل الدخول أولاً لتغيير الصورة.");return false}const key="rr-profile-avatar-"+currentUser.id,hasAvatar=!!(metadata.profile_avatar_choice||metadata.profile_avatar_url);
+ try{const {data,error}=await supabase.auth.updateUser({data:metadata});if(error)throw error;currentUser=data?.user||{...currentUser,user_metadata:{...(currentUser.user_metadata||{}),...metadata}};
+  if(hasAvatar)localStorage.setItem(key,JSON.stringify({profile_avatar_choice:metadata.profile_avatar_choice||null,profile_avatar_url:metadata.profile_avatar_url||null}));else localStorage.removeItem(key);
+  updateAccount(currentUser,currentRole,currentProfile);toast(successMessage);return true;
+ }catch(error){console.error("profile avatar update",error);try{if(hasAvatar)localStorage.setItem(key,JSON.stringify({profile_avatar_choice:metadata.profile_avatar_choice||null,profile_avatar_url:metadata.profile_avatar_url||null}));else localStorage.removeItem(key);currentUser={...currentUser,user_metadata:{...(currentUser.user_metadata||{}),...metadata}};updateAccount(currentUser,currentRole,currentProfile);toast("لم تتم مزامنة الصورة مع الحساب؛ حُفظت على هذا الجهاز فقط.");return true}catch(localError){console.error(localError);toast("تعذر حفظ الصورة. أعد المحاولة.");return false}}
+}
 function updateAccount(user,role="student",profile=null){
  currentProfile=profile||null;
  if(!user&&$("studyPathModal")?.classList.contains("show")){studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false}
@@ -1343,11 +1445,13 @@ function updateAccount(user,role="student",profile=null){
  $("loginOpen").classList.toggle("hide",!!user);
  $("signupOpen").classList.toggle("hide",!!user||isAdminPortal());
  $("logoutBtn").classList.toggle("hide",!user);
- $("accountAction").textContent=user?(role==="student"?"بياناتك الدراسية":"الحساب"):"تسجيل الدخول";
+ $("accountAvatarControls").classList.toggle("hide",!user);
+  $("accountAction").textContent=user?(role==="student"?"تعديل المسار الدراسي":"عرض الحساب"):"تسجيل الدخول";
  const displayName=(profile?.full_name||user?.user_metadata?.full_name||"").trim();
  $("accountTitle").textContent=user?(displayName||user.email):"مساحة التلميذ";
  $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):(role==="student"&&profile?.account_approved!==true?"الحساب بانتظار تفعيل المسؤول":"تم تسجيل الدخول"))):"سجّل الدخول لمزامنة حسابك وبياناتك.";
- $("avatar").textContent=user?(displayName||user.email||"م").trim().charAt(0).toUpperCase():"ز";
+ renderAccountDetails(user,role,profile);
+  syncAccountAvatar(user,displayName);
  $("adminNavLink").classList.add("hide");
  $("adminPanel").classList.toggle("hide",!adminAccess);
  if(!isAdminPortal())$("adminSecurityGate").classList.add("hide");
@@ -1558,7 +1662,7 @@ async function persistStudentStudyPath(){
  updateAccount(currentUser,currentRole,currentProfile);
 }
 async function loadProfile(user){
- const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved").eq("id",user.id).maybeSingle();
+ const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved,created_at").eq("id",user.id).maybeSingle();
  if(error){
   console.warn("profile",error.message);
   currentUser=user;updateAccount(user,"student",null);
@@ -2407,7 +2511,16 @@ async function refreshSession(){if(!supabase){$("configNotice").classList.remove
 $("themeBtn").addEventListener("click",()=>{document.documentElement.classList.toggle("light");localStorage.setItem("rr-theme",document.documentElement.classList.contains("light")?"light":"dark");$("themeBtn").textContent=document.documentElement.classList.contains("light")?"☾":"☀"});
 if(localStorage.getItem("rr-theme")==="light"){document.documentElement.classList.add("light");$("themeBtn").textContent="☾"}
 $("menuBtn").addEventListener("click",()=>$("navlinks").classList.toggle("open"));document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
-$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));$("accountAction").addEventListener("click",()=>currentUser&&currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):openAuth("login"));$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
+$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));
+ $("accountNavBtn").addEventListener("click",event=>{event.preventDefault();openAccountSection()});$("accountNavLink").addEventListener("click",event=>{event.preventDefault();openAccountSection()});
+ $("accountAction").addEventListener("click",()=>currentUser?(currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):openAccountSection()):openAuth("login"));
+ $("avatarUploadBtn").addEventListener("click",()=>$("avatarUploadInput").click());
+ $("avatarUploadInput").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;const btn=$("avatarUploadBtn");btn.disabled=true;btn.textContent="جارٍ تجهيز الصورة...";try{const avatar=await prepareAvatarImage(file);await saveProfileAvatar({profile_avatar_url:avatar,profile_avatar_choice:null},"تم تحديث صورتك الشخصية.")}catch(error){toast(error.message||"تعذر تجهيز الصورة.")}finally{btn.disabled=false;btn.textContent="رفع صورة";event.target.value=""}});
+ $("avatarPickerToggle").addEventListener("click",()=>{const picker=$("avatarPicker"),opening=picker.classList.contains("hide");picker.classList.toggle("hide",!opening);$("avatarPickerToggle").setAttribute("aria-expanded",String(opening));$("avatarPickerToggle").textContent=opening?"إخفاء الصور الرمزية":"اختيار صورة رمزية"});
+ document.querySelectorAll("[data-profile-avatar]").forEach(button=>button.addEventListener("click",async()=>{const saved=await saveProfileAvatar({profile_avatar_choice:button.dataset.profileAvatar,profile_avatar_url:null},"تم تحديث الصورة الرمزية.");if(saved){$("avatarPicker").classList.add("hide");$("avatarPickerToggle").setAttribute("aria-expanded","false");$("avatarPickerToggle").textContent="اختيار صورة رمزية"}}));
+ $("avatarResetBtn").addEventListener("click",()=>saveProfileAvatar({profile_avatar_choice:null,profile_avatar_url:null},"تمت إعادة الصورة الافتراضية."));
+ $("accountLogoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("اتصال الحساب غير متاح.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
+ $("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>modal(b.dataset.close,false)));document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)modal(m.id,false)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>modal(m.id,false))});
 document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authTab)));
 $("resLevel").addEventListener("change",()=>{populateResourceStreamOptions();populateResourceSubjectOptions();});
