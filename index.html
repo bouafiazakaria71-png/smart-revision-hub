@@ -3060,7 +3060,8 @@ refreshSession();
   const activeAuthTab=document.querySelector("#authTabs [data-auth-tab].active");
   if(submit && !document.getElementById("authForm")?.classList.contains("hide")){
    const mode=activeAuthTab?.getAttribute("data-auth-tab")||"login";
-   submit.textContent=lang==="fr"?(mode==="signup"?"Créer le compte":"Connexion"):(mode==="signup"?"إنشاء الحساب":"دخول");
+   const submitLabel=lang==="fr"?(mode==="signup"?"Créer le compte":"Connexion"):(mode==="signup"?"إنشاء الحساب":"دخول");
+   if(submit.textContent!==submitLabel)submit.textContent=submitLabel;
   }
   const btn=document.getElementById("languageBtn");
   if(btn){btn.textContent=lang==="fr"?"عربي":"FR";btn.setAttribute("aria-label",lang==="fr"?"Passer en arabe":"التبديل إلى الفرنسية");}
