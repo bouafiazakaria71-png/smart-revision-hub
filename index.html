@@ -998,13 +998,402 @@ body::before{
 .approvalPending{background:#ffc76b1b;color:#ffd17a;border:1px solid #ffc76b55}
 .studentFixedValue{display:inline-block;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);white-space:nowrap}
 @media(max-width:650px){.approvalNotice{align-items:flex-start;flex-wrap:wrap}.approvalNoticeCopy{flex-basis:calc(100% - 65px)}.approvalNotice>.btn{margin-right:59px}}
+
+/* ==========================================================
+   AAB — SIGNATURE 2026 VISUAL SYSTEM
+   Presentation-only. Existing application logic and assets
+   remain intact.
+   ========================================================== */
+:root{
+ --bg:#0b1020;--panel:#141d33;--panel2:#1b2944;--line:#2e3d5d;
+ --text:#f5f7ff;--muted:#aab6cf;--brand:#9b8cff;--brand2:#64a8ff;
+ --mint:#45dcc7;--gold:#ffc976;--danger:#ff8795;
+ --shadow:0 22px 65px rgba(1,6,20,.38);--focus-ring:0 0 0 4px rgba(155,140,255,.2);
+ --surface-glass:rgba(18,28,49,.84);
+}
+:root.light{
+ color-scheme:light;
+ --bg:#f5f6fc;--panel:#fff;--panel2:#edf0fa;--line:#e1e4f0;
+ --text:#1a203a;--muted:#69738e;--brand:#6957e8;--brand2:#477cce;
+ --mint:#079e91;--gold:#a96d20;--danger:#cb435d;
+ --shadow:0 18px 48px rgba(35,42,82,.09);--focus-ring:0 0 0 4px rgba(105,87,232,.14);
+ --surface-glass:rgba(255,255,255,.88);
+}
+html{scroll-padding-top:100px}
+body{
+ background:
+  radial-gradient(ellipse at 88% 0%,rgba(128,107,255,.13),transparent 34%),
+  radial-gradient(ellipse at 5% 32%,rgba(45,204,190,.08),transparent 27%),var(--bg);
+ color:var(--text);font-family:"IBM Plex Sans Arabic",sans-serif;
+}
+:root.light body{
+ background:
+  radial-gradient(ellipse at 92% 0%,rgba(105,87,232,.09),transparent 34%),
+  radial-gradient(ellipse at 4% 28%,rgba(7,158,145,.07),transparent 28%),var(--bg);
+}
+.wrap{width:min(1220px,calc(100% - 42px))}
+.topbar{
+ background:color-mix(in srgb,var(--bg) 86%,transparent);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+ box-shadow:0 8px 26px rgba(0,0,0,.045);
+}
+.nav{height:80px;gap:16px}
+.brand{font-size:17px;gap:12px;letter-spacing:0}
+.logo{width:47px;height:47px;border-radius:16px;background:linear-gradient(140deg,var(--brand),var(--mint));color:#10172c;box-shadow:0 9px 25px color-mix(in srgb,var(--brand) 30%,transparent)}
+.brand small{font-size:10px;margin-top:2px;letter-spacing:.15px}
+.navlinks{gap:4px;align-items:center}
+.navlinks a{padding:9px 11px;border:1px solid transparent;border-radius:12px;color:var(--muted);font-size:13px;font-weight:700;transition:background .2s,color .2s,border-color .2s}
+.navlinks a:hover,.navlinks a:focus-visible{color:var(--brand);background:color-mix(in srgb,var(--brand) 11%,transparent);border-color:color-mix(in srgb,var(--brand) 24%,transparent)}
+.actions{gap:8px}
+.iconbtn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);transition:transform .2s,border-color .2s}
+.iconbtn:hover{transform:translateY(-2px);border-color:var(--brand)}
+.languageBtn{width:auto;min-width:48px;padding:0 11px;color:var(--brand);font-family:"Space Grotesk","IBM Plex Sans Arabic",sans-serif;font-size:12px;font-weight:700}
+.btn{border-radius:13px;border:1px solid var(--line);font-weight:700;padding:11px 17px;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(0,0,0,.1)}
+.btn:focus-visible,.iconbtn:focus-visible,.field:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.btn.primary{border:0;background:linear-gradient(115deg,var(--brand),#7eabff);color:#10162c;box-shadow:0 10px 25px color-mix(in srgb,var(--brand) 26%,transparent)}
+:root.light .btn.primary{color:#fff;background:linear-gradient(115deg,#6957e8,#477cce)}
+.btn.primary:hover{box-shadow:0 15px 32px color-mix(in srgb,var(--brand) 35%,transparent)}
+.hero{
+ position:relative;isolation:isolate;overflow:hidden;min-height:485px;
+ padding:clamp(30px,4.4vw,56px);margin-top:22px;gap:clamp(24px,4vw,48px);
+ border:1px solid color-mix(in srgb,var(--brand) 32%,var(--line));border-radius:30px;
+ background:radial-gradient(ellipse at 0% 100%,rgba(69,220,199,.17),transparent 39%),
+ linear-gradient(128deg,#121a37 0%,#172846 58%,#193653 100%);
+ box-shadow:0 28px 75px rgba(3,9,26,.25);
+ grid-template-columns:1fr 1fr;
+}
+.hero:before{content:"";position:absolute;z-index:-1;width:410px;height:410px;border-radius:50%;right:-170px;top:-230px;border:1px solid rgba(155,140,255,.2);box-shadow:0 0 0 34px rgba(155,140,255,.045),0 0 0 72px rgba(69,220,199,.035)}
+.hero:after{content:"";position:absolute;z-index:-1;width:150px;height:150px;bottom:-100px;left:40%;border-radius:50%;background:rgba(103,87,232,.18);filter:blur(30px)}
+.heroCopy{position:relative;z-index:2}
+.eyebrow{padding:8px 14px;color:#b8fff0;background:rgba(69,220,199,.12);border-color:rgba(69,220,199,.32);font-weight:700}
+.hero h1{font-size:clamp(36px,4.1vw,56px);line-height:1.48;letter-spacing:-.6px;margin:20px 0 13px;color:#f5f7ff}
+.gradient{background:linear-gradient(90deg,#a99cff,#66e3d0 65%,#d6ed8c);background-clip:text;color:transparent}
+.hero p{max-width:590px;font-size:clamp(15px,1.25vw,17px);line-height:2.05;color:#c5d2e7}
+.heroBtns{gap:10px;margin-top:24px}
+.heroBtns .btn{min-height:49px;padding:11px 17px;min-width:0}
+.heroArt{min-height:370px;overflow:visible;position:relative}
+.photoFrame{inset:8px 16px 27px 25px;border-radius:27px;border:1px solid rgba(255,255,255,.24);transform:rotate(-1.6deg);box-shadow:0 28px 72px rgba(0,0,0,.38);overflow:hidden}
+.photoFrame>img{filter:saturate(.88) contrast(1.06)}
+.photoShade{background:linear-gradient(180deg,rgba(5,13,31,.02) 20%,rgba(5,13,31,.86) 100%)}
+.photoLiveCaption{right:21px;bottom:22px;gap:12px}
+.photoLiveIcon{width:44px;height:44px;border-radius:15px;background:linear-gradient(140deg,var(--brand),var(--mint));color:#12172b}
+.photoLiveCaption strong{font-size:18px}.photoLiveCaption small{font-size:12px}
+.photoFloatingTag{border:1px solid rgba(255,255,255,.21);background:rgba(15,27,52,.9);backdrop-filter:blur(16px);box-shadow:0 13px 32px rgba(0,0,0,.24);border-radius:14px;padding:10px 14px;font-weight:700}
+.photoTagTop{top:9px;right:0}.photoTagBottom{bottom:7px;left:0}
+.stats{gap:13px;margin:17px auto 38px}
+.stat{padding:19px 21px;border-radius:18px;border:1px solid var(--line);border-top:3px solid var(--brand);background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel2) 48%,var(--panel)));box-shadow:var(--shadow)}
+.stat strong{font-size:29px;color:var(--brand)}
+.stat span{font-size:13px;font-weight:700}
+.section{padding:32px 28px 36px;margin:18px auto;border:1px solid color-mix(in srgb,var(--line) 83%,transparent);border-radius:24px;background:color-mix(in srgb,var(--panel) 69%,transparent);scroll-margin-top:95px}
+.sectionHead{margin-bottom:23px;align-items:center;gap:12px}
+.sectionHead h2{font-size:clamp(22px,2.1vw,29px);line-height:1.55;letter-spacing:-.35px}
+.sectionHead p{font-size:13px;line-height:1.9}
+.grid{gap:14px}
+.card,.level{border:1px solid var(--line);border-radius:19px;background:var(--panel);box-shadow:0 9px 28px rgba(0,0,0,.045)}
+.feature{min-height:184px;padding:21px;border-radius:19px;background:linear-gradient(150deg,var(--panel),color-mix(in srgb,var(--panel2) 46%,var(--panel)));transition:transform .22s,border-color .22s,box-shadow .22s}
+.feature:hover,.level:hover,.resource:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--brand) 58%,var(--line));box-shadow:0 17px 40px rgba(0,0,0,.12)}
+.feature .emoji{width:48px;height:48px;border-radius:15px;background:color-mix(in srgb,var(--brand) 15%,var(--panel2));color:var(--brand);display:inline-grid;place-items:center}
+.feature h3{font-size:17px;margin:12px 0 5px}
+.feature p{font-size:13px;line-height:1.95}
+.examFeature{position:relative;overflow:hidden}
+.examFeature:after{content:"";position:absolute;width:95px;height:95px;left:-36px;bottom:-48px;border-radius:50%;background:color-mix(in srgb,var(--mint) 15%,transparent)}
+.studentWelcome{
+ display:flex;align-items:center;gap:17px;margin:17px auto 0;padding:17px 20px;
+ border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:19px;
+ background:linear-gradient(110deg,color-mix(in srgb,var(--brand) 17%,var(--panel)),color-mix(in srgb,var(--mint) 9%,var(--panel)));
+ box-shadow:0 12px 32px rgba(0,0,0,.08);
+}
+.studentWelcomeMark{width:47px;height:47px;flex:none;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,var(--brand),var(--mint));color:#10162b;font-size:24px;box-shadow:0 8px 22px color-mix(in srgb,var(--brand) 22%,transparent)}
+.studentWelcomeCopy{flex:1;min-width:0}
+.studentWelcomeKicker{display:block;color:var(--brand);font-size:11px;font-weight:800}
+.studentWelcome h2{font-size:clamp(18px,2vw,23px);margin:2px 0 0;line-height:1.5}
+.studentWelcome p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.studentWelcomeAvatar{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--panel);border:2px solid color-mix(in srgb,var(--brand) 45%,var(--line));color:var(--brand);font-size:19px;font-weight:800}
+.studentWelcomeAction{flex:none;background:var(--panel);border-color:var(--line);font-size:12px}
+.levelsSection{position:relative;overflow:hidden}
+.sectionEyebrow{display:inline-block;margin-bottom:5px;color:var(--mint);font-size:11px;font-weight:800}
+.sectionHint{padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--muted);font-size:11px;white-space:nowrap}
+.levelsShowcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.levelShowcaseCard{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:276px;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(148deg,var(--panel),var(--panel2));overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s}
+.levelShowcaseCard:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;top:-110px;left:-55px;border-radius:50%;background:var(--path-glow);filter:blur(2px)}
+.levelShowcaseCard:hover{transform:translateY(-5px);border-color:var(--path-color);box-shadow:0 18px 40px rgba(0,0,0,.13)}
+.levelFirst{--path-color:#a99aff;--path-glow:rgba(145,125,255,.2)}
+.levelSecond{--path-color:#45dcc7;--path-glow:rgba(69,220,199,.17)}
+.levelThird{--path-color:#e1c875;--path-glow:rgba(225,200,117,.17)}
+.levelShowcaseNo{font:700 10px "Space Grotesk",sans-serif;letter-spacing:1.2px;color:var(--path-color);direction:ltr}
+.levelShowcaseNo i{font-style:normal;opacity:.8;margin-inline-start:5px}
+.levelShowcaseIcon{position:absolute;top:17px;left:18px;width:55px;height:55px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--path-color) 52%,transparent);border-radius:18px;background:color-mix(in srgb,var(--path-color) 12%,var(--panel));color:var(--path-color);font-size:23px}
+.levelShowcaseCard h3{margin:24px 0 3px;font-size:21px}
+.levelShowcaseCard p{margin:0 0 13px;color:var(--muted);font-size:12px}
+.levelTags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:17px}
+.levelTags span{padding:5px 8px;border:1px solid var(--line);border-radius:99px;background:color-mix(in srgb,var(--panel) 78%,transparent);color:var(--muted);font-size:10px}
+.levelShowcaseLink{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--path-color);font-size:12px;font-weight:800}
+.levelShowcaseLink b{font-size:17px}
+.toolbar{gap:11px;margin-bottom:17px}
+.field{border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:var(--bg);color:var(--text);transition:border-color .2s,box-shadow .2s}
+.field:focus{border-color:var(--brand);box-shadow:var(--focus-ring)}
+#resourceGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.resource{position:relative;padding:19px;border-radius:19px;gap:10px;overflow:hidden;background:linear-gradient(150deg,var(--panel),color-mix(in srgb,var(--panel2) 35%,var(--panel)));transition:transform .22s,border-color .22s,box-shadow .22s}
+.resource:before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--brand),var(--mint),var(--gold));opacity:.9}
+.resource h3{font-size:17px;line-height:1.7}
+.resource p{font-size:12px;line-height:1.95}
+.resourceTop{gap:8px}
+.tag{padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800}
+.resourceActions,.resourceLinks{display:flex;flex-wrap:wrap;gap:7px}
+.resourceActions .btn,.resourceLinks .btn{padding:8px 11px;font-size:11px}
+.lessonJourney{padding:14px;border-radius:15px;background:color-mix(in srgb,var(--brand) 7%,var(--panel2))}
+.examSolverCard,.aiChat{border-radius:22px;padding:22px}
+.examSolverIntro,.assistantHint,.assistantCloudStatus{border-radius:15px;line-height:1.95}
+.examSolverIntro{padding:15px;background:color-mix(in srgb,var(--mint) 8%,var(--panel2));border:1px solid color-mix(in srgb,var(--mint) 24%,var(--line))}
+.examSourcesBlock{padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--panel2)}
+.examImagePicker{border:1px dashed color-mix(in srgb,var(--brand) 60%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--brand) 7%,var(--panel))}
+.assistantToolbar{gap:13px}
+.assistantQuickActions{gap:8px}
+.assistantQuickActions .btn{white-space:nowrap}
+.assistantHint{padding:12px 14px;border:1px solid color-mix(in srgb,var(--brand) 24%,var(--line));background:color-mix(in srgb,var(--brand) 7%,var(--panel2))}
+.chatlog{border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg) 90%,var(--panel2));padding:17px}
+.bubble{border-radius:15px;line-height:1.95;padding:12px 14px}
+.bubble.bot{background:var(--panel2);border:1px solid var(--line)}
+.bubble.user{background:color-mix(in srgb,var(--mint) 13%,var(--panel));border:1px solid color-mix(in srgb,var(--mint) 30%,var(--line))}
+.profile{padding:20px;border:1px solid var(--line);border-radius:19px;background:var(--panel)}
+.avatar{border-radius:15px;background:linear-gradient(140deg,var(--brand),var(--mint));color:#10162c}
+.footer{padding:31px 0;border-top:1px solid var(--line)}
+.dialog{border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:23px;background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel2) 65%,var(--panel)));box-shadow:0 30px 90px rgba(0,0,0,.36)}
+.dialogHead h2{font-size:23px;line-height:1.5}
+.dialog>p{color:var(--muted);line-height:1.9}
+.tabs{padding:5px;border:1px solid var(--line);border-radius:15px;background:var(--bg);gap:5px}
+.tabs button{border:0;border-radius:11px;padding:10px 14px;color:var(--muted);font-weight:700;transition:.2s}
+.tabs button.active{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#10162c;box-shadow:0 5px 16px color-mix(in srgb,var(--brand) 20%,transparent)}
+:root.light .tabs button.active{color:#fff}
+.form{gap:13px}
+.form label{display:grid;gap:7px;color:var(--text);font-size:13px;font-weight:700}
+.form .field{width:100%;min-height:47px;background:color-mix(in srgb,var(--bg) 86%,var(--panel));border-color:var(--line);border-radius:12px}
+.form .field:focus{border-color:var(--brand)}
+.form textarea.field{min-height:110px}
+.googleBtn{background:var(--panel);border-color:var(--line);justify-content:center}
+.googleBtn:hover{border-color:var(--brand)}
+.oauthDivider{color:var(--muted);font-size:12px}
+#authModal .dialog{width:min(100% - 28px,480px);padding:25px}
+#authModal .dialogHead{margin-bottom:8px}
+#authModal #authDesc{margin:0 0 13px}
+#authModal .form{gap:12px}
+#authModal .btn.primary{min-height:47px}
+#authModal .googleBtn{min-height:46px}
+#authModal .helpText{font-size:12px}
+.adminWelcome{padding:20px 22px;border:1px solid color-mix(in srgb,var(--brand) 34%,var(--line));border-radius:21px;background:linear-gradient(110deg,#191b43,#133b4a);box-shadow:var(--shadow)}
+.adminWelcome .welcomeIcon{background:linear-gradient(145deg,var(--brand),var(--mint));color:#11162a;border-radius:15px}
+.adminWelcome .welcomeEyebrow{color:#b9fff0}
+.adminPanel{padding:25px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.adminPanel>.sectionHead:first-child{padding:17px 19px;border:1px solid color-mix(in srgb,var(--brand) 27%,var(--line));border-radius:17px;background:linear-gradient(115deg,color-mix(in srgb,var(--brand) 12%,var(--panel)),color-mix(in srgb,var(--mint) 8%,var(--panel)))}
+.adminPanel .sectionHead h2{font-size:24px}
+.adminPanel .sectionHead h3{font-size:18px}
+.adminPanel .adminUploadCard{min-height:220px;padding:22px;border-top:3px solid var(--brand)}
+.adminPanel .adminUploadCard:nth-child(2){border-top-color:var(--mint)}
+.adminPanel .adminUploadCard:nth-child(3){border-top-color:var(--gold)}
+.adminPanel .card:not(.adminUploadCard){border-radius:19px}
+#studentGrid{overflow-x:auto}
+.adminTableWrap{border:1px solid var(--line);border-radius:15px}
+.adminTable{min-width:650px}
+.adminTable th{background:var(--panel2);color:var(--muted);font-size:12px}
+.adminTable td{font-size:13px}
+.studentDetailsPanel{margin-top:15px;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--panel2)}
+.approvalNotice{border-radius:17px}
+.dialog .field{color:var(--text)}
+.toast{border-radius:14px;box-shadow:var(--shadow)}
+::selection{background:color-mix(in srgb,var(--brand) 30%,transparent);color:var(--text)}
+.mobileDock{display:none}
+html[dir="ltr"] body{text-align:left}
+html[dir="ltr"] .sectionHead,html[dir="ltr"] .heroCopy,html[dir="ltr"] .profile{text-align:left}
+html[dir="ltr"] .photoLiveCaption{right:auto;left:22px}
+html[dir="ltr"] .photoTagTop{right:auto;left:0}
+html[dir="ltr"] .photoTagBottom{left:auto;right:0}
+html[dir="ltr"] .levelShowcaseIcon{left:auto;right:18px}
+html[dir="ltr"] .levelShowcaseCard:before{left:auto;right:-55px}
+html[dir="ltr"] .levelShowcaseNo{direction:ltr;text-align:left}
+html[dir="ltr"] .levelShowcaseLink{flex-direction:row-reverse}
+html[dir="ltr"] .studentWelcome{direction:ltr}
+html[dir="ltr"] .hero{direction:ltr}
+html[dir="ltr"] .nav{direction:ltr}
+html[dir="ltr"] .actions{direction:ltr}
+html[dir="ltr"] .navlinks{direction:ltr}
+html[dir="ltr"] .form label{text-align:left}
+@media(max-width:1080px){
+ .wrap{width:min(100% - 32px,1220px)}
+ .navlinks{gap:1px}.navlinks a{padding:8px 8px;font-size:12px}
+ .hero{grid-template-columns:1fr;gap:20px;min-height:0}
+ .heroArt{width:min(100%,650px);min-height:340px;margin:0 auto}
+ #resourceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ .nav{height:72px}
+ .navlinks{top:72px;right:16px;left:16px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:31}
+ .navlinks a{padding:10px 12px;border:0}
+ .hero{padding:31px 25px;border-radius:26px;margin-top:15px}
+ .heroArt{min-height:315px}
+ .section{padding:26px 20px 29px}
+ .levelsShowcase{grid-template-columns:1fr 1fr}
+ .levelShowcaseCard:last-child{grid-column:1/-1}
+}
+@media(max-width:620px){
+ body{padding-bottom:88px}
+ .wrap{width:calc(100% - 22px)}
+ .nav{height:66px}
+ .brand{font-size:14px;gap:8px}.logo{width:40px;height:40px;border-radius:13px}
+ .actions{gap:5px}.actions .iconbtn{width:37px;height:37px}
+ .languageBtn{width:43px;min-width:43px;padding:0 6px;font-size:11px}
+ .actions .authBtn{padding:8px 9px;font-size:11px}
+ .navlinks{top:66px;right:11px;left:11px;display:none;flex-direction:column;align-items:stretch}
+ .navlinks.open{display:flex}
+ .hero{padding:22px 15px 19px;margin-top:11px;gap:14px;border-radius:21px}
+ .hero h1{font-size:clamp(31px,8.5vw,40px);line-height:1.45}
+ .hero p{font-size:13px;line-height:2}
+ .heroBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+ .heroBtns .btn{width:100%;min-width:0;min-height:44px;padding:8px 6px;font-size:11px;white-space:normal}
+ .heroBtns .heroStartBtn{grid-column:1/-1}
+ .heroArt{min-height:245px;width:100%}
+ .photoFrame{inset:4px 8px 16px 15px!important;border-radius:19px}
+ .photoLiveCaption{right:11px;left:11px;bottom:12px}
+ .photoLiveCaption strong{font-size:14px}.photoLiveCaption small{font-size:10px}
+ .photoFloatingTag{font-size:10px;padding:7px 9px}
+ .photoTagTop{top:0;right:0}.photoTagBottom{bottom:0;left:0}
+ .studentWelcome{gap:9px;padding:13px 12px;flex-wrap:wrap;margin-top:12px}
+ .studentWelcomeMark{width:38px;height:38px;border-radius:12px;font-size:20px}
+ .studentWelcomeCopy{flex:1 1 calc(100% - 55px)}
+ .studentWelcome h2{font-size:17px}
+ .studentWelcome p{font-size:10px}
+ .studentWelcomeAvatar{width:35px;height:35px;font-size:15px}
+ .studentWelcomeAction{width:100%;min-height:38px;padding:8px;font-size:11px}
+ .stats{grid-template-columns:1fr 1fr;gap:7px;margin:11px auto 19px}
+ .stat{padding:12px 9px;border-radius:14px}.stat strong{font-size:22px}.stat span{font-size:10px}
+ .stat:last-child{grid-column:1/-1}
+ .section{padding:18px 12px 21px;margin:12px auto;border-radius:18px}
+ .sectionHead{gap:7px;align-items:flex-start}
+ .sectionHead h2{font-size:21px}.sectionHead p{font-size:11px}
+ .sectionHint{font-size:9px;padding:6px 8px}
+ .grid,.levels{grid-template-columns:1fr}
+ .feature{min-height:0;padding:17px}.feature h3{font-size:16px}
+ .levelsShowcase{grid-template-columns:1fr;gap:10px}
+ .levelShowcaseCard,.levelShowcaseCard:last-child{grid-column:auto;min-height:0;padding:18px}
+ .levelShowcaseCard h3{margin-top:18px;font-size:19px}
+ #resourceGrid{grid-template-columns:1fr;gap:10px}
+ .resource{padding:16px}.resource h3{font-size:16px}
+ .toolbar{gap:8px}.toolbar>*{width:100%;max-width:none!important}
+ .examSolverCard,.aiChat{padding:13px}
+ .assistantToolbar{grid-template-columns:1fr}
+ .assistantQuickActions{display:grid;grid-template-columns:1fr 1fr}
+ .assistantQuickActions .btn{font-size:10px;padding:8px 5px;white-space:normal}
+ .chatlog{height:320px;min-height:220px}
+ .chatrow{display:flex;gap:7px}.chatrow .field{min-width:0}
+ .adminWelcome{padding:14px;margin-top:12px}.adminWelcome strong{font-size:15px}
+ .adminPanel{padding:14px 10px;border-radius:18px}
+ .adminPanel>.sectionHead:first-child{padding:13px}
+ .adminPanel .adminUploadGrid{grid-template-columns:1fr}
+ .adminPanel .adminUploadCard{min-height:0;padding:17px}
+ .adminTableWrap{max-width:100%}
+ .profile{padding:13px}
+ .footer{padding:22px 0 17px;font-size:10px}
+ .mobileDock{
+  display:grid;position:fixed;z-index:50;right:9px;left:9px;bottom:8px;
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:7px 5px;
+  border:1px solid color-mix(in srgb,var(--line) 76%,transparent);
+  border-radius:18px;background:color-mix(in srgb,var(--panel) 91%,transparent);
+  backdrop-filter:blur(18px);box-shadow:0 12px 34px rgba(0,0,0,.25);
+ }
+ .mobileDock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:4px 1px;border-radius:11px;color:var(--muted)}
+ .mobileDock a span{font-size:17px;line-height:1.25}
+ .mobileDock a small{font-size:8px;font-weight:800;white-space:nowrap}
+ .mobileDock a.dockActive,.mobileDock a:focus-visible{background:color-mix(in srgb,var(--brand) 14%,var(--panel));color:var(--brand)}
+}
+@media(max-width:370px){
+ .brand{font-size:12px}.brand small{font-size:9px}
+ .actions .authBtn{font-size:10px;padding:7px 7px}
+ .mobileDock a small{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+
+
+
+/* صفحة إلزامية لاختيار المسار الدراسي بعد أول دخول */
+.accountDetailsGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;gap:12px}
+.accountDetail{padding:18px;display:grid;gap:9px;min-width:0}
+.accountDetail span{font-size:12px;color:var(--muted);font-weight:700}
+.accountDetail strong{font-size:15px;overflow-wrap:anywhere}
+.accountPrivacyNote{margin-top:12px}.accountLogoutRow{display:flex;justify-content:flex-start;margin-top:12px}
+@media(max-width:620px){.accountDetailsGrid{grid-template-columns:1fr 1fr;gap:8px}.accountDetail{padding:13px}.accountDetail strong{font-size:13px}}
+html.studyPathLocked,body.studyPathLocked{overflow:hidden!important;overscroll-behavior:none!important}
+body.studyPathLocked .mobileDock{display:none!important}
+#studyPathModal{
+ padding:0;
+ z-index:120;
+ overscroll-behavior:contain;
+ background:radial-gradient(ellipse at 18% 12%,#286f7860,transparent 38%),radial-gradient(ellipse at 88% 86%,#4d54a34d,transparent 40%),var(--bg);
+ backdrop-filter:blur(16px);
+}
+#studyPathModal .studyPathDialog{
+ width:min(100%,980px);max-width:none;min-height:100dvh;max-height:none;
+ overflow-y:auto;margin:0 auto;padding:clamp(28px,6vw,76px);
+ border:0;border-radius:0;background:transparent;box-shadow:none;
+ display:flex;flex-direction:column;justify-content:center;gap:18px;
+}
+#studyPathModal .studyPathDialog::before{
+ content:"ALI IBN ABI TALIB  /  STUDENT PROFILE";display:block;width:max-content;max-width:100%;
+ padding:8px 13px;border:1px solid color-mix(in srgb,var(--brand) 45%,transparent);
+ border-radius:99px;color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,transparent);
+ font:700 11px/1.4 "Space Grotesk",sans-serif;letter-spacing:1.1px;
+}
+#studyPathModal .dialogHead{align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+#studyPathModal .dialogHead h2{font-size:clamp(27px,4vw,42px);line-height:1.35;letter-spacing:-.6px}
+#studyPathModal .dialogHead .tag{font-size:12px;padding:7px 12px}
+#studyPathModal .studyPathIntro{max-width:760px;margin:0;padding:0;border:0;background:transparent;color:var(--muted);font-size:16px;line-height:2}
+#studyPathModal .studyPathEmail{margin:0;padding:10px 14px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 86%,transparent)}
+#studyPathModal #studyPathForm{
+ width:min(100%,720px);margin:4px 0 0;padding:clamp(18px,3vw,30px);
+ border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:24px;
+ background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 24px 75px #0003;gap:18px;
+}
+#studyPathModal #studyPathForm label{display:grid;gap:8px;font-size:14px;color:var(--text)}
+#studyPathModal #studyPathForm .field{min-height:54px;font-size:16px}
+#studyPathModal #studyPathForm .helpText{line-height:1.9}
+#studyPathModal #saveStudyPathBtn{min-height:56px;width:100%;font-size:15px}
+@media(max-width:620px){
+ #studyPathModal .studyPathDialog{padding:28px 18px 34px;gap:14px}
+ #studyPathModal .dialogHead h2{font-size:27px}
+ #studyPathModal .studyPathIntro{font-size:14px;line-height:1.9}
+ #studyPathModal #studyPathForm{border-radius:19px;padding:17px}
+}
+@media(prefers-reduced-motion:reduce){#studyPathModal *{scroll-behavior:auto!important;transition:none!important}}
+/* حساب المستخدم: مدخل ثابت في الرأس وصورة قابلة للتخصيص */
+.accountNavBtn{display:inline-flex;align-items:center;gap:8px;padding:4px 11px 4px 5px;border:1px solid color-mix(in srgb,var(--brand) 38%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--brand) 9%,var(--panel));color:var(--text);font-size:13px;font-weight:800;white-space:nowrap;transition:.2s}
+.accountNavBtn:hover{border-color:var(--brand);transform:translateY(-1px);box-shadow:0 8px 22px #36d6c222}
+.accountNavAvatar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:linear-gradient(140deg,#44ddca,#5aaaf7);color:#082744;font-weight:900;font-size:17px;border:2px solid #ffffff55}
+.accountNavLabel{padding-inline:2px}
+.accountProfileCard{display:flex;align-items:center;gap:17px;padding:20px;flex-wrap:wrap}
+.accountAvatarWrap{width:82px;height:82px;flex:none;position:relative}
+.accountAvatarFallback,.accountAvatarImage{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;object-fit:cover;font-size:30px;border:3px solid #ffffff55;box-shadow:0 8px 25px #0003}
+.accountProfileIdentity{flex:1;min-width:180px;display:grid;gap:4px}
+.accountProfileIdentity>strong{font-size:19px;overflow-wrap:anywhere}
+.accountProfileSub{font-size:13px;color:var(--muted);overflow-wrap:anywhere;direction:ltr;text-align:right}
+.accountPhotoHint{font-size:11px;color:var(--muted)}
+.accountProfileActions{display:grid;gap:8px;justify-items:stretch}
+.accountAvatarControls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.accountAvatarControls .btn{font-size:11px;padding:8px 10px}
+.avatarPicker{margin-top:12px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);display:grid;gap:14px}
+.avatarPickerHeading{display:grid;gap:2px}.avatarPickerHeading strong{font-size:14px}.avatarPickerHeading span{font-size:11px;color:var(--muted)}
+.avatarOptions{display:flex;flex-wrap:wrap;gap:10px}
+.avatarOption{width:58px;height:58px;border-radius:17px;border:1px solid var(--line);background:var(--panel2);font-size:29px;display:grid;place-items:center;transition:.18s}
+.avatarOption:hover,.avatarOption.selected{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 17%,var(--panel2));transform:translateY(-2px);box-shadow:0 8px 22px #0002}
+@media(max-width:850px){.accountNavBtn{order:0;padding:3px 8px 3px 4px}.accountNavAvatar{width:31px;height:31px}.accountNavLabel{font-size:12px}}
+@media(max-width:560px){.actions{gap:5px}.accountNavBtn{gap:5px;padding:3px 6px 3px 3px}.accountNavAvatar{width:29px;height:29px}.accountNavLabel{font-size:11px}.accountProfileCard{align-items:flex-start;gap:12px;padding:15px}.accountAvatarWrap,.accountAvatarFallback,.accountAvatarImage{width:66px;height:66px}.accountAvatarFallback{font-size:25px}.accountProfileIdentity{min-width:calc(100% - 85px)}.accountProfileIdentity>strong{font-size:16px}.accountProfileActions{width:100%;grid-template-columns:1fr}.accountAvatarControls{justify-content:flex-start}.avatarOption{width:52px;height:52px}}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <a class="brand" id="brandHomeLink" href="/student/"><span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5 29 18 43 24 29 30 24 43 19 30 5 24 19 18Z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg></span><span>علي بن أبي طالب<small>منصة المعرفة والتعلّم</small></span></a>
-<nav class="navlinks" id="navlinks"><a href="#home">الرئيسية</a><a href="#features">المميزات</a><a href="#library">المكتبة</a><a href="#examSolver">📷 تصوير الفرض</a><a href="#assistant">المساعد</a><a href="/admin/" id="adminNavLink" class="hide">بوابة المسؤول</a></nav>
-<div class="actions"><button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">☀</button><button class="btn small ghost authBtn" id="loginOpen">دخول</button><button class="btn small primary authBtn" id="signupOpen">إنشاء حساب</button><button class="iconbtn menu" id="menuBtn" aria-label="القائمة">☰</button><button class="btn small hide" id="logoutBtn">خروج</button></div>
+<nav class="navlinks" id="navlinks"><a href="#home">الرئيسية</a><a href="#levels">المستويات</a><a href="#features">المميزات</a><a href="#library">المكتبة</a><a href="#examSolver">تصوير الفرض</a><a href="#assistant">المساعد الذكي</a><a href="#account" id="accountNavLink">حسابي</a><a href="/admin/" id="adminNavLink" class="hide">بوابة المسؤول</a></nav>
+<div class="actions"><button class="iconbtn languageBtn" id="languageBtn" type="button" aria-label="تغيير اللغة">FR</button><button class="iconbtn" id="themeBtn" aria-label="تبديل المظهر">☀</button><a class="accountNavBtn" id="accountNavBtn" href="#account" aria-label="حسابي"><span class="accountNavAvatar" id="headerAvatarFallback">ط</span><img class="accountNavAvatar accountNavImage hide" id="headerAvatarImage" alt=""><span class="accountNavLabel">حسابي</span></a><button class="btn small ghost authBtn" id="loginOpen">دخول</button><button class="btn small primary authBtn" id="signupOpen">إنشاء حساب</button><button class="iconbtn menu" id="menuBtn" aria-label="القائمة">☰</button><button class="btn small hide" id="logoutBtn">خروج</button></div>
 </div></header>
 <main>
 <section class="wrap adminWelcome" id="adminWelcome" aria-live="polite">
@@ -1019,6 +1408,17 @@ body::before{
   <a class="btn" href="#studentGrid">متابعة الطلاب</a>
   <a class="btn" href="/student/">بوابة الطلاب</a>
  </div>
+</section>
+
+<section class="wrap studentWelcome hide" id="studentWelcome" aria-live="polite">
+  <div class="studentWelcomeMark" aria-hidden="true">✦</div>
+  <div class="studentWelcomeCopy">
+    <span class="studentWelcomeKicker">مساحتك التعليمية</span>
+    <h2 id="studentGreetingTitle">مرحباً بك!</h2>
+    <p id="studentGreetingSubtitle">مساحتك جاهزة لمواصلة التعلّم.</p>
+  </div>
+  <div class="studentWelcomeAvatar" id="studentWelcomeAvatar" aria-hidden="true">ط</div>
+  <a class="btn studentWelcomeAction" id="studentWelcomeContinue" href="#library">واصل المراجعة <span aria-hidden="true">←</span></a>
 </section>
 <section class="wrap hero" id="home"><div class="heroCopy"><span class="eyebrow"><span class="eyebrowMark">✦</span> منصتك الذكية للمراجعة في المرحلة الثانوية</span><h1>تعلّم بذكاء، واصنع <span class="gradient">تفوقك.</span></h1><p>كل ما تحتاجه للنجاح في مكان واحد: دروس منظمة، مكتبة شاملة، اختبارات تفاعلية، ومساعد ذكي يرافقك خطوة بخطوة.</p><div class="heroBtns"><button class="btn primary heroStartBtn" id="heroStart"><span aria-hidden="true">✦</span> ابدأ المراجعة <span aria-hidden="true">←</span></button><a class="btn heroLibraryBtn" href="#library"><span aria-hidden="true">▤</span> المكتبة الدراسية</a><a class="btn heroAssistantBtn" href="#assistant"><span aria-hidden="true">✧</span> المساعد الذكي</a></div><div class="notice hide" id="configNotice">يعمل الموقع بوضع العرض حاليًا. لتفعيل الحسابات والحفظ السحابي، أكمل إعداد Supabase كما هو موضح في ملف README.</div></div><div class="heroArt photoHero" aria-label="طلاب شباب يتعلمون معاً في بيئة صفية">
  <div class="photoFrame">
@@ -1037,7 +1437,32 @@ body::before{
  <button class="btn small primary" id="refreshApprovalBtn" type="button">تحقق من حالة التفعيل ↻</button>
 </section>
 <div class="wrap stats"><div class="stat"><strong>3</strong><span>مستويات ثانوية</span></div><div class="stat"><strong>∞</strong><span>فرص للتعلّم والتطور</span></div><div class="stat"><strong>24/7</strong><span>مكتبتك في أي وقت</span></div></div>
-<section class="wrap section" id="features"><div class="sectionHead"><div><h2>كل ما تحتاجه في مكان واحد</h2><p>أدوات تساعدك على تنظيم المراجعة دون تعقيد.</p></div></div><div class="grid"><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>مكتبة دراسية</h3><p>تصفح الموارد حسب المستوى والشعبة والمادة.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><h3>مسار واضح</h3><p>اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>مساعد المراجعة</h3><p>مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.</p></article><a class="card feature examFeature" href="#examSolver"><span class="emoji" aria-hidden="true">📷</span><h3>تصوير الفرض</h3><p>صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.</p><span class="tag">حلّ مدعوم بالمراجع</span></a></div></section>
+<section class="wrap section" id="features"><div class="sectionHead"><div><h2>كل ما تحتاجه في مكان واحد</h2><p>أدوات تساعدك على تنظيم المراجعة دون تعقيد.</p></div></div><div class="grid"><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>مكتبة دراسية</h3><p>تصفح الموارد حسب المستوى والشعبة والمادة.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span><h3>مسار واضح</h3><p>اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.</p></article><article class="card feature"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><h3>مساعد المراجعة</h3><p>مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.</p></article><a class="card feature examFeature" href="#examSolver"><span class="emoji" aria-hidden="true">📷</span><h3>تصوير الفرض</h3><p>صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.</p><span class="tag">حلّ مدعوم بالمراجع</span></a>
+</div></section>
+
+<section class="wrap section levelsSection" id="levels">
+  <div class="sectionHead"><div><span class="sectionEyebrow">مسارك يبدأ بخطوة</span><h2>اختر مستواك الدراسي</h2><p>تصفح المسارات التعليمية، ثم انتقل إلى مكتبة الموارد الخاصة بمستواك وشعبتك.</p></div><span class="sectionHint">المنهاج الجزائري</span></div>
+  <div class="levelsShowcase">
+    <a class="levelShowcaseCard levelFirst" href="#library">
+      <span class="levelShowcaseNo">01 <i>FOUNDATION</i></span><span class="levelShowcaseIcon" aria-hidden="true">✧</span>
+      <h3>الأولى ثانوي</h3><p>ابنِ أساسك الدراسي واكتشف المواد والمسارات.</p>
+      <div class="levelTags"><span>جذع مشترك علوم وتكنولوجيا</span><span>جذع مشترك آداب</span></div>
+      <span class="levelShowcaseLink">اكتشف موارد المستوى <b>←</b></span>
+    </a>
+    <a class="levelShowcaseCard levelSecond" href="#library">
+      <span class="levelShowcaseNo">02 <i>DISCOVER</i></span><span class="levelShowcaseIcon" aria-hidden="true">◇</span>
+      <h3>الثانية ثانوي</h3><p>عمّق معارفك ونظّم مراجعتك حسب شعبتك.</p>
+      <div class="levelTags"><span>علوم تجريبية</span><span>رياضيات</span><span>تقني رياضي</span><span>تسيير واقتصاد</span><span>آداب وفلسفة</span><span>لغات أجنبية</span></div>
+      <span class="levelShowcaseLink">اكتشف موارد المستوى <b>←</b></span>
+    </a>
+    <a class="levelShowcaseCard levelThird" href="#library">
+      <span class="levelShowcaseNo">03 <i>ACHIEVE</i></span><span class="levelShowcaseIcon" aria-hidden="true">✦</span>
+      <h3>الثالثة ثانوي</h3><p>راجع بتركيز واستعد للامتحانات النهائية بثقة.</p>
+      <div class="levelTags"><span>علوم تجريبية</span><span>رياضيات</span><span>تقني رياضي</span><span>تسيير واقتصاد</span><span>آداب وفلسفة</span><span>لغات أجنبية</span></div>
+      <span class="levelShowcaseLink">اكتشف موارد المستوى <b>←</b></span>
+    </a>
+  </div>
+</section>
 
 <section class="wrap section" id="library"><div class="sectionHead"><div><h2>المكتبة الدراسية</h2><p>تصفح الدروس والتمارين والحوليات حسب المادة والمستوى.</p></div></div>
 <div class="toolbar"><input class="field search" id="searchInput" placeholder="ابحث باسم الدرس أو المادة..."><select class="field" id="typeFilter" style="max-width:170px"><option value="">كل الأنواع</option><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></div>
@@ -1124,16 +1549,69 @@ body::before{
     <div class="assistantFootnote">تُرسل الأسئلة ومقتطف الدرس إلى مزوّد الذكاء الاصطناعي لمعالجتها. لا تكتب بيانات شخصية أو كلمات مرور. قد يخطئ المساعد؛ راجع المعلومات المهمة مع الدرس أو الأستاذ.</div>
   </div>
 </section>
-<section class="wrap section" id="account"><div class="card profile"><div class="avatar" id="avatar">ز</div><div style="flex:1"><strong id="accountTitle">مساحة التلميذ</strong><div id="accountSub" style="color:var(--muted);font-size:13px">سجّل الدخول لمزامنة حسابك وبياناتك.</div></div><button class="btn small" id="accountAction">تسجيل الدخول</button></div></section>
+<section class="wrap section" id="account">
+ <div class="sectionHead"><div><span class="eyebrow">ملفك الشخصي</span><h2>حسابي</h2><p>راجع معلومات حسابك وبياناتك الدراسية وحالة تفعيلك.</p></div></div>
+ <div class="card profile accountProfileCard">
+   <div class="accountAvatarWrap"><div class="avatar accountAvatarFallback" id="avatar">ز</div><img class="accountAvatarImage hide" id="avatarImage" alt="الصورة الشخصية"></div>
+   <div class="accountProfileIdentity"><strong id="accountTitle">مساحة التلميذ</strong><div id="accountSub" class="accountProfileSub">سجّل الدخول لمزامنة حسابك وبياناتك.</div><span class="accountPhotoHint">صورتك تظهر بجوار اسمك في المنصة.</span></div>
+   <div class="accountProfileActions">
+    <button class="btn small" id="accountAction" type="button">تسجيل الدخول</button>
+    <div class="accountAvatarControls hide" id="accountAvatarControls">
+     <button class="btn small primary" id="avatarUploadBtn" type="button">رفع صورة شخصية</button>
+     <button class="btn small ghost" id="avatarPickerToggle" type="button" aria-expanded="false">اختيار صورة رمزية</button>
+     <button class="btn small ghost" id="avatarResetBtn" type="button">إزالة الصورة المخصصة</button>
+     <input id="avatarUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </div>
+   </div>
+  </div>
+  <div class="avatarPicker hide" id="avatarPicker" aria-label="اختر صورة رمزية">
+   <div class="avatarPickerHeading"><strong>اختر الصورة الرمزية التي تعجبك</strong><span>يمكنك تغييرها في أي وقت.</span></div>
+   <div class="avatarOptions">
+    <button class="avatarOption" type="button" data-profile-avatar="owl" aria-label="بومة">🦉</button>
+    <button class="avatarOption" type="button" data-profile-avatar="fox" aria-label="ثعلب">🦊</button>
+    <button class="avatarOption" type="button" data-profile-avatar="panda" aria-label="باندا">🐼</button>
+    <button class="avatarOption" type="button" data-profile-avatar="cat" aria-label="قط">🐱</button>
+    <button class="avatarOption" type="button" data-profile-avatar="lion" aria-label="أسد">🦁</button>
+    <button class="avatarOption" type="button" data-profile-avatar="penguin" aria-label="بطريق">🐧</button>
+    <button class="avatarOption" type="button" data-profile-avatar="book" aria-label="كتاب">📚</button>
+    <button class="avatarOption" type="button" data-profile-avatar="rocket" aria-label="صاروخ">🚀</button>
+   </div>
+  </div>
+ <div class="grid accountDetailsGrid" id="accountDetails" aria-live="polite">
+  <article class="card accountDetail"><span>الاسم الكامل</span><strong id="accountFullName">—</strong></article>
+  <article class="card accountDetail"><span>البريد الإلكتروني</span><strong id="accountEmail">—</strong></article>
+  <article class="card accountDetail"><span>نوع الحساب</span><strong id="accountRole">—</strong></article>
+  <article class="card accountDetail"><span>السنة الدراسية</span><strong id="accountLevel">—</strong></article>
+  <article class="card accountDetail"><span>الشعبة</span><strong id="accountStream">—</strong></article>
+  <article class="card accountDetail"><span>حالة الحساب</span><strong id="accountStatus">—</strong></article>
+  <article class="card accountDetail"><span>تاريخ إنشاء الحساب</span><strong id="accountCreated">—</strong></article>
+  <article class="card accountDetail"><span>طريقة التسجيل</span><strong id="accountProvider">—</strong></article>
+  <article class="card accountDetail"><span>آخر تسجيل دخول</span><strong id="accountLastLogin">—</strong></article>
+  <article class="card accountDetail"><span>رقم الهاتف</span><strong id="accountPhone">—</strong></article>
+ </div>
+ <p class="helpText accountPrivacyNote">لأمان حسابك، لا نعرض كلمات المرور أو رموز تسجيل الدخول هنا. لا يمكن للطالب تغيير نوع حسابه أو صلاحياته.</p>
+ <div class="accountLogoutRow hide" id="accountLogoutRow"><button class="btn ghost small" id="accountLogoutBtn" type="button">تسجيل الخروج من الحساب</button></div>
+</section>
 </main>
+
+<nav class="mobileDock" aria-label="التنقل السريع">
+  <a href="#home" class="dockActive"><span aria-hidden="true">⌂</span><small>الرئيسية</small></a>
+  <a href="#levels"><span aria-hidden="true">◇</span><small>المستويات</small></a>
+  <a href="#library"><span aria-hidden="true">▤</span><small>المكتبة</small></a>
+  <a href="#examSolver"><span aria-hidden="true">▧</span><small>الفرض</small></a>
+  <a href="#assistant"><span aria-hidden="true">✦</span><small>المساعد</small></a>
+  <a href="#account"><span aria-hidden="true">◉</span><small>حسابي</small></a>
+</nav>
 <footer class="footer"><div class="wrap footerInner"><span>© <span id="year"></span> علي بن أبي طالب — منصة تعليمية لدعم التلميذ الجزائري.</span><span>التعلّم رحلة، وكل خطوة تصنع فرقًا.</span></div></footer>
 <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="dialog"><div class="dialogHead"><h2 id="authTitle">مرحبًا بك</h2><button class="iconbtn" data-close="authModal" aria-label="إغلاق">✕</button></div><p id="authDesc">أنشئ حسابك أو سجّل الدخول للمتابعة.</p><div class="tabs" id="authTabs"><button class="active" data-auth-tab="login">تسجيل الدخول</button><button data-auth-tab="signup">إنشاء حساب</button></div>
 <form class="form" id="authForm"><label id="nameWrap" class="hide">الاسم الكامل<input class="field" id="fullName" maxlength="80" autocomplete="name"></label><label>البريد الإلكتروني<input class="field" id="email" type="email" autocomplete="email" required maxlength="254"></label><label>كلمة المرور<input class="field" id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label><label id="levelWrap" class="hide">المستوى الدراسي<select class="field" id="level"><option value="">اختر مستواك الدراسي</option><option>الأولى ثانوي</option><option>الثانية ثانوي</option><option>الثالثة ثانوي</option></select></label><label id="streamWrap" class="hide">الشعبة<select class="field" id="stream" required><option value="">اختر المستوى الدراسي أولاً</option></select></label><button class="btn primary" id="authSubmit" type="submit">دخول</button><div class="oauthDivider">أو</div><button class="btn googleBtn" id="googleAuthBtn" type="button"><span class="googleMark" aria-hidden="true">G</span> المتابعة باستخدام Google</button><button class="btn ghost small" type="button" id="forgotBtn">نسيت كلمة المرور؟</button></form><form class="form hide" id="passwordRecoveryForm"><p class="helpText">أدخل كلمة مرور جديدة. بعد حفظها يمكنك الدخول بالبريد الإلكتروني وكلمة المرور دون استخدام Google.</p><label>كلمة المرور الجديدة<input class="field" id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><label>تأكيد كلمة المرور<input class="field" id="confirmNewPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><button class="btn primary" id="saveNewPasswordBtn" type="submit">حفظ كلمة المرور</button><button class="btn ghost small" type="button" id="cancelRecoveryBtn">العودة إلى تسجيل الدخول</button></form></div></div>
-<div class="modal" id="studyPathModal" role="dialog" aria-modal="true" aria-labelledby="studyPathTitle">
+<div class="modal" id="studyPathModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="studyPathTitle">
  <div class="dialog studyPathDialog">
   <div class="dialogHead"><h2 id="studyPathTitle">أكمل بياناتك الدراسية</h2><span class="tag">خطوة مطلوبة</span></div>
-  <p class="studyPathIntro">مرحباً بك في منصة علي بن أبي طالب. اختر سنتك الدراسية وشعبتك حتى نعرض لك الدروس والاختبارات المناسبة لمسارك، ويستطيع المسؤول معرفة توزيع التلاميذ حسب المستوى والشعبة.</p>
+  <p class="studyPathIntro">مرحباً بك في منصة علي بن أبي طالب. اختر سنتك الدراسية وشعبتك حتى نعرض لك دروس سنتك وشعبتك فقط دون خلط مع مسارات أخرى. لن تدخل إلى المكتبة قبل حفظ هذا الاختيار.</p>
   <p class="studyPathEmail" id="studyPathEmail"></p>
+  <p class="notice hide" id="studyPathStatus" role="status" aria-live="polite"></p>
+  <button class="btn small hide" id="retryStudyPathProfileBtn" type="button">إعادة المحاولة</button>
   <form class="form" id="studyPathForm">
    <label>السنة الدراسية
     <select class="field" id="studyPathLevel" required>
@@ -1148,7 +1626,7 @@ body::before{
      <option value="">اختر السنة الدراسية أولاً</option>
     </select>
    </label>
-   <p class="helpText">سيتم حفظ اختيارك في ملف حسابك، ولن تحتاج إلى إعادة إدخاله عند تسجيل الدخول لاحقاً. يمكنك تعديله من بيانات حسابك.</p>
+   <p class="helpText">سيتم حفظ اختيارك في ملف حسابك، ولن تحتاج إلى إعادة إدخاله عند تسجيل الدخول لاحقاً. يمكنك تعديله من بيانات حسابك. إذا كان حسابك جديداً، فستظهر الدروس بعد موافقة المسؤول على الحساب.</p>
    <button class="btn primary" id="saveStudyPathBtn" type="submit">حفظ البيانات ومتابعة الدراسة</button>
   </form>
  </div>
@@ -1209,6 +1687,35 @@ let passwordRecoveryActive=false;
 let studyPathSaving=false, studyPathSetupBusy=false;
 
 let studyQuestions=[], adminQuestions=[], lessonProgress=[], activeLessonQuiz=null, adminStudentsData=[], adminProgressData=[], adminContentData=[], adminAnalyticsChannel=null, adminAnalyticsTimer=null;
+function getStudentAuthRedirect(openAccount=false){
+ const productionHost="ali-ibn-abi-talib-smart-revision-hub.pages.dev";
+ const previewHost="design-2026-premium-bilingua.ali-ibn-abi-talib-smart-revision-hub.pages.dev";
+ const host=location.hostname.toLowerCase();
+ const origin=host===productionHost
+  ?"https://"+productionHost
+  :host.endsWith(".ali-ibn-abi-talib-smart-revision-hub.pages.dev")
+   ?"https://"+previewHost
+   :location.origin;
+ return origin+"/student/"+(openAccount?"#account":"");
+}
+function openAccountSection(){
+ const section=$("account");
+ if(!section)return;
+ history.replaceState(null,document.title,"#account");
+ if(!currentUser){openAuth("login");return}
+ section.classList.remove("hide");
+ renderAccountDetails(currentUser,currentRole,currentProfile);
+ const displayName=(currentProfile?.full_name||currentUser.user_metadata?.full_name||"").trim();
+ $("accountTitle").textContent=displayName||currentUser.email||"حسابي";
+ $("accountSub").textContent=currentUser.email||"";
+ $("accountAvatarControls").classList.remove("hide");
+ $("accountDetails").classList.remove("hide");
+ $("avatarPicker").classList.remove("hide");
+ $("avatarPickerToggle").setAttribute("aria-expanded","true");
+ $("avatarPickerToggle").textContent="إخفاء الصور الرمزية";
+ syncAccountAvatar(currentUser,displayName);
+ section.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function isAdminPortal(){
  return /^\/admin\/?$/.test(location.pathname) ||
   (location.pathname==="/" && new URLSearchParams(location.search).get("panel")==="admin");
@@ -1220,8 +1727,12 @@ function hasAdminAccess(){return isAdminPortal() && !!currentUser && currentRole
 function applyPortalMode(){
  const adminPortal=isAdminPortal();
  const pendingAccount=!!currentUser&&currentRole==="student"&&currentProfile?.account_approved!==true;
+ const needsStudyPath=!!currentUser&&currentRole==="student"&&
+  !(String(currentProfile?.level||"").trim()&&String(currentProfile?.stream||"").trim());
+ const studentRestricted=pendingAccount||needsStudyPath;
  document.body.classList.toggle("admin-portal",adminPortal);
  document.body.classList.toggle("account-pending",pendingAccount);
+ document.body.classList.toggle("study-path-required",needsStudyPath);
  const brand=$("brandHomeLink");if(brand)brand.href=adminPortal?"/admin/":"/student/";
  $("signupOpen").classList.toggle("hide",adminPortal || !!currentUser);
  const signupTab=document.querySelector('[data-auth-tab="signup"]');if(signupTab)signupTab.classList.toggle("hide",adminPortal);
@@ -1232,16 +1743,27 @@ function applyPortalMode(){
   adminLink.classList.toggle("hide",!adminPortal);
  }
  ["features","levels","library","examSolver","assistant"].forEach(id=>{
-  const section=$(id);if(section)section.classList.toggle("hide",pendingAccount);
+  const section=$(id);if(section)section.classList.toggle("hide",studentRestricted);
  });
  document.querySelectorAll('.navlinks a[href="#features"],.navlinks a[href="#levels"],.navlinks a[href="#library"],.navlinks a[href="#examSolver"],.navlinks a[href="#assistant"],.heroLibraryBtn,.heroAssistantBtn,#heroStart,.examFeature')
-  .forEach(link=>link.classList.toggle("hide",pendingAccount));
+  .forEach(link=>link.classList.toggle("hide",studentRestricted));
  const approvalNotice=$("accountApprovalNotice");
  if(approvalNotice)approvalNotice.classList.toggle("hide",!pendingAccount);
 }
 applyPortalMode();
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3800)}
-function modal(id,show=true){if(id==="studyPathModal"&&!show&&!studyPathSaving)return;$(id).classList.toggle("show",show);if(id==="lessonQuizModal"&&!show)activeLessonQuiz=null}
+function modal(id,show=true){
+ if(id==="studyPathModal"&&!show&&!studyPathSaving)return;
+ const element=$(id);
+ if(!element)return;
+ element.classList.toggle("show",show);
+ if(id==="studyPathModal"){
+  document.documentElement.classList.toggle("studyPathLocked",show);
+  document.body.classList.toggle("studyPathLocked",show);
+  element.setAttribute("aria-hidden",show?"false":"true");
+ }
+ if(id==="lessonQuizModal"&&!show)activeLessonQuiz=null
+}
 function safeUrl(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}}
 function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
@@ -1322,6 +1844,88 @@ function stopAdminAnalyticsRealtime(){
  if(adminAnalyticsTimer){clearTimeout(adminAnalyticsTimer);adminAnalyticsTimer=null}
  if(supabase&&adminAnalyticsChannel){supabase.removeChannel(adminAnalyticsChannel);adminAnalyticsChannel=null}
 }
+function formatAccountDate(value){
+ if(!value)return "غير متاح";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"غير متاح":date.toLocaleString("ar-DZ",{year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function renderAccountDetails(user,role="student",profile=null){
+ const provider=user?.app_metadata?.provider||user?.identities?.[0]?.provider||"";
+ const providerLabel=provider==="google"?"Google":provider==="email"?"البريد الإلكتروني":provider||"غير متاح";
+ const fields={
+  accountFullName:profile?.full_name||user?.user_metadata?.full_name||user?.user_metadata?.name||"—",
+  accountEmail:user?.email||profile?.email||"—",
+  accountRole:role==="admin"?"مسؤول":"طالب",
+  accountLevel:role==="student"?(profile?.level||"لم تُحدد بعد"):"غير منطبق",
+  accountStream:role==="student"?(profile?.stream||"لم تُحدد بعد"):"غير منطبق",
+  accountStatus:!user?"غير مسجل":role==="admin"?"حساب مسؤول":profile?.account_approved===true?"مفعّل":"بانتظار موافقة المسؤول",
+  accountCreated:formatAccountDate(profile?.created_at||user?.created_at),
+  accountProvider:providerLabel,
+  accountLastLogin:formatAccountDate(user?.last_sign_in_at),
+  accountPhone:user?.phone||"غير مضاف"
+ };
+ Object.entries(fields).forEach(([id,value])=>{const node=$(id);if(node)node.textContent=value});
+ $("accountDetails")?.classList.toggle("hide",!user);
+ document.querySelector(".accountPrivacyNote")?.classList.toggle("hide",!user);
+}
+const PROFILE_AVATARS={owl:"🦉",fox:"🦊",panda:"🐼",cat:"🐱",lion:"🦁",penguin:"🐧",book:"📚",rocket:"🚀"};
+function setAvatarElement(imageId,fallbackId,src,fallback){const image=$(imageId),node=$(fallbackId);if(!image||!node)return;image.onerror=()=>{image.classList.add("hide");node.classList.remove("hide")};if(src){image.src=src;image.classList.remove("hide");node.classList.add("hide")}else{image.removeAttribute("src");image.classList.add("hide");node.classList.remove("hide");node.textContent=fallback}}
+function readLocalAvatar(user){
+ if(!user?.id)return {};
+ try{return JSON.parse(localStorage.getItem("rr-profile-avatar-"+user.id)||"{}")}catch{return {}}
+}
+function syncAccountAvatar(user,displayName=""){
+ const meta=user?.user_metadata||{},local=readLocalAvatar(user);
+ const googlePhoto=meta.avatar_url||meta.picture||"";
+ const custom=meta.profile_avatar_url||local.profile_avatar_url||"";
+ const chosen=meta.profile_avatar_choice||local.profile_avatar_choice||"";
+ const choice=chosen||(!custom&&!googlePhoto?"owl":"");
+ const source=custom||googlePhoto;
+ const initial=String(displayName||user?.email||"ط").trim().charAt(0).toUpperCase()||"ط";
+ const fallback=PROFILE_AVATARS[choice]||initial;
+ setAvatarElement("avatarImage","avatar",source,fallback);
+ setAvatarElement("headerAvatarImage","headerAvatarFallback",source,fallback);
+ document.querySelectorAll("[data-profile-avatar]").forEach(button=>{
+  const selected=button.dataset.profileAvatar===choice;
+  button.classList.toggle("selected",selected);
+  button.setAttribute("aria-pressed",String(selected));
+ });
+}
+async function saveProfileAvatar(metadata,successMessage){
+ if(!currentUser||!supabase){toast("سجّل الدخول أولاً لتعديل الصورة الشخصية.");return false}
+ const storageKey="rr-profile-avatar-"+currentUser.id;
+ const hasAvatar=!!(metadata.profile_avatar_choice||metadata.profile_avatar_url);
+ try{
+  const {data,error}=await supabase.auth.updateUser({data:metadata});
+  if(error)throw error;
+  currentUser=data?.user||{...currentUser,user_metadata:{...(currentUser.user_metadata||{}),...metadata}};
+  if(hasAvatar)localStorage.setItem(storageKey,JSON.stringify({
+   profile_avatar_choice:metadata.profile_avatar_choice||null,
+   profile_avatar_url:metadata.profile_avatar_url||null
+  }));
+  else localStorage.removeItem(storageKey);
+  updateAccount(currentUser,currentRole,currentProfile);
+  toast(successMessage);
+  return true;
+ }catch(error){
+  console.error("profile avatar update",error);
+  try{
+   if(hasAvatar)localStorage.setItem(storageKey,JSON.stringify({
+    profile_avatar_choice:metadata.profile_avatar_choice||null,
+    profile_avatar_url:metadata.profile_avatar_url||null
+   }));
+   else localStorage.removeItem(storageKey);
+   currentUser={...currentUser,user_metadata:{...(currentUser.user_metadata||{}),...metadata}};
+   updateAccount(currentUser,currentRole,currentProfile);
+   toast("تعذر المزامنة مع الحساب؛ حُفظت الصورة على هذا الجهاز فقط.");
+   return true;
+  }catch(localError){
+   console.error("local avatar fallback",localError);
+   toast("تعذر حفظ الصورة. جرّب اختيار رمز جاهز أو أعد المحاولة.");
+   return false;
+  }
+ }}
+async function prepareAvatarImage(file){if(!file||!file.type.startsWith("image/"))throw new Error("اختر ملف صورة صالحاً.");if(file.size>5*1024*1024)throw new Error("حجم الصورة أكبر من 5 ميغابايت.");let bitmap;if("createImageBitmap" in window)bitmap=await createImageBitmap(file);else bitmap=await new Promise((resolve,reject)=>{const image=new Image(),url=URL.createObjectURL(file);image.onload=()=>{URL.revokeObjectURL(url);resolve(image)};image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("تعذر قراءة الصورة."))};image.src=url});const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;if(!width||!height)throw new Error("الصورة غير صالحة.");const canvas=document.createElement("canvas");canvas.width=96;canvas.height=96;const context=canvas.getContext("2d");if(!context)throw new Error("تعذر معالجة الصورة.");const scale=Math.max(96/width,96/height),cropWidth=96/scale,cropHeight=96/scale;context.drawImage(bitmap,(width-cropWidth)/2,(height-cropHeight)/2,cropWidth,cropHeight,0,0,96,96);if(typeof bitmap.close==="function")bitmap.close();let dataUrl=canvas.toDataURL("image/jpeg",.48);if(dataUrl.length>6000)dataUrl=canvas.toDataURL("image/jpeg",.34);if(dataUrl.length>6000)throw new Error("الصورة كبيرة بعد الضغط. اختر صورة أبسط أو استخدم الصور الرمزية الجاهزة.");return dataUrl}
 function updateAccount(user,role="student",profile=null){
  currentProfile=profile||null;
  if(!user&&$("studyPathModal")?.classList.contains("show")){studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false}
@@ -1343,11 +1947,16 @@ function updateAccount(user,role="student",profile=null){
  $("loginOpen").classList.toggle("hide",!!user);
  $("signupOpen").classList.toggle("hide",!!user||isAdminPortal());
  $("logoutBtn").classList.toggle("hide",!user);
- $("accountAction").textContent=user?(role==="student"?"بياناتك الدراسية":"الحساب"):"تسجيل الدخول";
+ $("accountAvatarControls").classList.toggle("hide",!user);
+ $("accountLogoutRow").classList.toggle("hide",!user);
+ if(user)$("account").classList.remove("hide");
+ $("accountAction").textContent=user?(role==="student"?"تعديل المسار الدراسي":"عرض الحساب"):"تسجيل الدخول";
+ renderAccountDetails(user,role,profile);
  const displayName=(profile?.full_name||user?.user_metadata?.full_name||"").trim();
  $("accountTitle").textContent=user?(displayName||user.email):"مساحة التلميذ";
  $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):(role==="student"&&profile?.account_approved!==true?"الحساب بانتظار تفعيل المسؤول":"تم تسجيل الدخول"))):"سجّل الدخول لمزامنة حسابك وبياناتك.";
- $("avatar").textContent=user?(displayName||user.email||"م").trim().charAt(0).toUpperCase():"ز";
+ syncAccountAvatar(user,displayName);
+ if(user&&location.hash==="#account"&&!document.body.classList.contains("study-path-required"))openAccountSection();
  $("adminNavLink").classList.add("hide");
  $("adminPanel").classList.toggle("hide",!adminAccess);
  if(!isAdminPortal())$("adminSecurityGate").classList.add("hide");
@@ -1503,11 +2112,25 @@ function populateStudyStreamOptions(selectOrId,level,selected=""){
 function isValidStudyPath(level,stream){
  return Array.isArray(STUDY_STREAMS_BY_LEVEL[level])&&STUDY_STREAMS_BY_LEVEL[level].includes(stream);
 }
-function showStudyPathSetup(user=currentUser,profile=currentProfile){
+function resourcesForCurrentStudent(items=resources){
+ const list=Array.isArray(items)?items:[];
+ if(currentRole!=="student")return list;
+ const level=selectedLevel||currentProfile?.level||"",stream=selectedStream||currentProfile?.stream||"";
+ if(!currentUser||!isValidStudyPath(level,stream))return [];
+ // Empty stream means the administrator explicitly marked this resource as shared across streams.
+ return list.filter(resource=>resource.level===level&&(!resource.stream||resource.stream===stream));
+}
+function showStudyPathSetup(user=currentUser,profile=currentProfile,unavailable=false){
  if(!user||currentRole!=="student")return;
  $("studyPathEmail").textContent=user.email||"";
  $("studyPathLevel").value=profile?.level||selectedLevel||"";
  populateStudyStreamOptions("studyPathStream",$("studyPathLevel").value,profile?.stream||selectedStream||"");
+ $("studyPathForm").classList.toggle("hide",unavailable);
+ $("studyPathStatus").classList.toggle("hide",!unavailable);
+ $("retryStudyPathProfileBtn").classList.toggle("hide",!unavailable);
+ $("studyPathStatus").textContent=unavailable
+  ?"تعذّر تحميل ملفك الدراسي من قاعدة البيانات. لم يتم تغيير أي بيانات. اضغط «إعادة المحاولة» لإعادة تحميل الحساب، وإذا استمرت المشكلة تواصل مع المسؤول."
+  :"";
  $("saveStudyPathBtn").disabled=false;
  $("saveStudyPathBtn").textContent="حفظ البيانات ومتابعة الدراسة";
  modal("studyPathModal",true);
@@ -1525,7 +2148,7 @@ async function saveStudyPath(event){
   const {data,error}=await supabase.from("profiles")
    .update({level,stream,updated_at:new Date().toISOString()})
    .eq("id",currentUser.id)
-   .select("id,full_name,email,level,stream,role")
+   .select("id,full_name,email,level,stream,role,account_approved,created_at")
    .single();
   if(error)throw error;
   currentProfile=data;
@@ -1533,9 +2156,10 @@ async function saveStudyPath(event){
   syncStudyPathUI();
   studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;
   updateAccount(currentUser,currentRole,currentProfile);
-  renderResources(resources);renderExamSources();
-  await loadLessonProgress();
-  toast("تم حفظ سنتك الدراسية وشعبتك بنجاح.");
+  await loadResources();
+  toast(currentProfile?.account_approved===true
+   ?"تم حفظ سنتك الدراسية وشعبتك، وعُرضت لك الموارد المطابقة لمسارك."
+   :"تم حفظ سنتك الدراسية وشعبتك. سيظهر المحتوى بعد موافقة المسؤول على حسابك.");
  }catch(error){
   console.error("save student study path",error);
   toast("تعذر حفظ بياناتك الدراسية. حاول مجدداً.");
@@ -1552,22 +2176,25 @@ function syncStudyPathUI(){
 }
 async function persistStudentStudyPath(){
  if(!supabase||!currentUser||currentRole!=="student"||!isValidStudyPath(selectedLevel,selectedStream))return;
- const {data,error}=await supabase.from("profiles").update({level:selectedLevel,stream:selectedStream,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("full_name,email,level,stream,role").single();
+ const {data,error}=await supabase.from("profiles").update({level:selectedLevel,stream:selectedStream,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("full_name,email,level,stream,role,account_approved").single();
  if(error){toast("تعذر حفظ المستوى والشعبة في حسابك.");return}
  currentProfile={...(currentProfile||{}),...data};
  updateAccount(currentUser,currentRole,currentProfile);
+ await loadResources();
 }
 async function loadProfile(user){
- const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved").eq("id",user.id).maybeSingle();
- if(error){
-  console.warn("profile",error.message);
-  currentUser=user;updateAccount(user,"student",null);
-  toast("تعذر تحميل ملفك الدراسي. حدّث الصفحة أو أعد تسجيل الدخول.");
-  return;
- }
- if(!data){
-  currentUser=user;updateAccount(user,"student",null);
-  toast("لم يتم العثور على ملف حسابك في قاعدة البيانات. تواصل مع المسؤول.");
+ const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved,created_at").eq("id",user.id).maybeSingle();
+ if(error||!data){
+  console.warn("profile",error?.message||"Profile row not found");
+  currentUser=user;currentRole="student";currentProfile=null;selectedLevel="";selectedStream="";
+  updateAccount(user,"student",null);
+  if(isAdminPortal()){
+   handleAdminRoute();
+   toast("تعذّر تحميل ملف الصلاحيات. لم يتم فتح لوحة المسؤول؛ أعد تسجيل الدخول أو أعد المحاولة من بوابة الطلاب.");
+  }else{
+   showStudyPathSetup(user,null,true);
+   toast("لم نتمكن من تحميل ملفك الدراسي. أعد المحاولة من الصفحة الظاهرة.");
+  }
   return;
  }
  const profile=data,role=data.role||"student";
@@ -1641,11 +2268,22 @@ async function loadResources(){
   resources=[];studyQuestions=[];lessonProgress=[];
   renderResources([]);renderAssistantLessons();return;
  }
+ if(currentRole==="student"&&!isValidStudyPath(selectedLevel,selectedStream)){
+  resources=[];studyQuestions=[];lessonProgress=[];
+  renderResources([]);renderAssistantLessons();return;
+ }
  if(!supabase){resources=[];studyQuestions=[];await loadLessonProgress();renderResources([]);return}
  const resourceResult=await readAllPages(
-  ()=>supabase.from("study_resources")
-    .select("id,title,subject,level,stream,kind,description,file_url,video_url,created_at")
-    .order("created_at",{ascending:false}).order("id",{ascending:true}),
+  ()=>{
+   let query=supabase.from("study_resources")
+    .select("id,title,subject,level,stream,kind,description,file_url,video_url,created_at");
+   // Student queries are scoped to the saved year and stream. A null stream
+   // represents a resource shared by all streams within that same year.
+   if(currentRole==="student"){
+    query=query.eq("level",selectedLevel).eq("stream",selectedStream);
+   }
+   return query.order("created_at",{ascending:false}).order("id",{ascending:true});
+  },
   500
  );
  if(resourceResult.error){
@@ -1682,8 +2320,13 @@ function renderResources(items){
   if(loginButton)loginButton.addEventListener("click",()=>openAuth("login"));
   return;
  }
+ if(currentRole==="student"&&!isValidStudyPath(selectedLevel,selectedStream)){
+  grid.innerHTML='<div class="empty"><strong>أكمل بياناتك الدراسية أولاً.</strong><p>اختر السنة الدراسية والشعبة حتى نعرض لك الدروس المناسبة فقط.</p></div>';
+  return;
+ }
  const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value;
- const filtered=items.filter(r=>(!type||r.kind===type)&&(!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream)&&(!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q)));
+ const scopedItems=currentRole==="student"?resourcesForCurrentStudent(items):items.filter(r=>(!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream));
+ const filtered=scopedItems.filter(r=>(!type||r.kind===type)&&(!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q)));
  if(!filtered.length){grid.innerHTML='<div class="empty">لا توجد موارد مطابقة حاليًا. جرّب تغيير البحث أو اختيار مستوى آخر.</div>';return}
  grid.innerHTML=filtered.map(r=>{
   const pdf=safeUrl(r.file_url||""),video=safeUrl(r.video_url||"");
@@ -1870,8 +2513,14 @@ function renderAssistantLessons(){
  const select=$("assistantLesson");
  if(select){
   const previous=select.value;
-  select.innerHTML='<option value="">أسئلة عامة — دون اختيار درس</option>'+resources.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.title,r.subject,r.level].filter(Boolean).join(" • "))+'</option>').join("");
-  if(resources.some(r=>r.id===previous))select.value=previous;
+  if(currentRole==="student"&&!isValidStudyPath(selectedLevel,selectedStream)){
+   select.innerHTML='<option value="">أكمل اختيار السنة والشعبة أولاً</option>';
+   select.value="";
+  }else{
+   const visibleResources=currentRole==="student"?resourcesForCurrentStudent(resources):resources;
+   select.innerHTML='<option value="">أسئلة عامة — دون اختيار درس</option>'+visibleResources.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.title,r.subject,r.level].filter(Boolean).join(" • "))+'</option>').join("");
+   if(visibleResources.some(r=>r.id===previous))select.value=previous;
+  }
  }
  renderExamSources();
 }
@@ -1879,7 +2528,7 @@ function updateExamSourceCount(){
  const counter=$("examSourceCount");if(!counter)return;
  const level=selectedLevel||currentProfile?.level||"";
  const stream=selectedStream||currentProfile?.stream||"";
- const eligible=resources.filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level&&(!r.stream||r.stream===stream));
+ const eligible=resourcesForCurrentStudent(resources).filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level);
  counter.textContent="تم تحديد "+examSelectedSourceIds.size+" من "+eligible.length+" مرجعاً تلقائياً";
 }
 function renderExamSources(){
@@ -1895,7 +2544,7 @@ function renderExamSources(){
   list.innerHTML='<p class="helpText">يجب تحديد المستوى والشعبة في حسابك أولاً حتى تستخدم الميزة المراجع المناسبة.</p>';
   examSelectedSourceIds.clear();examSourcesScopeKey="";updateExamSourceCount();return;
  }
- const eligible=resources.filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level&&(!r.stream||r.stream===stream));
+ const eligible=resourcesForCurrentStudent(resources).filter(r=>(r.kind==="درس"||r.kind==="ملخص")&&r.level===level);
  const eligibleIds=new Set(eligible.map(r=>r.id));
  const scopeKey=[currentUser.id,level,stream,[...eligibleIds].sort().join(",")].join("|");
  if(scopeKey!==examSourcesScopeKey){
@@ -2407,7 +3056,18 @@ async function refreshSession(){if(!supabase){$("configNotice").classList.remove
 $("themeBtn").addEventListener("click",()=>{document.documentElement.classList.toggle("light");localStorage.setItem("rr-theme",document.documentElement.classList.contains("light")?"light":"dark");$("themeBtn").textContent=document.documentElement.classList.contains("light")?"☾":"☀"});
 if(localStorage.getItem("rr-theme")==="light"){document.documentElement.classList.add("light");$("themeBtn").textContent="☾"}
 $("menuBtn").addEventListener("click",()=>$("navlinks").classList.toggle("open"));document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
-$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));$("accountAction").addEventListener("click",()=>currentUser&&currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):openAuth("login"));$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
+$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));
+ $("accountNavBtn").addEventListener("click",event=>{event.preventDefault();openAccountSection()});
+ $("accountNavLink").addEventListener("click",event=>{event.preventDefault();openAccountSection()});
+ document.querySelectorAll('.mobileDock a[href="#account"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openAccountSection()}));
+ $("accountAction").addEventListener("click",()=>currentUser?(currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):openAccountSection()):openAccountSection());
+ $("avatarUploadBtn").addEventListener("click",()=>$("avatarUploadInput").click());
+ $("avatarUploadInput").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;const button=$("avatarUploadBtn");button.disabled=true;button.textContent="جارٍ تجهيز الصورة...";try{const avatarData=await prepareAvatarImage(file);await saveProfileAvatar({profile_avatar_url:avatarData,profile_avatar_choice:null},"تم تحديث صورتك الشخصية بنجاح.")}catch(error){toast(error.message||"تعذر تجهيز الصورة.")}finally{button.disabled=false;button.textContent="رفع صورة شخصية";event.target.value=""}});
+ $("avatarPickerToggle").addEventListener("click",()=>{const picker=$("avatarPicker"),opening=picker.classList.contains("hide");picker.classList.toggle("hide",!opening);$("avatarPickerToggle").setAttribute("aria-expanded",String(opening));$("avatarPickerToggle").textContent=opening?"إخفاء الصور الرمزية":"اختيار صورة رمزية"});
+ document.querySelectorAll("[data-profile-avatar]").forEach(button=>button.addEventListener("click",async()=>{const saved=await saveProfileAvatar({profile_avatar_choice:button.dataset.profileAvatar,profile_avatar_url:null},"تم تحديث الصورة الرمزية.");if(saved){$("avatarPicker").classList.add("hide");$("avatarPickerToggle").setAttribute("aria-expanded","false");$("avatarPickerToggle").textContent="اختيار صورة رمزية"}}));
+ $("avatarResetBtn").addEventListener("click",()=>saveProfileAvatar({profile_avatar_choice:null,profile_avatar_url:null},"تمت إعادة الصورة الافتراضية للحساب."));
+$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
+ $("accountLogoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("اتصال الحساب غير متاح.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>modal(b.dataset.close,false)));document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)modal(m.id,false)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>modal(m.id,false))});
 document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authTab)));
 $("resLevel").addEventListener("change",()=>{populateResourceStreamOptions();populateResourceSubjectOptions();});
@@ -2416,6 +3076,7 @@ $("resSubject").addEventListener("change",updateResourceOtherSubjectField);
 $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("level").value));
  $("studyPathLevel").addEventListener("change",()=>populateStudyStreamOptions("studyPathStream",$("studyPathLevel").value));
  $("studyPathForm").addEventListener("submit",saveStudyPath);
+ $("retryStudyPathProfileBtn").addEventListener("click",async()=>{if(!currentUser)return;const button=$("retryStudyPathProfileBtn");if(button.disabled)return;button.disabled=true;button.textContent="جارٍ إعادة تحميل الحساب...";try{await loadProfile(currentUser)}finally{button.disabled=false;button.textContent="إعادة المحاولة"}});
  $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!supabase)return toast("المصادقة غير مفعّلة بعد. تحقق من اتصال Supabase.");
@@ -2428,7 +3089,7 @@ $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("
    if(password.length<12)return toast("كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل.");
    const full_name=$("fullName").value.trim(),level=$("level").value,stream=$("stream").value;
    if(!full_name||!level||!stream)return toast("أكمل الاسم والمستوى والشعبة.");
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name,level,stream},emailRedirectTo:new URL("/student/",location.origin).toString()}});
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name,level,stream},emailRedirectTo:getStudentAuthRedirect(false)}});
    if(error){
     const message=String(error.message||"");
     if(/already registered|already exists|user exists/i.test(message))return toast("هذا البريد مسجل مسبقاً. انتقل إلى تسجيل الدخول، أو اضغط «نسيت كلمة المرور؟» لتعيين كلمة مرور.");
@@ -2464,8 +3125,8 @@ $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("
   submit.disabled=false;
  }
 });
-$("googleAuthBtn").addEventListener("click",async()=>{if(!supabase)return toast("تسجيل Google غير مفعّل بعد. أكمل إعداد Supabase وGoogle OAuth في README.md.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+location.search,queryParams:{prompt:"select_account"}}});if(error)toast("تعذر بدء تسجيل Google: "+error.message)});
-$("forgotBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const email=$("email").value.trim().toLowerCase();if(!email)return toast("اكتب بريدك الإلكتروني أولًا.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:new URL("/student/",location.origin).toString()});toast(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلاً، فستصلك رسالة لتعيين كلمة مرور جديدة. افتحها من هذا المتصفح، ثم احفظ كلمة المرور لتتمكن من الدخول بالبريد وكلمة المرور.")});
+$("googleAuthBtn").addEventListener("click",async()=>{if(!supabase)return toast("تسجيل Google غير مفعّل بعد. أكمل إعداد Supabase وGoogle OAuth في README.md.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:getStudentAuthRedirect(true),queryParams:{prompt:"select_account"}}});if(error)toast("تعذر بدء تسجيل Google: "+error.message)});
+$("forgotBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const email=$("email").value.trim().toLowerCase();if(!email)return toast("اكتب بريدك الإلكتروني أولًا.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getStudentAuthRedirect(false)});toast(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلاً، فستصلك رسالة لتعيين كلمة مرور جديدة. افتحها من هذا المتصفح، ثم احفظ كلمة المرور لتتمكن من الدخول بالبريد وكلمة المرور.")});
 $("passwordRecoveryForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabase)return toast("اتصال المصادقة غير متاح.");const password=$("newPassword").value,confirmation=$("confirmNewPassword").value;if(password.length<12)return toast("كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل.");if(password!==confirmation)return toast("كلمتا المرور غير متطابقتين.");const button=$("saveNewPasswordBtn");if(button.disabled)return;button.disabled=true;try{const {data,error}=await supabase.auth.updateUser({password});if(error)return toast("تعذر حفظ كلمة المرور: "+error.message);$("newPassword").value="";$("confirmNewPassword").value="";passwordRecoveryActive=false;modal("authModal",false);history.replaceState(null,document.title,"/student/");toast("تم تعيين كلمة المرور بنجاح. أصبح بإمكانك الدخول باستخدام البريد الإلكتروني وكلمة المرور.");if(data.user)await loadProfile(data.user);await loadResources()}catch(error){console.error("Password recovery failed",error);toast("تعذر حفظ كلمة المرور. تحقق من صلاحية رابط الاستعادة وحاول من جديد.")}finally{button.disabled=false}});
 $("cancelRecoveryBtn").addEventListener("click",()=>setAuthMode("login"));
 document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",async()=>{
@@ -2625,4 +3286,112 @@ if(!configured){
 }
 refreshSession();
 </script>
+
+<script>
+/* Student greeting + bilingual UI layer; core app handlers remain unchanged. */
+(function(){
+ const root=document.documentElement;
+ const arabicToFrench={
+  "الرئيسية":"Accueil","المستويات":"Parcours","المميزات":"Fonctionnalités","المكتبة":"Bibliothèque","المكتبة الدراسية":"Bibliothèque de cours","المساعد":"Assistant","المساعد الذكي":"Assistant IA","تصوير الفرض":"Scanner un devoir","الفرض":"Devoir","حسابي":"Mon compte","بوابة المسؤول":"Espace administration","طريقة التسجيل":"Méthode d'inscription","آخر تسجيل دخول":"Dernière connexion","رقم الهاتف":"Numéro de téléphone","الصورة الشخصية":"Photo de profil","صورتك تظهر بجوار اسمك في المنصة.":"Votre photo apparaît à côté de votre nom sur la plateforme.","رفع صورة شخصية":"Téléverser une photo","اختيار صورة رمزية":"Choisir un avatar","إخفاء الصور الرمزية":"Masquer les avatars","إزالة الصورة المخصصة":"Retirer la photo personnalisée","اختر الصورة الرمزية التي تعجبك":"Choisissez votre avatar préféré","يمكنك تغييرها في أي وقت.":"Vous pouvez le modifier à tout moment.",
+  "تبديل المظهر":"Changer le thème","منصتك الذكية للمراجعة في المرحلة الثانوية":"La plateforme intelligente de révision au lycée","تعلّم بذكاء، واصنع":"Apprenez intelligemment et construisez","تفوقك.":"votre réussite.","كل ما تحتاجه للنجاح في مكان واحد: دروس منظمة، مكتبة شاملة، اختبارات تفاعلية، ومساعد ذكي يرافقك خطوة بخطوة.":"Cours structurés, bibliothèque complète, quiz interactifs et assistant intelligent : tout pour progresser au même endroit.","ابدأ المراجعة":"Commencer à réviser","ابدأ رحلتك":"Commencer","المكتبة الدراسية":"Bibliothèque de cours","المساعد الذكي":"Assistant intelligent","معاً نحو التميّز":"Ensemble vers la réussite","مراجعة منظمة • تعلّم تفاعلي • إنجاز":"Révision • Interaction • Progrès","تعلّم مستمر":"Apprentissage continu","أدوات ذكية للثانوي":"Outils pour le lycée",
+  "مستويات ثانوية":"Niveaux du lycée","فرص للتعلّم والتطور":"Possibilités d'apprendre","مكتبتك في أي وقت":"Votre bibliothèque, à tout moment",
+  "كل ما تحتاجه في مكان واحد":"Tout pour apprendre au même endroit","أدوات تساعدك على تنظيم المراجعة دون تعقيد.":"Des outils simples pour organiser vos révisions.","مكتبة دراسية":"Bibliothèque de cours","تصفح الموارد حسب المستوى والشعبة والمادة.":"Parcourez les ressources par niveau, filière et matière.","مسار واضح":"Parcours clair","اختر مستواك وشعبتك للوصول إلى المحتوى المناسب.":"Choisissez votre niveau et votre filière pour accéder au bon contenu.","مساعد المراجعة":"Assistant de révision","مساعد دراسي يشرح الدروس ويجيب عن أسئلة الطلاب.":"Un assistant qui explique les cours et répond aux questions.","تصوير الفرض":"Scanner un devoir","صوّر الفرض ودع المساعد يحل أسئلته بالرجوع إلى الدروس والملخصات المختارة.":"Photographiez votre devoir : l'assistant s'appuie sur les cours et résumés sélectionnés.","حلّ مدعوم بالمراجع":"Réponses avec références",
+  "اختر مستواك الدراسي":"Choisissez votre niveau","مسارك يبدأ بخطوة":"Votre parcours commence ici","تصفح المسارات التعليمية، ثم انتقل إلى مكتبة الموارد الخاصة بمستواك وشعبتك.":"Parcourez les parcours, puis accédez aux ressources de votre niveau et de votre filière.","ابنِ أساسك الدراسي واكتشف المواد والمسارات.":"Construisez vos bases et découvrez les matières et les parcours.","عمّق معارفك ونظّم مراجعتك حسب شعبتك.":"Approfondissez vos connaissances et organisez vos révisions par filière.","راجع بتركيز واستعد للامتحانات النهائية بثقة.":"Révisez avec méthode et préparez vos examens en confiance.","جذع مشترك علوم وتكنولوجيا":"Tronc commun sciences et technologie","جذع مشترك آداب":"Tronc commun lettres","علوم تجريبية":"Sciences expérimentales","رياضيات":"Mathématiques","تقني رياضي":"Technique mathématique","تسيير واقتصاد":"Gestion et économie","آداب وفلسفة":"Lettres et philosophie","لغات أجنبية":"Langues étrangères","الأولى ثانوي":"1re année secondaire","الثانية ثانوي":"2e année secondaire","الثالثة ثانوي":"3e année secondaire","اكتشف موارد المستوى":"Découvrir les ressources","المنهاج الجزائري":"Programme algérien",
+  "تصفح الدروس والتمارين والحوليات حسب المادة والمستوى.":"Consultez cours, exercices et sujets par matière et niveau.","ابحث باسم الدرس أو المادة...":"Rechercher un cours ou une matière…","كل الأنواع":"Tous les types",
+  "📷 تصوير الفرض":"Scanner un devoir","التقط صورة واضحة للفرض أو ارفعها، واختر الدروس والملخصات التي يجب أن يعتمد عليها الحل.":"Prenez ou importez une photo du devoir, puis choisissez les cours et résumés de référence.","صوّر الفرض":"Photographier le devoir","حلّ الفرض اعتمادًا على المراجع المختارة ✦":"Résoudre avec les références choisies ✦",
+  "المساعد التعليمي الذكي ✦":"Assistant pédagogique intelligent ✦","مساعد دراسي واحد يعمل على الحاسوب والهواتف عبر الخادم، ويشرح الدروس ويجيب عن الأسئلة وينشئ اختبارات تدريبية.":"Un assistant disponible sur ordinateur et mobile pour expliquer les cours, répondre aux questions et créer des quiz.","الدرس الذي تريد المساعدة فيه":"Le cours à étudier","اختبر فهمي":"Tester ma compréhension","اشرح الدرس ولخّصه":"Expliquer et résumer","💬 الدردشة مع المساعد الذكي":"💬 Discuter avec l'assistant","اكتب سؤالك عن الدرس أو أي موضوع دراسي...":"Posez votre question sur un cours ou un sujet…","إرسال ←":"Envoyer ←",
+  "مساحة التلميذ":"Espace élève","سجّل الدخول لمزامنة حسابك وبياناتك.":"Connectez-vous pour synchroniser votre compte et vos données.","تسجيل الدخول":"Connexion","إنشاء حساب":"Créer un compte","دخول":"Connexion","خروج":"Déconnexion","تسجيل الخروج من الحساب":"Déconnexion du compte","إعادة المحاولة":"Réessayer","جارٍ إعادة تحميل الحساب...":"Rechargement du compte...","تعذّر تحميل ملفك الدراسي من قاعدة البيانات. لم يتم تغيير أي بيانات. اضغط «إعادة المحاولة» لإعادة تحميل الحساب، وإذا استمرت المشكلة تواصل مع المسؤول.":"Impossible de charger votre profil scolaire. Aucune donnée n’a été modifiée. Réessayez ou contactez l’administration.",
+  "مرحبًا بك":"Bienvenue","أنشئ حسابك أو سجّل الدخول للمتابعة.":"Créez un compte ou connectez-vous pour continuer.","تسجيل الدخول":"Connexion","إنشاء حساب جديد":"Créer un compte","أدخل بيانات حسابك للمتابعة.":"Saisissez vos identifiants pour continuer.","أنشئ حسابًا شخصيًا لمتابعة رحلتك الدراسية.":"Créez votre espace personnel pour suivre votre parcours scolaire.","دخول":"Connexion","إنشاء الحساب":"Créer le compte","الاسم الكامل":"Nom complet","البريد الإلكتروني":"Adresse e-mail","كلمة المرور":"Mot de passe","المستوى الدراسي":"Niveau scolaire","اختر مستواك الدراسي":"Choisissez votre niveau scolaire","الشعبة":"Filière","اختر المستوى الدراسي أولاً":"Choisissez d'abord le niveau","المتابعة باستخدام Google":"Continuer avec Google","نسيت كلمة المرور؟":"Mot de passe oublié ?","أو":"OU","تعيين كلمة مرور جديدة":"Définir un nouveau mot de passe","كلمة المرور الجديدة":"Nouveau mot de passe","تأكيد كلمة المرور":"Confirmer le mot de passe","حفظ كلمة المرور":"Enregistrer le mot de passe","العودة إلى تسجيل الدخول":"Retour à la connexion",
+  "أكمل بياناتك الدراسية":"Complétez vos informations scolaires","السنة الدراسية":"Année scolaire","اختر سنتك الدراسية":"Choisissez votre année scolaire","حفظ البيانات ومتابعة الدراسة":"Enregistrer et continuer",
+  "لوحة مسؤول المنصة":"Tableau de bord administrateur","إدارة المحتوى التعليمي ومراجعة حسابات الطلاب.":"Gérez les contenus pédagogiques et les comptes des élèves.","صلاحيات مسؤول":"Accès administrateur","إضافة المحتوى إلى المكتبة":"Ajouter du contenu à la bibliothèque","إضافة درس":"Ajouter un cours","أضف عنوان الدرس والمادة والمستوى والشعبة، ثم ارفع ملف PDF. يمكنك إرفاق فيديو وأسئلة تدريبية.":"Ajoutez un titre, une matière, un niveau et une filière, puis joignez un PDF, une vidéo et des exercices.","＋ إضافة درس جديد":"＋ Nouveau cours","رفع حولية":"Ajouter un sujet d'examen","ارفع موضوع امتحان سابق بصيغة PDF، وحدد المادة والمستوى والشعبة ليجده الطلاب في المكتبة.":"Ajoutez un ancien sujet au format PDF et classez-le par matière, niveau et filière.","＋ رفع حولية جديدة":"＋ Ajouter un sujet","بنك الأسئلة التدريبية":"Banque de questions","أضف أسئلة مستقلة، واربط كل سؤال بالمادة والدرس المناسب حتى يظهر للطالب بعد إتمام المراجعة.":"Créez des questions et associez-les aux cours correspondants.","＋ إدارة الأسئلة التدريبية":"＋ Gérer les questions","متابعة حسابات الطلاب وتقدمهم":"Suivi des élèves et de leur progression","البريد الإلكتروني والمستوى والشعبة ونسب المراجعة ونتائج الاختبارات.":"E-mail, niveau, filière, progression et résultats des quiz.","تحديث البيانات ↻":"Actualiser ↻",
+  "المميزات":"Fonctionnalités","كل ما تحتاجه للنجاح في مكان واحد: دروس منظمة، مكتبة شاملة، اختبارات تفاعلية، ومساعد ذكي يرافقك خطوة بخطوة.":"Cours, bibliothèque, quiz et assistant intelligent réunis pour vous accompagner.",
+  "العودة":"Retour","إغلاق":"Fermer","حفظ":"Enregistrer","إلغاء":"Annuler","حذف":"Supprimer","تعديل":"Modifier","تفاصيل":"Détails","تحديث":"Actualiser"
+ };
+ const frenchToArabic=Object.fromEntries(Object.entries(arabicToFrench).map(([a,b])=>[b,a]));
+ const attrMap=[
+  ["#searchInput","placeholder","ابحث باسم الدرس أو المادة...","Rechercher un cours ou une matière…"],
+  ["#examSourceSearch","placeholder","ابحث عن درس أو مادة...","Rechercher un cours ou une matière…"],
+  ["#chatInput","placeholder","اكتب سؤالك عن الدرس أو أي موضوع دراسي...","Posez votre question sur un cours ou un sujet…"],
+  ["#chatInput","aria-label","اكتب سؤالك عن الدرس أو أي موضوع دراسي...","Posez votre question sur un cours ou un sujet…"]
+ ];
+ function translateTextNodes(lang){
+  const dict=lang==="fr"?arabicToFrench:frenchToArabic;
+  const skip="#resourceGrid,#examSourceList,#chatlog,#examAnswer,#examResult,#lessonReaderBody,#lessonQuizContent,#lessonQuizFooter,#assistantLesson,#studentWelcome";
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+   const parent=node.parentElement;
+   if(!parent||parent.closest("script,style,textarea,option,[contenteditable='true']")||parent.closest(skip))continue;
+   const raw=node.nodeValue,trimmed=raw.trim();
+   if(!trimmed||!dict[trimmed])continue;
+   const start=raw.match(/^\s*/)?.[0]||"",end=raw.match(/\s*$/)?.[0]||"";
+   node.nodeValue=start+dict[trimmed]+end;
+  }
+  for(const [selector,attr,ar,fr] of attrMap){
+   const el=document.querySelector(selector);if(el)el.setAttribute(attr,lang==="fr"?fr:ar);
+  }
+ }
+ function getStudentName(user,profile){
+  const raw=profile?.full_name||user?.user_metadata?.full_name||user?.user_metadata?.name||user?.user_metadata?.given_name||"";
+  return String(raw).trim().slice(0,80);
+ }
+ function syncStudentWelcome(lang){
+  const box=document.getElementById("studentWelcome");
+  if(!box)return;
+  const user=typeof currentUser!=="undefined"?currentUser:null;
+  const role=typeof currentRole!=="undefined"?currentRole:null;
+  const profile=typeof currentProfile!=="undefined"?currentProfile:null;
+  const isStudent=!!user&&role==="student";
+  box.classList.toggle("hide",!isStudent);
+  if(!isStudent)return;
+  const name=getStudentName(user,profile);
+  const greetingName=name|| (lang==="fr"?"notre élève":"طالبنا");
+  const pending=profile?.account_approved!==true;
+  document.getElementById("studentGreetingTitle").textContent=lang==="fr"?"Bonjour, "+greetingName+" !":"مرحباً بك، "+greetingName+"!";
+  document.getElementById("studentGreetingSubtitle").textContent=lang==="fr"?(pending?"Votre inscription attend encore la validation de l'administration.":"Votre espace est prêt. Reprenez vos cours et poursuivez vos progrès."):(pending?"حسابك بانتظار تفعيل المسؤول. ستظهر لك الدروس والاختبارات بعد التفعيل.":"مساحتك جاهزة. واصل دروسك ومراجعتك وتقدّمك خطوة بخطوة.");
+  const avatar=document.getElementById("studentWelcomeAvatar");
+  avatar.textContent=(name||"ط").trim().charAt(0);
+ }
+ function applyUiLanguage(){
+  const lang=localStorage.getItem("rr-language")==="fr"?"fr":"ar";
+  root.lang=lang==="fr"?"fr":"ar";root.dir=lang==="fr"?"ltr":"rtl";
+  translateTextNodes(lang);
+  const submit=document.getElementById("authSubmit");
+  const activeAuthTab=document.querySelector("#authTabs [data-auth-tab].active");
+  if(submit && !document.getElementById("authForm")?.classList.contains("hide")){
+   const mode=activeAuthTab?.getAttribute("data-auth-tab")||"login";
+   const submitLabel=lang==="fr"?(mode==="signup"?"Créer le compte":"Connexion"):(mode==="signup"?"إنشاء الحساب":"دخول");
+   if(submit.textContent!==submitLabel)submit.textContent=submitLabel;
+  }
+  const btn=document.getElementById("languageBtn");
+  if(btn){btn.textContent=lang==="fr"?"عربي":"FR";btn.setAttribute("aria-label",lang==="fr"?"Passer en arabe":"التبديل إلى الفرنسية");}
+  syncStudentWelcome(lang);
+  document.querySelectorAll(".mobileDock a").forEach(a=>a.classList.toggle("dockActive",a.getAttribute("href")===(location.hash||"#home")));
+ }
+ const langBtn=document.getElementById("languageBtn");
+ if(langBtn)langBtn.addEventListener("click",()=>{
+  localStorage.setItem("rr-language",localStorage.getItem("rr-language")==="fr"?"ar":"fr");
+  applyUiLanguage();
+ });
+ const accountTitle=document.getElementById("accountTitle");
+ if(accountTitle&&"MutationObserver" in window){
+  const observer=new MutationObserver(()=>{syncStudentWelcome(localStorage.getItem("rr-language")==="fr"?"fr":"ar");applyUiLanguage();});
+  observer.observe(accountTitle,{childList:true,characterData:true,subtree:true});
+ }
+ if("MutationObserver" in window){
+  ["authModal","adminPanel","adminSecurityGate","questionBankModal","studyPathModal"].forEach(id=>{
+   const target=document.getElementById(id);
+   if(target){const observer=new MutationObserver(()=>{applyUiLanguage();});observer.observe(target,{childList:true,characterData:true,subtree:true});}
+  });
+ }
+ document.querySelectorAll(".mobileDock a").forEach(a=>a.addEventListener("click",()=>{
+  document.querySelectorAll(".mobileDock a").forEach(x=>x.classList.remove("dockActive"));a.classList.add("dockActive");
+ }));
+ window.addEventListener("hashchange",()=>{
+  document.querySelectorAll(".mobileDock a").forEach(a=>a.classList.toggle("dockActive",a.getAttribute("href")===location.hash));
+ });
+ applyUiLanguage();
+})();
+</script>
+
 </body></html>
