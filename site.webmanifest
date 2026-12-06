@@ -1,0 +1,19 @@
+{
+  "name": "منصة علي بن أبي طالب للمراجعة الذكية",
+  "short_name": "علي بن أبي طالب",
+  "lang": "ar-DZ",
+  "dir": "rtl",
+  "start_url": "/student/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080f1e",
+  "theme_color": "#0b1830",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
