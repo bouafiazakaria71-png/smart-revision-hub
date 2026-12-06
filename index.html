@@ -1314,6 +1314,47 @@ html[dir="ltr"] .form label{text-align:left}
  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
 
+
+
+/* صفحة إلزامية لاختيار المسار الدراسي بعد أول دخول */
+#studyPathModal{
+ padding:0;
+ background:radial-gradient(ellipse at 18% 12%,#286f7860,transparent 38%),radial-gradient(ellipse at 88% 86%,#4d54a34d,transparent 40%),var(--bg);
+ backdrop-filter:blur(16px);
+}
+#studyPathModal .studyPathDialog{
+ width:min(100%,980px);max-width:none;min-height:100dvh;max-height:none;
+ overflow-y:auto;margin:0 auto;padding:clamp(28px,6vw,76px);
+ border:0;border-radius:0;background:transparent;box-shadow:none;
+ display:flex;flex-direction:column;justify-content:center;gap:18px;
+}
+#studyPathModal .studyPathDialog::before{
+ content:"ALI IBN ABI TALIB  /  STUDENT PROFILE";display:block;width:max-content;max-width:100%;
+ padding:8px 13px;border:1px solid color-mix(in srgb,var(--brand) 45%,transparent);
+ border-radius:99px;color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,transparent);
+ font:700 11px/1.4 "Space Grotesk",sans-serif;letter-spacing:1.1px;
+}
+#studyPathModal .dialogHead{align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+#studyPathModal .dialogHead h2{font-size:clamp(27px,4vw,42px);line-height:1.35;letter-spacing:-.6px}
+#studyPathModal .dialogHead .tag{font-size:12px;padding:7px 12px}
+#studyPathModal .studyPathIntro{max-width:760px;margin:0;padding:0;border:0;background:transparent;color:var(--muted);font-size:16px;line-height:2}
+#studyPathModal .studyPathEmail{margin:0;padding:10px 14px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 86%,transparent)}
+#studyPathModal #studyPathForm{
+ width:min(100%,720px);margin:4px 0 0;padding:clamp(18px,3vw,30px);
+ border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:24px;
+ background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 24px 75px #0003;gap:18px;
+}
+#studyPathModal #studyPathForm label{display:grid;gap:8px;font-size:14px;color:var(--text)}
+#studyPathModal #studyPathForm .field{min-height:54px;font-size:16px}
+#studyPathModal #studyPathForm .helpText{line-height:1.9}
+#studyPathModal #saveStudyPathBtn{min-height:56px;width:100%;font-size:15px}
+@media(max-width:620px){
+ #studyPathModal .studyPathDialog{padding:28px 18px 34px;gap:14px}
+ #studyPathModal .dialogHead h2{font-size:27px}
+ #studyPathModal .studyPathIntro{font-size:14px;line-height:1.9}
+ #studyPathModal #studyPathForm{border-radius:19px;padding:17px}
+}
+@media(prefers-reduced-motion:reduce){#studyPathModal *{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1581,8 +1622,12 @@ function hasAdminAccess(){return isAdminPortal() && !!currentUser && currentRole
 function applyPortalMode(){
  const adminPortal=isAdminPortal();
  const pendingAccount=!!currentUser&&currentRole==="student"&&currentProfile?.account_approved!==true;
+ const needsStudyPath=!!currentUser&&currentRole==="student"&&
+  !(String(currentProfile?.level||"").trim()&&String(currentProfile?.stream||"").trim());
+ const studentRestricted=pendingAccount||needsStudyPath;
  document.body.classList.toggle("admin-portal",adminPortal);
  document.body.classList.toggle("account-pending",pendingAccount);
+ document.body.classList.toggle("study-path-required",needsStudyPath);
  const brand=$("brandHomeLink");if(brand)brand.href=adminPortal?"/admin/":"/student/";
  $("signupOpen").classList.toggle("hide",adminPortal || !!currentUser);
  const signupTab=document.querySelector('[data-auth-tab="signup"]');if(signupTab)signupTab.classList.toggle("hide",adminPortal);
@@ -1593,10 +1638,10 @@ function applyPortalMode(){
   adminLink.classList.toggle("hide",!adminPortal);
  }
  ["features","levels","library","examSolver","assistant"].forEach(id=>{
-  const section=$(id);if(section)section.classList.toggle("hide",pendingAccount);
+  const section=$(id);if(section)section.classList.toggle("hide",studentRestricted);
  });
  document.querySelectorAll('.navlinks a[href="#features"],.navlinks a[href="#levels"],.navlinks a[href="#library"],.navlinks a[href="#examSolver"],.navlinks a[href="#assistant"],.heroLibraryBtn,.heroAssistantBtn,#heroStart,.examFeature')
-  .forEach(link=>link.classList.toggle("hide",pendingAccount));
+  .forEach(link=>link.classList.toggle("hide",studentRestricted));
  const approvalNotice=$("accountApprovalNotice");
  if(approvalNotice)approvalNotice.classList.toggle("hide",!pendingAccount);
 }
@@ -1886,7 +1931,7 @@ async function saveStudyPath(event){
   const {data,error}=await supabase.from("profiles")
    .update({level,stream,updated_at:new Date().toISOString()})
    .eq("id",currentUser.id)
-   .select("id,full_name,email,level,stream,role")
+   .select("id,full_name,email,level,stream,role,account_approved")
    .single();
   if(error)throw error;
   currentProfile=data;
@@ -1894,9 +1939,10 @@ async function saveStudyPath(event){
   syncStudyPathUI();
   studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;
   updateAccount(currentUser,currentRole,currentProfile);
-  renderResources(resources);renderExamSources();
-  await loadLessonProgress();
-  toast("تم حفظ سنتك الدراسية وشعبتك بنجاح.");
+  await loadResources();
+  toast(currentProfile?.account_approved===true
+   ?"تم حفظ سنتك الدراسية وشعبتك، وعُرضت لك الموارد المطابقة لمسارك."
+   :"تم حفظ سنتك الدراسية وشعبتك. سيظهر المحتوى بعد موافقة المسؤول على حسابك.");
  }catch(error){
   console.error("save student study path",error);
   toast("تعذر حفظ بياناتك الدراسية. حاول مجدداً.");
@@ -1913,10 +1959,11 @@ function syncStudyPathUI(){
 }
 async function persistStudentStudyPath(){
  if(!supabase||!currentUser||currentRole!=="student"||!isValidStudyPath(selectedLevel,selectedStream))return;
- const {data,error}=await supabase.from("profiles").update({level:selectedLevel,stream:selectedStream,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("full_name,email,level,stream,role").single();
+ const {data,error}=await supabase.from("profiles").update({level:selectedLevel,stream:selectedStream,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("full_name,email,level,stream,role,account_approved").single();
  if(error){toast("تعذر حفظ المستوى والشعبة في حسابك.");return}
  currentProfile={...(currentProfile||{}),...data};
  updateAccount(currentUser,currentRole,currentProfile);
+ await loadResources();
 }
 async function loadProfile(user){
  const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved").eq("id",user.id).maybeSingle();
@@ -2002,11 +2049,22 @@ async function loadResources(){
   resources=[];studyQuestions=[];lessonProgress=[];
   renderResources([]);renderAssistantLessons();return;
  }
+ if(currentRole==="student"&&!isValidStudyPath(selectedLevel,selectedStream)){
+  resources=[];studyQuestions=[];lessonProgress=[];
+  renderResources([]);renderAssistantLessons();return;
+ }
  if(!supabase){resources=[];studyQuestions=[];await loadLessonProgress();renderResources([]);return}
  const resourceResult=await readAllPages(
-  ()=>supabase.from("study_resources")
-    .select("id,title,subject,level,stream,kind,description,file_url,video_url,created_at")
-    .order("created_at",{ascending:false}).order("id",{ascending:true}),
+  ()=>{
+   let query=supabase.from("study_resources")
+    .select("id,title,subject,level,stream,kind,description,file_url,video_url,created_at");
+   // Student queries are scoped to the saved year and stream. A null stream
+   // represents a resource shared by all streams within that same year.
+   if(currentRole==="student"){
+    query=query.eq("level",selectedLevel).or("stream.is.null,stream.eq."+selectedStream);
+   }
+   return query.order("created_at",{ascending:false}).order("id",{ascending:true});
+  },
   500
  );
  if(resourceResult.error){
@@ -2043,8 +2101,18 @@ function renderResources(items){
   if(loginButton)loginButton.addEventListener("click",()=>openAuth("login"));
   return;
  }
+ if(currentRole==="student"&&!isValidStudyPath(selectedLevel,selectedStream)){
+  grid.innerHTML='<div class="empty"><strong>أكمل بياناتك الدراسية أولاً.</strong><p>اختر السنة الدراسية والشعبة حتى نعرض لك الدروس المناسبة فقط.</p></div>';
+  return;
+ }
  const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value;
- const filtered=items.filter(r=>(!type||r.kind===type)&&(!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream)&&(!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q)));
+ const filtered=items.filter(r=>
+  (!type||r.kind===type)&&
+  (currentRole==="student"
+   ? r.level===selectedLevel&&(!r.stream||r.stream===selectedStream)
+   : (!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream))&&
+  (!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q))
+ );
  if(!filtered.length){grid.innerHTML='<div class="empty">لا توجد موارد مطابقة حاليًا. جرّب تغيير البحث أو اختيار مستوى آخر.</div>';return}
  grid.innerHTML=filtered.map(r=>{
   const pdf=safeUrl(r.file_url||""),video=safeUrl(r.video_url||"");
@@ -2231,8 +2299,16 @@ function renderAssistantLessons(){
  const select=$("assistantLesson");
  if(select){
   const previous=select.value;
-  select.innerHTML='<option value="">أسئلة عامة — دون اختيار درس</option>'+resources.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.title,r.subject,r.level].filter(Boolean).join(" • "))+'</option>').join("");
-  if(resources.some(r=>r.id===previous))select.value=previous;
+  if(currentRole==="student"&&!isValidStudyPath(selectedLevel,selectedStream)){
+   select.innerHTML='<option value="">أكمل اختيار السنة والشعبة أولاً</option>';
+   select.value="";
+  }else{
+   const visibleResources=currentRole==="student"
+    ?resources.filter(r=>r.level===selectedLevel&&(!r.stream||r.stream===selectedStream))
+    :resources;
+   select.innerHTML='<option value="">أسئلة عامة — دون اختيار درس</option>'+visibleResources.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.title,r.subject,r.level].filter(Boolean).join(" • "))+'</option>').join("");
+   if(visibleResources.some(r=>r.id===previous))select.value=previous;
+  }
  }
  renderExamSources();
 }
