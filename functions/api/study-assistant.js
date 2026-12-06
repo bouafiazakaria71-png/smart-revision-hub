@@ -129,6 +129,7 @@ export async function onRequest({ request, env }) {
     ? payload.lessonText.trim().slice(0, MAX_LESSON_TEXT) : "";
   const examImageData = typeof payload.imageData === "string" ? payload.imageData : "";
   const examResourceInputs = Array.isArray(payload.examResources) ? payload.examResources : [];
+  let examResourceIds = [];
 
   if (mode === "ask" && !message) return json({ error: "اكتب سؤالك أولاً." }, 400);
   if (resourceId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(resourceId)) {
@@ -144,8 +145,8 @@ export async function onRequest({ request, env }) {
     if (examResourceInputs.length < 1 || examResourceInputs.length > MAX_EXAM_SOURCES) {
       return json({ error: "تعذر قراءة قائمة الدروس كاملة. يجب ألا يتجاوز عدد المراجع 100 مرجع في الطلب الواحد." }, 400);
     }
-    const ids = examResourceInputs.map(item => item?.id);
-    if (ids.some(id => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) || new Set(ids).size !== ids.length) {
+    examResourceIds = examResourceInputs.map(item => item?.id);
+    if (examResourceIds.some(id => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) || new Set(examResourceIds).size !== examResourceIds.length) {
       return json({ error: "قائمة المراجع تحتوي على معرّف غير صالح أو مكرر." }, 400);
     }
     if (examResourceInputs.some(item => typeof item?.text !== "string" || item.text.trim().length < 60 || item.text.length > MAX_EXAM_REFERENCE_PER_SOURCE)) {
@@ -181,7 +182,7 @@ export async function onRequest({ request, env }) {
       if (profile.role !== "admin" && (!profile.level || !profile.stream)) {
         return json({ error: "أكمل تحديد المستوى والشعبة في حسابك قبل حل الفرض." }, 403);
       }
-      const resourceIdsFilter = "(" + ids.join(",") + ")";
+      const resourceIdsFilter = "(" + examResourceIds.join(",") + ")";
       const resourceRows = await supabaseGet(
         "/rest/v1/study_resources?select=id,title,subject,level,stream,kind,description&id=in." + encodeURIComponent(resourceIdsFilter) + "&limit=" + MAX_EXAM_SOURCES,
         authorization
