@@ -1317,8 +1317,12 @@ html[dir="ltr"] .form label{text-align:left}
 
 
 /* صفحة إلزامية لاختيار المسار الدراسي بعد أول دخول */
+html.studyPathLocked,body.studyPathLocked{overflow:hidden!important;overscroll-behavior:none!important}
+body.studyPathLocked .mobileDock{display:none!important}
 #studyPathModal{
  padding:0;
+ z-index:120;
+ overscroll-behavior:contain;
  background:radial-gradient(ellipse at 18% 12%,#286f7860,transparent 38%),radial-gradient(ellipse at 88% 86%,#4d54a34d,transparent 40%),var(--bg);
  backdrop-filter:blur(16px);
 }
@@ -1531,10 +1535,10 @@ html[dir="ltr"] .form label{text-align:left}
 <footer class="footer"><div class="wrap footerInner"><span>© <span id="year"></span> علي بن أبي طالب — منصة تعليمية لدعم التلميذ الجزائري.</span><span>التعلّم رحلة، وكل خطوة تصنع فرقًا.</span></div></footer>
 <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="dialog"><div class="dialogHead"><h2 id="authTitle">مرحبًا بك</h2><button class="iconbtn" data-close="authModal" aria-label="إغلاق">✕</button></div><p id="authDesc">أنشئ حسابك أو سجّل الدخول للمتابعة.</p><div class="tabs" id="authTabs"><button class="active" data-auth-tab="login">تسجيل الدخول</button><button data-auth-tab="signup">إنشاء حساب</button></div>
 <form class="form" id="authForm"><label id="nameWrap" class="hide">الاسم الكامل<input class="field" id="fullName" maxlength="80" autocomplete="name"></label><label>البريد الإلكتروني<input class="field" id="email" type="email" autocomplete="email" required maxlength="254"></label><label>كلمة المرور<input class="field" id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label><label id="levelWrap" class="hide">المستوى الدراسي<select class="field" id="level"><option value="">اختر مستواك الدراسي</option><option>الأولى ثانوي</option><option>الثانية ثانوي</option><option>الثالثة ثانوي</option></select></label><label id="streamWrap" class="hide">الشعبة<select class="field" id="stream" required><option value="">اختر المستوى الدراسي أولاً</option></select></label><button class="btn primary" id="authSubmit" type="submit">دخول</button><div class="oauthDivider">أو</div><button class="btn googleBtn" id="googleAuthBtn" type="button"><span class="googleMark" aria-hidden="true">G</span> المتابعة باستخدام Google</button><button class="btn ghost small" type="button" id="forgotBtn">نسيت كلمة المرور؟</button></form><form class="form hide" id="passwordRecoveryForm"><p class="helpText">أدخل كلمة مرور جديدة. بعد حفظها يمكنك الدخول بالبريد الإلكتروني وكلمة المرور دون استخدام Google.</p><label>كلمة المرور الجديدة<input class="field" id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><label>تأكيد كلمة المرور<input class="field" id="confirmNewPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><button class="btn primary" id="saveNewPasswordBtn" type="submit">حفظ كلمة المرور</button><button class="btn ghost small" type="button" id="cancelRecoveryBtn">العودة إلى تسجيل الدخول</button></form></div></div>
-<div class="modal" id="studyPathModal" role="dialog" aria-modal="true" aria-labelledby="studyPathTitle">
+<div class="modal" id="studyPathModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="studyPathTitle">
  <div class="dialog studyPathDialog">
   <div class="dialogHead"><h2 id="studyPathTitle">أكمل بياناتك الدراسية</h2><span class="tag">خطوة مطلوبة</span></div>
-  <p class="studyPathIntro">مرحباً بك في منصة علي بن أبي طالب. اختر سنتك الدراسية وشعبتك حتى نعرض لك الدروس والاختبارات المناسبة لمسارك، ويستطيع المسؤول معرفة توزيع التلاميذ حسب المستوى والشعبة.</p>
+  <p class="studyPathIntro">مرحباً بك في منصة علي بن أبي طالب. اختر سنتك الدراسية وشعبتك حتى نعرض لك دروس سنتك وشعبتك فقط دون خلط مع مسارات أخرى. لن تدخل إلى المكتبة قبل حفظ هذا الاختيار.</p>
   <p class="studyPathEmail" id="studyPathEmail"></p>
   <form class="form" id="studyPathForm">
    <label>السنة الدراسية
@@ -1647,7 +1651,18 @@ function applyPortalMode(){
 }
 applyPortalMode();
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3800)}
-function modal(id,show=true){if(id==="studyPathModal"&&!show&&!studyPathSaving)return;$(id).classList.toggle("show",show);if(id==="lessonQuizModal"&&!show)activeLessonQuiz=null}
+function modal(id,show=true){
+ if(id==="studyPathModal"&&!show&&!studyPathSaving)return;
+ const element=$(id);
+ if(!element)return;
+ element.classList.toggle("show",show);
+ if(id==="studyPathModal"){
+  document.documentElement.classList.toggle("studyPathLocked",show);
+  document.body.classList.toggle("studyPathLocked",show);
+  element.setAttribute("aria-hidden",show?"false":"true");
+ }
+ if(id==="lessonQuizModal"&&!show)activeLessonQuiz=null
+}
 function safeUrl(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}}
 function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
@@ -2061,7 +2076,7 @@ async function loadResources(){
    // Student queries are scoped to the saved year and stream. A null stream
    // represents a resource shared by all streams within that same year.
    if(currentRole==="student"){
-    query=query.eq("level",selectedLevel).or("stream.is.null,stream.eq."+selectedStream);
+    query=query.eq("level",selectedLevel).eq("stream",selectedStream);
    }
    return query.order("created_at",{ascending:false}).order("id",{ascending:true});
   },
@@ -2109,7 +2124,7 @@ function renderResources(items){
  const filtered=items.filter(r=>
   (!type||r.kind===type)&&
   (currentRole==="student"
-   ? r.level===selectedLevel&&(!r.stream||r.stream===selectedStream)
+   ? r.level===selectedLevel&&r.stream===selectedStream
    : (!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream))&&
   (!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q))
  );
