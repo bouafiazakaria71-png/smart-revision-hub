@@ -1317,6 +1317,12 @@ html[dir="ltr"] .form label{text-align:left}
 
 
 /* صفحة إلزامية لاختيار المسار الدراسي بعد أول دخول */
+.accountDetailsGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;gap:12px}
+.accountDetail{padding:18px;display:grid;gap:9px;min-width:0}
+.accountDetail span{font-size:12px;color:var(--muted);font-weight:700}
+.accountDetail strong{font-size:15px;overflow-wrap:anywhere}
+.accountPrivacyNote{margin-top:12px}
+@media(max-width:620px){.accountDetailsGrid{grid-template-columns:1fr 1fr;gap:8px}.accountDetail{padding:13px}.accountDetail strong{font-size:13px}}
 html.studyPathLocked,body.studyPathLocked{overflow:hidden!important;overscroll-behavior:none!important}
 body.studyPathLocked .mobileDock{display:none!important}
 #studyPathModal{
@@ -1521,7 +1527,20 @@ body.studyPathLocked .mobileDock{display:none!important}
     <div class="assistantFootnote">تُرسل الأسئلة ومقتطف الدرس إلى مزوّد الذكاء الاصطناعي لمعالجتها. لا تكتب بيانات شخصية أو كلمات مرور. قد يخطئ المساعد؛ راجع المعلومات المهمة مع الدرس أو الأستاذ.</div>
   </div>
 </section>
-<section class="wrap section" id="account"><div class="card profile"><div class="avatar" id="avatar">ز</div><div style="flex:1"><strong id="accountTitle">مساحة التلميذ</strong><div id="accountSub" style="color:var(--muted);font-size:13px">سجّل الدخول لمزامنة حسابك وبياناتك.</div></div><button class="btn small" id="accountAction">تسجيل الدخول</button></div></section>
+<section class="wrap section" id="account">
+ <div class="sectionHead"><div><span class="eyebrow">ملفك الشخصي</span><h2>حسابي</h2><p>راجع معلومات حسابك وبياناتك الدراسية وحالة تفعيلك.</p></div></div>
+ <div class="card profile"><div class="avatar" id="avatar">ز</div><div style="flex:1;min-width:0"><strong id="accountTitle">مساحة التلميذ</strong><div id="accountSub" style="color:var(--muted);font-size:13px">سجّل الدخول لمزامنة حسابك وبياناتك.</div></div><button class="btn small" id="accountAction">تسجيل الدخول</button></div>
+ <div class="grid accountDetailsGrid" id="accountDetails" aria-live="polite">
+  <article class="card accountDetail"><span>الاسم الكامل</span><strong id="accountFullName">—</strong></article>
+  <article class="card accountDetail"><span>البريد الإلكتروني</span><strong id="accountEmail">—</strong></article>
+  <article class="card accountDetail"><span>نوع الحساب</span><strong id="accountRole">—</strong></article>
+  <article class="card accountDetail"><span>السنة الدراسية</span><strong id="accountLevel">—</strong></article>
+  <article class="card accountDetail"><span>الشعبة</span><strong id="accountStream">—</strong></article>
+  <article class="card accountDetail"><span>حالة الحساب</span><strong id="accountStatus">—</strong></article>
+  <article class="card accountDetail"><span>تاريخ إنشاء الحساب</span><strong id="accountCreated">—</strong></article>
+ </div>
+ <p class="helpText accountPrivacyNote">لأمان حسابك، لا نعرض كلمات المرور أو رموز تسجيل الدخول هنا. لا يمكن للطالب تغيير نوع حسابه أو صلاحياته.</p>
+</section>
 </main>
 
 <nav class="mobileDock" aria-label="التنقل السريع">
@@ -1743,6 +1762,12 @@ function stopAdminAnalyticsRealtime(){
  if(adminAnalyticsTimer){clearTimeout(adminAnalyticsTimer);adminAnalyticsTimer=null}
  if(supabase&&adminAnalyticsChannel){supabase.removeChannel(adminAnalyticsChannel);adminAnalyticsChannel=null}
 }
+function renderAccountDetails(user,role="student",profile=null){
+ const fields={accountFullName:profile?.full_name||user?.user_metadata?.full_name||"—",accountEmail:user?.email||profile?.email||"—",accountRole:role==="admin"?"مسؤول":"طالب",accountLevel:role==="student"?(profile?.level||"لم تُحدد بعد"):"غير منطبق",accountStream:role==="student"?(profile?.stream||"لم تُحدد بعد"):"غير منطبق",accountStatus:!user?"غير مسجل":role==="admin"?"حساب مسؤول":profile?.account_approved===true?"مفعّل": "بانتظار موافقة المسؤول",accountCreated:profile?.created_at?new Date(profile.created_at).toLocaleDateString("ar-DZ",{year:"numeric",month:"long",day:"numeric"}):"غير متاح"};
+ Object.entries(fields).forEach(([id,value])=>{const node=$(id);if(node)node.textContent=value});
+ $("accountDetails")?.classList.toggle("hide",!user);
+ document.querySelector(".accountPrivacyNote")?.classList.toggle("hide",!user);
+}
 function updateAccount(user,role="student",profile=null){
  currentProfile=profile||null;
  if(!user&&$("studyPathModal")?.classList.contains("show")){studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false}
@@ -1764,7 +1789,8 @@ function updateAccount(user,role="student",profile=null){
  $("loginOpen").classList.toggle("hide",!!user);
  $("signupOpen").classList.toggle("hide",!!user||isAdminPortal());
  $("logoutBtn").classList.toggle("hide",!user);
- $("accountAction").textContent=user?(role==="student"?"بياناتك الدراسية":"الحساب"):"تسجيل الدخول";
+ $("accountAction").textContent=user?(role==="student"?"تعديل المسار الدراسي":"عرض الحساب"):"تسجيل الدخول";
+ renderAccountDetails(user,role,profile);
  const displayName=(profile?.full_name||user?.user_metadata?.full_name||"").trim();
  $("accountTitle").textContent=user?(displayName||user.email):"مساحة التلميذ";
  $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):(role==="student"&&profile?.account_approved!==true?"الحساب بانتظار تفعيل المسؤول":"تم تسجيل الدخول"))):"سجّل الدخول لمزامنة حسابك وبياناتك.";
@@ -1946,7 +1972,7 @@ async function saveStudyPath(event){
   const {data,error}=await supabase.from("profiles")
    .update({level,stream,updated_at:new Date().toISOString()})
    .eq("id",currentUser.id)
-   .select("id,full_name,email,level,stream,role,account_approved")
+   .select("id,full_name,email,level,stream,role,account_approved,created_at")
    .single();
   if(error)throw error;
   currentProfile=data;
@@ -1981,7 +2007,7 @@ async function persistStudentStudyPath(){
  await loadResources();
 }
 async function loadProfile(user){
- const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved").eq("id",user.id).maybeSingle();
+ const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved,created_at").eq("id",user.id).maybeSingle();
  if(error){
   console.warn("profile",error.message);
   currentUser=user;updateAccount(user,"student",null);
@@ -2859,7 +2885,7 @@ async function refreshSession(){if(!supabase){$("configNotice").classList.remove
 $("themeBtn").addEventListener("click",()=>{document.documentElement.classList.toggle("light");localStorage.setItem("rr-theme",document.documentElement.classList.contains("light")?"light":"dark");$("themeBtn").textContent=document.documentElement.classList.contains("light")?"☾":"☀"});
 if(localStorage.getItem("rr-theme")==="light"){document.documentElement.classList.add("light");$("themeBtn").textContent="☾"}
 $("menuBtn").addEventListener("click",()=>$("navlinks").classList.toggle("open"));document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
-$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));$("accountAction").addEventListener("click",()=>currentUser&&currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):openAuth("login"));$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
+$("loginOpen").addEventListener("click",()=>openAuth("login"));$("signupOpen").addEventListener("click",()=>openAuth("signup"));$("heroStart").addEventListener("click",()=>$("library").scrollIntoView({behavior:"smooth"}));$("accountAction").addEventListener("click",()=>currentUser?(currentRole==="student"?showStudyPathSetup(currentUser,currentProfile):$("account").scrollIntoView({behavior:"smooth"})):openAuth("login"));$("logoutBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const {error}=await supabase.auth.signOut();if(error)toast("تعذر تسجيل الخروج: "+error.message);else{resetAdminCaptchaState();studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;toast("تم تسجيل الخروج.")}});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>modal(b.dataset.close,false)));document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)modal(m.id,false)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>modal(m.id,false))});
 document.querySelectorAll("[data-auth-tab]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authTab)));
 $("resLevel").addEventListener("change",()=>{populateResourceStreamOptions();populateResourceSubjectOptions();});
