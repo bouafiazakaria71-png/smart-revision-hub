@@ -154,6 +154,7 @@
 - `supabase-student-analytics-upgrade.sql`: مستوى الطالب ومزامنة البريد وسياسة قراءة التقدم للمسؤول وتفعيل Realtime.
 - `supabase-security-hardening.sql`: حماية سياسات RLS وصلاحيات المسؤول وحد الاستخدام اليومي للمساعد.
 - `supabase-account-approval-upgrade.sql`: تقييد حسابات الطلاب الجديدة حتى تفعيلها من لوحة المسؤول.
+- `supabase-ai-usage-quota-guard.sql`: حماية عدّاد المساعد الذكي من التعديل المباشر أو إعادة الضبط، مع إبقاء احتساب الطلبات عبر الدالة الخادمية.
 
 ## ملاحظات
 
