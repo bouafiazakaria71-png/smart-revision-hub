@@ -2803,11 +2803,49 @@ function addAssistantBubble(role,content,extraClass=""){
  const el=document.createElement("div");el.className="bubble "+role+(extraClass?" "+extraClass:"");el.textContent=content;
  $("chatlog").appendChild(el);$("chatlog").scrollTop=$("chatlog").scrollHeight;return el;
 }
+function getStudyPdfObjectPath(fileUrl){
+ try{
+  const url=new URL(fileUrl);
+  const prefix="/storage/v1/object/public/study-pdfs/";
+  if(url.protocol!=="https:"||url.hostname!=="fxrfxilxbxrkxadgfkxw.supabase.co"||!url.pathname.startsWith(prefix))return null;
+  const path=decodeURIComponent(url.pathname.slice(prefix.length));
+  if(!path||path.startsWith("/")||path.split("/").some(part=>!part||part==="."||part===".."))throw new Error("مسار ملف PDF غير صالح.");
+  return path;
+ }catch(error){
+  if(error instanceof TypeError)return null;
+  throw error;
+ }
+}
+async function resolveStudyPdfUrl(fileUrl){
+ const path=getStudyPdfObjectPath(fileUrl);
+ if(!path)return fileUrl;
+ if(!supabase||!currentUser)throw new Error("سجّل الدخول لفتح ملف PDF.");
+ const {data,error}=await supabase.storage.from("study-pdfs").createSignedUrl(path,600);
+ if(error||!data?.signedUrl)throw new Error(error?.message||"تعذر إنشاء رابط آمن لملف PDF.");
+ return data.signedUrl;
+}
+document.addEventListener("click",event=>{
+ const target=event.target instanceof Element?event.target:event.target?.parentElement;
+ const link=target?.closest("a[href]");
+ if(!link)return;
+ let path;
+ try{path=getStudyPdfObjectPath(link.href)}catch(error){toast(error?.message||"رابط PDF غير صالح.");event.preventDefault();return}
+ if(!path)return;
+ event.preventDefault();
+ const popup=window.open("about:blank","_blank");
+ if(!popup){toast("اسمح بفتح نافذة جديدة لعرض ملف PDF.");return}
+ popup.opener=null;
+ resolveStudyPdfUrl(link.href).then(url=>popup.location.replace(url)).catch(error=>{
+  try{popup.close()}catch{}
+  toast("تعذر فتح ملف PDF: "+(error?.message||"خطأ في الصلاحيات."));
+ });
+});
 async function extractLessonPdfText(fileUrl){
  if(pdfTextCache.has(fileUrl))return pdfTextCache.get(fileUrl);
  const task=(async()=>{
-  const url=new URL(fileUrl);
-  if(url.protocol!=="https:"||url.hostname!=="fxrfxilxbxrkxadgfkxw.supabase.co"||!url.pathname.startsWith("/storage/v1/object/public/study-pdfs/")){
+  const accessUrl=await resolveStudyPdfUrl(fileUrl);
+  const url=new URL(accessUrl);
+  if(url.protocol!=="https:"||url.hostname!=="fxrfxilxbxrkxadgfkxw.supabase.co"||!url.pathname.startsWith("/storage/v1/object/sign/study-pdfs/")){
    throw new Error("رابط ملف PDF ليس من مكتبة الدروس المعتمدة.");
   }
   const response=await fetch(url.toString(),{mode:"cors",credentials:"omit"});
