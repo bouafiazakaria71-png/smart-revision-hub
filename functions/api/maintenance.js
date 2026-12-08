@@ -90,6 +90,70 @@ export async function onRequest({ request }) {
     })));
   }
 
+  // Deep account/security scan is performed inside Postgres.
+  // The RPC independently verifies the caller's admin role; never trust browser-supplied roles.
+  let securityReport = null;
+  try {
+    const securityResponse = await timedFetch(SUPABASE_URL + '/rest/v1/rpc/admin_security_scan', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: authorization,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: '{}'
+    });
+    securityReport = await securityResponse.json().catch(() => null);
+    if (!securityResponse.ok || !securityReport?.metrics) {
+      checks.push({
+        name: 'الفحص الأمني للحسابات والجلسات',
+        status: 'failed',
+        details: 'تعذر إكمال الفحص العميق (HTTP ' + securityResponse.status + ').'
+      });
+      securityReport = null;
+    } else {
+      const metrics = securityReport.metrics;
+      const findings = Array.isArray(securityReport.findings) ? securityReport.findings : [];
+      const adminSessions = Number(metrics.active_admin_sessions_24h || 0);
+      const adminIps = Number(metrics.admin_distinct_ip_count_24h || 0);
+      checks.push({
+        name: 'سلامة حسابات المسؤول والطلاب',
+        status: securityReport.overall === 'healthy' ? 'ok' : 'failed',
+        details: [
+          'إجمالي الحسابات: ' + Number(metrics.profile_count || 0),
+          'المسؤولون: ' + Number(metrics.admin_count || 0),
+          'الطلاب: ' + Number(metrics.student_count || 0),
+          'جلسات المسؤول النشطة خلال 24 ساعة: ' + adminSessions,
+          'عناوين الشبكة المختلفة لجلسات المسؤول: ' + adminIps,
+          'الأدوار غير المعتمدة: ' + Number(metrics.unexpected_role_count || 0),
+          'الحسابات اليتيمة: ' + Number(metrics.orphan_profile_count || 0)
+        ].join(' — ') + (findings.length ? ' — مؤشرات تحتاج مراجعة: ' + findings.length : ' — لا توجد مؤشرات خطر ضمن نطاق الفحص')
+      });
+      if (!findings.length) {
+        checks.push({
+          name: 'المؤشرات الأمنية للحسابات',
+          status: 'ok',
+          details: 'لم تظهر أدوار غير معتمدة أو ملفات يتيمة أو بريد مكرر أو جلسات إدارية متعددة الشبكات فوق حد التنبيه.'
+        });
+      } else {
+        findings.forEach((finding) => {
+          checks.push({
+            name: String(finding.title || finding.code || 'مؤشر أمني'),
+            status: 'failed',
+            details: String(finding.details || 'مؤشر يحتاج مراجعة') + ' — العدد: ' + Number(finding.count || 0)
+          });
+        });
+      }
+    }
+  } catch {
+    checks.push({
+      name: 'الفحص الأمني للحسابات والجلسات',
+      status: 'failed',
+      details: 'تعذر الاتصال بخدمة الفحص الأمني في قاعدة البيانات.'
+    });
+  }
+
   checks.push(await check('وظيفة المساعد الذكي', base + '/api/study-assistant', {
     method: 'GET', redirect: 'manual'
   }, (res) => ({
@@ -103,6 +167,13 @@ export async function onRequest({ request }) {
     timezone: 'Africa/Algiers',
     overall: failed ? 'needs_attention' : 'healthy',
     checks,
-    note: 'فحص تشخيصي فقط: لا يغيّر بيانات الطلاب أو الدروس أو صلاحيات الحسابات.'
+    securitySummary: securityReport ? {
+      overall: securityReport.overall,
+      metrics: securityReport.metrics,
+      findings: securityReport.findings,
+      repairs: securityReport.repairs,
+      scope_note: securityReport.scope_note
+    } : null,
+    note: 'فحص تشخيصي وأمني للحسابات والصلاحيات والجلسات. لا يحذف حسابات أو دروسًا أو نتائج ولا يوقف الجلسات تلقائيًا.'
   }, failed ? 503 : 200);
 }
