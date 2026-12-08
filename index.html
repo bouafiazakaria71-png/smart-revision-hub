@@ -2923,7 +2923,7 @@ function refreshResourceRelatedOptions(preferredId=""){
  const level=$("resLevel").value,stream=$("resStream").value,subject=getSelectedResourceSubject(),term=$("resTerm").value,currentId=$("resId").value;
  const eligible=resources.filter(r=>r.kind==="درس"&&r.id!==currentId&&r.level===level&&r.stream===stream&&r.subject===subject&&r.term===term);
  select.innerHTML='<option value="">اختر الدرس المطابق...</option>'+eligible.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml(r.title)+'</option>').join("");
- select.required=true;select.disabled=!eligible.length;select.value=preferredId&&eligible.some(r=>r.id===preferredId)?preferredId:(eligible[0]?.id||"");
+ select.required=true;select.disabled=!eligible.length;select.value=preferredId&&eligible.some(r=>r.id===preferredId)?preferredId:"";
 }
 function openResourceEditor(resource=null,initialType="درس"){
  if(!hasAdminAccess())return toast("هذه الميزة متاحة لمسؤول المنصة فقط.");
