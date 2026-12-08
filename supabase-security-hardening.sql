@@ -327,3 +327,41 @@ END;
 $approval_functions$;
 
 COMMIT;
+
+
+-- 2026-12 production hardening follow-up:
+-- The application reads study_resources through the authenticated Data API;
+-- the grant below enables the request, while the row policy above remains the
+-- authority for the exact resources visible to each account.
+GRANT SELECT ON TABLE public.study_resources TO authenticated;
+
+-- Uploaded PDFs are no longer publicly downloadable. The app resolves the
+-- existing canonical object URLs into short-lived signed URLs after checking
+-- this read policy. Administrators can access all PDFs; students can access
+-- only PDFs referenced by a study resource visible under that student's RLS.
+BEGIN;
+UPDATE storage.buckets
+SET public = false
+WHERE id = 'study-pdfs';
+
+DROP POLICY IF EXISTS "study pdf public read" ON storage.objects;
+DROP POLICY IF EXISTS "study pdf authenticated visible resources" ON storage.objects;
+
+CREATE POLICY "study pdf authenticated visible resources"
+ON storage.objects
+FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'study-pdfs'
+  AND (
+    (SELECT private.is_admin())
+    OR EXISTS (
+      SELECT 1
+      FROM public.study_resources AS r
+      WHERE r.file_url =
+        'https://fxrfxilxbxrkxadgfkxw.supabase.co/storage/v1/object/public/study-pdfs/'
+        || storage.objects.name
+    )
+  )
+);
+COMMIT;
