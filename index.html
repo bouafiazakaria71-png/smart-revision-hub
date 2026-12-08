@@ -3214,7 +3214,7 @@ $("studentGrid").addEventListener("click",async e=>{
   const email=String(student.email||"").trim();
   if(!email)return toast("لا يوجد بريد إلكتروني محفوظ لهذا الحساب لتأكيد الحذف.");
   const enteredEmail=window.prompt(
-   "تحذير: سيُحذف حساب الطالب نهائيًا مع ملفه وسجل تقدمه الدراسي. لا يمكن التراجع عن هذه العملية.\n\nاكتب البريد الإلكتروني التالي حرفيًا للتأكيد:\n"+email
+   "تحذير: سيُحذف حساب الطالب نهائيًا مع ملفه وبريده وسجل تقدمه الدراسي. بعد الحذف يستطيع إنشاء حساب جديد بالبريد نفسه ويبدأ من الصفر. لا يمكن التراجع عن هذه العملية.\n\nاكتب البريد الإلكتروني التالي حرفيًا للتأكيد:\n"+email
   );
   if(enteredEmail===null)return;
   if(enteredEmail.trim().toLowerCase()!==email.toLowerCase())
@@ -3223,14 +3223,25 @@ $("studentGrid").addEventListener("click",async e=>{
   deleteButton.textContent="جارٍ الحذف...";
   try{
    const {data,error}=await supabase.functions.invoke("delete-student-account",{body:{studentId:id}});
-   if(error||data?.ok!==true)throw new Error(data?.error||error?.message||"Deletion failed");
+   if(error){
+    let serverMessage=error.message||"تعذر تنفيذ الحذف من الخادم.";
+    try{
+     const response=error.context;
+     if(response&&typeof response.clone==="function"){
+      const payload=await response.clone().json();
+      serverMessage=payload?.error||payload?.message||serverMessage;
+     }
+    }catch{}
+    throw new Error(serverMessage);
+   }
+   if(data?.ok!==true)throw new Error(data?.error||"لم يؤكد الخادم اكتمال حذف الحساب.");
    $("studentDetailsPanel").classList.add("hide");
    $("studentDetailsPanel").innerHTML="";
-   toast("تم حذف حساب الطالب وسجل تقدمه بنجاح.");
+   toast("تم حذف الحساب نهائيًا وبريده وسجل تقدمه. يمكن التسجيل مجددًا بالبريد نفسه من نقطة الصفر.");
    await loadStudents();
   }catch(error){
    console.error("delete student account",error);
-   toast("تعذر حذف الحساب. تحقق من اتصال الخادم وصلاحيات المسؤول ثم حاول مجددًا.");
+   toast("تعذر حذف الحساب: "+(error?.message||"خطأ غير معروف من الخادم."));
    deleteButton.disabled=false;
    deleteButton.textContent="حذف الحساب";
   }
