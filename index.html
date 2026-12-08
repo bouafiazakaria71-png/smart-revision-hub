@@ -2631,9 +2631,10 @@ function renderAssistantLessons(){
    select.innerHTML='<option value="">أكمل اختيار السنة والشعبة أولاً</option>';
    select.value="";
   }else{
-   const visibleResources=currentRole==="student"?resourcesForCurrentStudent(resources):resources;
-   select.innerHTML='<option value="">أسئلة عامة — دون اختيار درس</option>'+visibleResources.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.title,r.subject,r.level].filter(Boolean).join(" • "))+'</option>').join("");
-   if(visibleResources.some(r=>r.id===previous))select.value=previous;
+   const pathResources=currentRole==="student"?resourcesForCurrentStudent(resources):resources;
+   const visibleLessons=pathResources.filter(r=>r.kind==="درس");
+   select.innerHTML='<option value="">أسئلة عامة — دون اختيار درس</option>'+visibleLessons.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.title,r.subject,r.level,r.term].filter(Boolean).join(" • "))+'</option>').join("");
+   if(visibleLessons.some(r=>r.id===previous))select.value=previous;
   }
  }
  renderExamSources();
