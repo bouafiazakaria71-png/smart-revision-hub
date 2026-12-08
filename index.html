@@ -1387,6 +1387,16 @@ body.studyPathLocked .mobileDock{display:none!important}
 .avatarOption:hover,.avatarOption.selected{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 17%,var(--panel2));transform:translateY(-2px);box-shadow:0 8px 22px #0002}
 @media(max-width:850px){.accountNavBtn{order:0;padding:3px 8px 3px 4px}.accountNavAvatar{width:31px;height:31px}.accountNavLabel{font-size:12px}}
 @media(max-width:560px){.actions{gap:5px}.accountNavBtn{gap:5px;padding:3px 6px 3px 3px}.accountNavAvatar{width:29px;height:29px}.accountNavLabel{font-size:11px}.accountProfileCard{align-items:flex-start;gap:12px;padding:15px}.accountAvatarWrap,.accountAvatarFallback,.accountAvatarImage{width:66px;height:66px}.accountAvatarFallback{font-size:25px}.accountProfileIdentity{min-width:calc(100% - 85px)}.accountProfileIdentity>strong{font-size:16px}.accountProfileActions{width:100%;grid-template-columns:1fr}.accountAvatarControls{justify-content:flex-start}.avatarOption{width:52px;height:52px}}
+
+.adminContentFilters{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr)) auto;align-items:end;gap:10px}
+.adminContentFilters label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:600;min-width:0}
+.adminContentFilters .field{min-width:0}
+.adminResourceGroup{margin:18px 0 8px}
+.adminResourceGroup h4{margin:0 0 10px;padding:10px 12px;border-right:3px solid var(--brand);background:var(--panel2);border-radius:10px}
+.adminResourceGroup .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.adminResourceCardMeta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+@media(max-width:850px){.adminContentFilters{grid-template-columns:repeat(2,minmax(0,1fr))}.adminResourceGroup .grid{grid-template-columns:1fr}}
+@media(max-width:560px){.adminContentFilters{grid-template-columns:1fr}.adminContentFilters>*{width:100%}}
 </style>
 </head>
 <body>
@@ -1521,6 +1531,17 @@ body.studyPathLocked .mobileDock{display:none!important}
     <article class="card feature adminUploadCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 14h6M9 17h6"/></svg></span><h3>رفع حولية</h3><p>ارفع موضوع امتحان سابق بصيغة PDF، وحدد المادة والمستوى والشعبة ليجده الطلاب في المكتبة.</p><button class="btn primary" id="addPastPaperBtn" type="button">＋ رفع حولية جديدة</button></article>
     <article class="card feature adminUploadCard questionBankCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg></span><h3>بنك الأسئلة التدريبية</h3><p>أضف أسئلة مستقلة، واربط كل سؤال بالمادة والدرس المناسب حتى يظهر للطالب بعد إتمام المراجعة.</p><button class="btn primary" id="openQuestionBankBtn" type="button">＋ إدارة الأسئلة التدريبية</button></article>
   </div>
+  <div class="card adminContentManagerCard" id="adminContentManager">
+    <div class="sectionHead"><div><h3 style="margin:0">إدارة المحتوى حسب السنة والمادة</h3><p>اختر السنة أولاً، ثم الشعبة والمادة. ستظهر دروس هذا القسم وأسئلته فقط.</p></div><span class="tag" id="adminResourceStats">اختر السنة الدراسية</span></div>
+    <div class="toolbar adminContentFilters">
+      <label>السنة الدراسية<select class="field" id="adminResourceLevelFilter"><option value="">اختر السنة الدراسية</option><option value="الأولى ثانوي">الأولى ثانوي</option><option value="الثانية ثانوي">الثانية ثانوي</option><option value="الثالثة ثانوي">الثالثة ثانوي</option></select></label>
+      <label>الشعبة<select class="field" id="adminResourceStreamFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
+      <label>المادة<select class="field" id="adminResourceSubjectFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
+      <label>نوع المحتوى<select class="field" id="adminResourceKindFilter"><option value="">كل الأنواع</option><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></label>
+      <button class="btn small" id="adminResourceRefreshBtn" type="button">تحديث المحتوى ↻</button>
+    </div>
+    <div id="adminResourceGrid"><p class="empty">اختر السنة الدراسية لعرض دروسها وموادها وأسئلتها بصورة مستقلة.</p></div>
+  </div>
   <div class="card">
     <div class="sectionHead"><div><h3 style="margin:0">متابعة حسابات الطلاب وتقدمهم</h3><p>البريد الإلكتروني والمستوى والشعبة ونسب المراجعة ونتائج الاختبارات.</p></div><button class="btn small" id="refreshStudentsBtn" type="button">تحديث البيانات ↻</button></div>
     <div id="studentGrid"><p class="helpText">تحميل حسابات الطلاب...</p></div><div id="studentDetailsPanel" class="studentDetailsPanel hide"></div>
@@ -1635,7 +1656,14 @@ body.studyPathLocked .mobileDock{display:none!important}
  <div class="dialogHead"><h2 id="questionBankTitle">بنك الأسئلة التدريبية</h2><button class="iconbtn" data-close="questionBankModal" aria-label="إغلاق">✕</button></div>
  <p>اختر الدرس أولاً، ثم أضف أسئلة خاصة به. سيجد الطالب هذه الأسئلة عند إتمام مراجعة الدرس.</p>
  <div class="form">
-  <label>المادة والدرس<select class="field" id="questionResourceSelect" required><option value="">اختر درساً...</option></select></label>
+  <div class="inlineFields">
+   <label>السنة الدراسية<select class="field" id="questionLevelFilter"><option value="">اختر السنة الدراسية</option><option value="الأولى ثانوي">الأولى ثانوي</option><option value="الثانية ثانوي">الثانية ثانوي</option><option value="الثالثة ثانوي">الثالثة ثانوي</option></select></label>
+   <label>الشعبة<select class="field" id="questionStreamFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
+  </div>
+  <div class="inlineFields">
+   <label>المادة<select class="field" id="questionSubjectFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
+   <label>الدرس<select class="field" id="questionResourceSelect" required><option value="">اختر السنة أولاً</option></select></label>
+  </div>
   <div class="assistantHint" id="questionBankMeta">اختر درساً لعرض أسئلته الحالية وإضافة أسئلة جديدة.</div>
   <div id="questionBankExisting" class="questionBankList"><p class="helpText">لا يوجد درس محدد.</p></div>
   <form class="form" id="questionBankForm">
@@ -2308,6 +2336,7 @@ async function loadResources(){
   resources=[];renderResources([]);renderAssistantLessons();return;
  }
  resources=resourceResult.data||[];
+ if(currentRole==="student")resources=resourcesForCurrentStudent(resources);
  const questionResult=await supabase.rpc("get_quiz_questions",{p_resource_id:null});
  if(questionResult.error){
   console.error("study questions",questionResult.error);
@@ -2316,7 +2345,7 @@ async function loadResources(){
  }else studyQuestions=questionResult.data||[];
  await loadLessonProgress();
  renderResources(resources);renderAssistantLessons();
- if(hasAdminAccess())await loadStudents();
+ if(hasAdminAccess()){renderAdminResourceManager();await loadStudents();}
 }
 function questionsForResource(resource){
  return studyQuestions.filter(q=>q.resource_id===resource?.id)
@@ -2328,7 +2357,84 @@ function requireApprovedAccount(){
  if(currentRole!=="admin"&&currentProfile?.account_approved!==true){toast("حسابك بانتظار تفعيل المسؤول. ستعمل المميزات بعد الموافقة.");return false}
  return true;
 }
+
+function adminUniqueValues(values){
+ return [...new Set((values||[]).map(value=>String(value||"").trim()).filter(Boolean))]
+  .sort((a,b)=>a.localeCompare(b,"ar"));
+}
+function refreshAdminResourceFilters(resetStream=false,resetSubject=false){
+ const level=$("adminResourceLevelFilter").value;
+ const streamSelect=$("adminResourceStreamFilter"),subjectSelect=$("adminResourceSubjectFilter");
+ const knownStreams=level?adminUniqueValues([...(STUDY_STREAMS_BY_LEVEL[level]||[]),...resources.filter(r=>r.level===level).map(r=>r.stream)]):[];
+ const previousStream=resetStream?"":streamSelect.value;
+ streamSelect.innerHTML='<option value="">جميع الشعب</option>'+knownStreams.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join("");
+ streamSelect.disabled=!level;
+ streamSelect.value=knownStreams.includes(previousStream)?previousStream:"";
+ const stream=streamSelect.value;
+ const scoped=resources.filter(r=>r.level===level&&(!stream||!r.stream||r.stream===stream));
+ const subjects=adminUniqueValues(scoped.map(r=>r.subject));
+ const previousSubject=resetSubject?"":subjectSelect.value;
+ subjectSelect.innerHTML='<option value="">جميع المواد</option>'+subjects.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join("");
+ subjectSelect.disabled=!level||!subjects.length;
+ subjectSelect.value=subjects.includes(previousSubject)?previousSubject:"";
+}
+function getAdminFilteredResources(){
+ const level=$("adminResourceLevelFilter").value;
+ if(!level)return [];
+ const stream=$("adminResourceStreamFilter").value,subject=$("adminResourceSubjectFilter").value,kind=$("adminResourceKindFilter").value;
+ return resources.filter(r=>r.level===level&&(!stream||!r.stream||r.stream===stream)&&(!subject||r.subject===subject)&&(!kind||r.kind===kind))
+  .sort((a,b)=>(a.subject||"").localeCompare(b.subject||"","ar")||(a.title||"").localeCompare(b.title||"","ar"));
+}
+function renderAdminResourceManager(){
+ const manager=$("adminContentManager"),host=$("adminResourceGrid"),stats=$("adminResourceStats");
+ if(!manager||!host||!stats)return;
+ if(!hasAdminAccess()){manager.classList.add("hide");return}
+ manager.classList.remove("hide");
+ const level=$("adminResourceLevelFilter").value;
+ if(!level){stats.textContent="اختر السنة الدراسية";host.innerHTML='<p class="empty">اختر الأولى أو الثانية أو الثالثة ثانوي لعرض محتواها فقط. لن تُعرض السنوات مجتمعة هنا.</p>';return}
+ const selected=getAdminFilteredResources();
+ const questionCount=selected.reduce((total,r)=>total+questionsForResource(r).length,0);
+ stats.textContent=selected.length+" مورد · "+questionCount+" سؤال";
+ if(!selected.length){host.innerHTML='<p class="empty">لا يوجد محتوى في هذا القسم بعد. يمكنك إضافة درس وتحديد السنة والشعبة والمادة من نموذج الإضافة.</p>';return}
+ const groups=new Map();
+ selected.forEach(r=>{const key=r.subject||"مادة غير محددة";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)});
+ host.innerHTML=[...groups.entries()].map(([subject,items])=>{
+  const cards=items.map(r=>{
+   const questions=questionsForResource(r),excerpt=String(r.description||"").replace(/\s+/g," ").trim();
+   const pdf=safeUrl(r.file_url||""),video=safeUrl(r.video_url||"");
+   const links=(pdf?'<a class="btn small" href="'+escapeHtml(pdf)+'" target="_blank" rel="noopener noreferrer">PDF ↗</a>':"")+(video?'<a class="btn small" href="'+escapeHtml(video)+'" target="_blank" rel="noopener noreferrer">فيديو ▶</a>':"");
+   return '<article class="card resource adminResourceCard"><div class="resourceTop"><span class="tag">'+escapeHtml(r.kind||"مورد")+'</span><span class="tag">'+questions.length+' سؤال</span></div><h4>'+escapeHtml(r.title||"درس دون عنوان")+'</h4><div class="adminResourceCardMeta"><span>'+escapeHtml(r.level)+'</span><span>'+escapeHtml(r.stream||"جميع الشعب")+'</span></div><p>'+escapeHtml(excerpt.slice(0,190)||(r.description?"":"لا يوجد وصف مضاف لهذا المحتوى."))+(excerpt.length>190?"…":"")+'</p>'+(links?'<div class="resourceLinks">'+links+'</div>':"")+'<div class="resourceActions"><button class="btn small" type="button" data-edit-resource="'+escapeHtml(r.id)+'">تعديل</button><button class="btn small danger" type="button" data-delete-resource="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+  }).join("");
+  return '<section class="adminResourceGroup"><h4>'+escapeHtml(subject)+' <small>('+items.length+' محتوى)</small></h4><div class="grid">'+cards+'</div></section>';
+ }).join("");
+}
+function refreshQuestionBankResourceOptions(preferredResourceId=""){
+ const level=$("questionLevelFilter").value,stream=$("questionStreamFilter").value,subject=$("questionSubjectFilter").value,select=$("questionResourceSelect");
+ const eligible=resources.filter(r=>level&&r.level===level&&(!stream||!r.stream||r.stream===stream)&&(!subject||r.subject===subject)&&r.kind!=="حولية")
+  .sort((a,b)=>(a.subject||"").localeCompare(b.subject||"","ar")||(a.title||"").localeCompare(b.title||"","ar"));
+ select.innerHTML='<option value="">اختر درساً...</option>'+eligible.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml(r.title||"درس دون عنوان")+'</option>').join("");
+ select.disabled=!eligible.length;
+ if(preferredResourceId&&eligible.some(r=>r.id===preferredResourceId))select.value=preferredResourceId;else select.value=eligible[0]?.id||"";
+ renderQuestionBankExisting();
+ if(!level)$("questionBankMeta").textContent="اختر السنة الدراسية أولاً، ثم الشعبة والمادة والدرس.";
+ else if(!eligible.length)$("questionBankMeta").textContent="لا توجد دروس في هذا القسم. اختر شعبة أو مادة أخرى، أو أضف درساً أولاً.";
+}
+function refreshQuestionBankFilters(preferredStream="",preferredSubject="",preferredResourceId=""){
+ const level=$("questionLevelFilter").value,streamSelect=$("questionStreamFilter"),subjectSelect=$("questionSubjectFilter");
+ const knownStreams=level?adminUniqueValues([...(STUDY_STREAMS_BY_LEVEL[level]||[]),...resources.filter(r=>r.level===level).map(r=>r.stream)]):[];
+ streamSelect.innerHTML='<option value="">جميع الشعب</option>'+knownStreams.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join("");
+ streamSelect.disabled=!level;
+ streamSelect.value=knownStreams.includes(preferredStream)?preferredStream:"";
+ const stream=streamSelect.value;
+ const scoped=resources.filter(r=>r.level===level&&(!stream||!r.stream||r.stream===stream));
+ const subjects=adminUniqueValues(scoped.filter(r=>r.kind!=="حولية").map(r=>r.subject));
+ subjectSelect.innerHTML='<option value="">جميع المواد</option>'+subjects.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join("");
+ subjectSelect.disabled=!level||!subjects.length;
+ subjectSelect.value=subjects.includes(preferredSubject)?preferredSubject:"";
+ refreshQuestionBankResourceOptions(preferredResourceId);
+}
 function renderResources(items){
+
  const grid=$("resourceGrid");
  if(!currentUser){
   grid.innerHTML='<div class="empty"><strong>المكتبة الدراسية مخصّصة للمستخدمين المسجّلين.</strong><p>سجّل الدخول أو أنشئ حسابًا مجانيًا حتى تتمكن من مشاهدة الدروس والملخصات والتمارين.</p><button class="btn primary" type="button" id="libraryLoginBtn">تسجيل الدخول أو إنشاء حساب</button></div>';
@@ -2341,7 +2447,8 @@ function renderResources(items){
   return;
  }
  const q=$("searchInput").value.trim().toLowerCase(),type=$("typeFilter").value;
- const scopedItems=currentRole==="student"?resourcesForCurrentStudent(items):items.filter(r=>(!selectedLevel||r.level===selectedLevel)&&(!selectedStream||!r.stream||r.stream===selectedStream));
+ if(currentRole==="admin"){grid.innerHTML='<div class="empty"><strong>تتم إدارة الدروس من لوحة المسؤول.</strong><p>استخدم «إدارة المحتوى حسب السنة والمادة» بالأعلى، ثم اختر السنة والشعبة والمادة لعرض المحتوى دون خلط.</p></div>';return}
+ const scopedItems=resourcesForCurrentStudent(items);
  const filtered=scopedItems.filter(r=>(!type||r.kind===type)&&(!q||[r.title,r.subject,r.description,r.level,r.stream].join(" ").toLowerCase().includes(q)));
  if(!filtered.length){grid.innerHTML='<div class="empty">لا توجد موارد مطابقة حاليًا. جرّب تغيير البحث أو اختيار مستوى آخر.</div>';return}
  grid.innerHTML=filtered.map(r=>{
@@ -2403,9 +2510,9 @@ async function markLessonReviewed(resourceId){
 async function openQuestionBank(){
  if(!hasAdminAccess())return toast("هذه الميزة متاحة لمسؤول المنصة فقط.");
  const loaded=await loadBankQuestions();
- const select=$("questionResourceSelect"),eligible=resources.filter(r=>r.kind!=="حولية");
- select.innerHTML='<option value="">اختر درساً...</option>'+eligible.map(r=>'<option value="'+escapeHtml(r.id)+'">'+escapeHtml([r.subject,r.title,r.level,r.stream].filter(Boolean).join(" • "))+'</option>').join("");
- if(eligible.length){select.value=eligible[0].id;renderQuestionBankExisting()}else{$("questionBankMeta").textContent="أضف درساً إلى المكتبة أولاً، ثم ارجع هنا لإضافة أسئلته.";$("questionBankExisting").innerHTML='<p class="helpText">لا توجد دروس متاحة حالياً.</p>'}
+ const managerLevel=$("adminResourceLevelFilter")?.value||"",managerStream=$("adminResourceStreamFilter")?.value||"",managerSubject=$("adminResourceSubjectFilter")?.value||"";
+ $("questionLevelFilter").value=managerLevel;
+ refreshQuestionBankFilters(managerStream,managerSubject);
  if(!loaded)$("questionBankExisting").innerHTML='<p class="notice">تعذر تحميل الأسئلة الحالية. أعد المحاولة بعد التحقق من الاتصال.</p>';
  modal("questionBankModal");
 }
@@ -2825,7 +2932,8 @@ function openResourceEditor(resource=null,initialType="درس"){
  $("saveResourceBtn").textContent=resource?"حفظ التعديلات":(initialType==="حولية"?"رفع الحولية":"حفظ الدرس");
  if(resource){$("resTitle").value=resource.title||"";$("resType").value=resource.kind||"درس";$("resDescription").value=resource.description||"";$("resUrl").value=resource.file_url||"";$("resVideoUrl").value=resource.video_url||""}
  else $("resType").value=initialType;
- populateResourceAcademicFields(resource?.level||"",resource?.stream||"",resource?.subject||"");
+ const hasCompleteManagerPath=!resource&&$("adminResourceLevelFilter")?.value&&$("adminResourceStreamFilter")?.value&&$("adminResourceSubjectFilter")?.value;
+ populateResourceAcademicFields(resource?.level||(hasCompleteManagerPath?$("adminResourceLevelFilter").value:""),resource?.stream||(hasCompleteManagerPath?$("adminResourceStreamFilter").value:""),resource?.subject||(hasCompleteManagerPath?$("adminResourceSubjectFilter").value:""));
  updateResourceFormType();modal("resourceModal");
 }
 function updateResourceFormType(){
@@ -2844,12 +2952,12 @@ const ACADEMIC_SUBJECTS_BY_LEVEL={
   "جذع مشترك آداب":["اللغة العربية وآدابها","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","الرياضيات","علوم الطبيعة والحياة","العلوم الفيزيائية والتكنولوجيا","العلوم الإسلامية","الإعلام الآلي","التربية البدنية والرياضية"]
  },
  "الثانية ثانوي":{
-  "علوم تجريبية":["علوم الطبيعة والحياة","العلوم الفيزيائية والتكنولوجيا","الرياضيات","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","التربية الإسلامية","الإعلام الآلي","التربية البدنية والرياضية"],
-  "رياضيات":["الرياضيات","العلوم الفيزيائية والتكنولوجيا","علوم الطبيعة والحياة","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","التربية الإسلامية","التربية البدنية والرياضية"],
-  "تقني رياضي":["الهندسة الكهربائية","الهندسة الميكانيكية","الهندسة المدنية","هندسة الطرائق","التكنولوجيا","الرياضيات","العلوم الفيزيائية والتكنولوجيا","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","التربية الإسلامية","التربية البدنية والرياضية"],
-  "تسيير واقتصاد":["التسيير المحاسبي والمالي","الاقتصاد والمناجمنت","الرياضيات","التاريخ والجغرافيا","اللغة العربية وآدابها","القانون","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التربية الإسلامية","التربية البدنية والرياضية"],
-  "آداب وفلسفة":["اللغة العربية وآدابها","الفلسفة","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","التربية الإسلامية","الرياضيات","العلوم الفيزيائية والتكنولوجيا","علوم الطبيعة والحياة","التربية البدنية والرياضية"],
-  "لغات أجنبية":["اللغة الإسبانية","اللغة الألمانية","اللغة الإيطالية","اللغة العربية وآدابها","اللغة الفرنسية","اللغة الإنجليزية","الفلسفة","التاريخ والجغرافيا","التربية الإسلامية","الرياضيات","التربية البدنية والرياضية"]
+  "علوم تجريبية":["علوم الطبيعة والحياة","العلوم الفيزيائية والتكنولوجيا","الرياضيات","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","العلوم الإسلامية","الإعلام الآلي","التربية البدنية والرياضية"],
+  "رياضيات":["الرياضيات","العلوم الفيزيائية والتكنولوجيا","علوم الطبيعة والحياة","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","العلوم الإسلامية","التربية البدنية والرياضية"],
+  "تقني رياضي":["الهندسة الكهربائية","الهندسة الميكانيكية","الهندسة المدنية","هندسة الطرائق","التكنولوجيا","الرياضيات","العلوم الفيزيائية والتكنولوجيا","اللغة العربية وآدابها","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","التاريخ والجغرافيا","العلوم الإسلامية","التربية البدنية والرياضية"],
+  "تسيير واقتصاد":["التسيير المحاسبي والمالي","الاقتصاد والمناجمنت","الرياضيات","التاريخ والجغرافيا","اللغة العربية وآدابها","القانون","الفلسفة","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","التربية البدنية والرياضية"],
+  "آداب وفلسفة":["اللغة العربية وآدابها","الفلسفة","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","الرياضيات","العلوم الفيزيائية والتكنولوجيا","علوم الطبيعة والحياة","التربية البدنية والرياضية"],
+  "لغات أجنبية":["اللغة الإسبانية","اللغة الألمانية","اللغة الإيطالية","اللغة العربية وآدابها","اللغة الفرنسية","اللغة الإنجليزية","الفلسفة","التاريخ والجغرافيا","العلوم الإسلامية","الرياضيات","التربية البدنية والرياضية"]
  },
  "الثالثة ثانوي":{
   "علوم تجريبية":["علوم الطبيعة والحياة","الرياضيات","العلوم الفيزيائية","اللغة العربية وآدابها","الفلسفة","التاريخ والجغرافيا","اللغة الفرنسية","اللغة الإنجليزية","العلوم الإسلامية","التربية البدنية والرياضية"],
@@ -3159,7 +3267,25 @@ $("addLessonResourceBtn").addEventListener("click",()=>openResourceEditor(null,"
  $("resType").addEventListener("change",updateResourceFormType);
 
  $("openQuestionBankBtn").addEventListener("click",openQuestionBank);
+ $("questionLevelFilter").addEventListener("change",()=>refreshQuestionBankFilters("","",""));
+ $("questionStreamFilter").addEventListener("change",()=>refreshQuestionBankFilters($("questionStreamFilter").value,"",""));
+ $("questionSubjectFilter").addEventListener("change",()=>refreshQuestionBankFilters($("questionStreamFilter").value,$("questionSubjectFilter").value,""));
  $("questionResourceSelect").addEventListener("change",renderQuestionBankExisting);
+ $("adminResourceLevelFilter").addEventListener("change",()=>{refreshAdminResourceFilters(true,true);renderAdminResourceManager()});
+ $("adminResourceStreamFilter").addEventListener("change",()=>{refreshAdminResourceFilters(false,true);renderAdminResourceManager()});
+ $("adminResourceSubjectFilter").addEventListener("change",renderAdminResourceManager);
+ $("adminResourceKindFilter").addEventListener("change",renderAdminResourceManager);
+ $("adminResourceRefreshBtn").addEventListener("click",loadResources);
+ $("adminResourceGrid").addEventListener("click",async e=>{
+  const edit=e.target.closest("[data-edit-resource]"),del=e.target.closest("[data-delete-resource]");
+  if(edit){const resource=resources.find(r=>r.id===edit.dataset.editResource);if(resource)openResourceEditor(resource);return}
+  if(del){
+   if(!hasAdminAccess()||!confirm("هل أنت متأكد من حذف هذا المحتوى؟"))return;
+   const {error}=await supabase.from("study_resources").delete().eq("id",del.dataset.deleteResource);
+   if(error)return toast("تعذر الحذف: "+error.message);
+   toast("تم حذف المحتوى وأسئلته المرتبطة به.");await loadResources();return;
+  }
+ });
  $("questionBankForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!hasAdminAccess()||!currentUser)return toast("يلزم تسجيل الدخول بحساب المسؤول المعتمد.");
@@ -3173,14 +3299,14 @@ $("addLessonResourceBtn").addEventListener("click",()=>openResourceEditor(null,"
   const {error}=await supabase.from("study_questions").insert({resource_id:resourceId,question,options,correct_answer,explanation:$("bankExplanation").value.trim(),sort_order:resourceQuestions.length,created_by:currentUser.id});
   if(error)return toast("تعذر حفظ السؤال: "+error.message);
   $("questionBankForm").reset();
-  if(await loadBankQuestions()){renderQuestionBankExisting();renderResources(resources);toast("تمت إضافة السؤال وربطه بالدرس بنجاح.");}
+  if(await loadBankQuestions()){renderQuestionBankExisting();renderResources(resources);renderAdminResourceManager();toast("تمت إضافة السؤال وربطه بالدرس بنجاح.");}
  });
  $("questionBankExisting").addEventListener("click",async e=>{
   const button=e.target.closest("[data-delete-bank-question]");if(!button)return;
   if(!hasAdminAccess()||!confirm("هل تريد حذف هذا السؤال؟"))return;
   const {error}=await supabase.from("study_questions").delete().eq("id",button.dataset.deleteBankQuestion);
   if(error)return toast("تعذر حذف السؤال: "+error.message);
-  if(await loadBankQuestions()){renderQuestionBankExisting();renderResources(resources);toast("تم حذف السؤال.");}
+  if(await loadBankQuestions()){renderQuestionBankExisting();renderResources(resources);renderAdminResourceManager();toast("تم حذف السؤال.");}
  });
 
 
