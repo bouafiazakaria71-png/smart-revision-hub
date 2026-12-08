@@ -1816,7 +1816,7 @@ function openLessonReader(resourceId){
  modal("lessonReaderModal");
 }
 
-function setAuthMode(mode){if(isAdminPortal()&&mode==="signup")mode="login";authMode=mode;$("authTabs").classList.remove("hide");$("authForm").classList.remove("hide");$("passwordRecoveryForm").classList.add("hide");document.querySelectorAll("[data-auth-tab]").forEach(b=>b.classList.toggle("active",b.dataset.authTab===mode));$("authTitle").textContent=mode==="login"?"تسجيل الدخول":"إنشاء حساب جديد";$("authDesc").textContent=mode==="login"?"أدخل بيانات حسابك للمتابعة.":"أنشئ حسابًا شخصيًا لمتابعة رحلتك الدراسية."; $("nameWrap").classList.toggle("hide",mode!=="signup");$("levelWrap").classList.toggle("hide",mode!=="signup");$("streamWrap").classList.toggle("hide",mode!=="signup");$("fullName").required=mode==="signup";$("level").required=mode==="signup";$("stream").required=mode==="signup";if(mode==="signup")populateStudyStreamOptions("stream",$("level").value,$("stream").value);$("authSubmit").textContent=mode==="login"?"دخول":"إنشاء الحساب";$("password").autocomplete=mode==="login"?"current-password":"new-password";$("password").minLength=mode==="signup"?12:8;$("forgotBtn").classList.toggle("hide",mode!=="login")}
+function setAuthMode(mode){if(isAdminPortal()&&mode==="signup")mode="login";authMode=mode;$("authTabs").classList.remove("hide");$("authForm").classList.remove("hide");$("passwordRecoveryForm").classList.add("hide");document.querySelectorAll("[data-auth-tab]").forEach(b=>b.classList.toggle("active",b.dataset.authTab===mode));$("authTitle").textContent=mode==="login"?"تسجيل الدخول":"إنشاء حساب جديد";$("authDesc").textContent=mode==="login"?"أدخل بيانات حسابك للمتابعة.":"أنشئ حسابًا شخصيًا لمتابعة رحلتك الدراسية."; $("authDesc").style.color="";$("authDesc").style.fontWeight="";$("authDesc").removeAttribute("role"); $("nameWrap").classList.toggle("hide",mode!=="signup");$("levelWrap").classList.toggle("hide",mode!=="signup");$("streamWrap").classList.toggle("hide",mode!=="signup");$("fullName").required=mode==="signup";$("level").required=mode==="signup";$("stream").required=mode==="signup";if(mode==="signup")populateStudyStreamOptions("stream",$("level").value,$("stream").value);$("authSubmit").textContent=mode==="login"?"دخول":"إنشاء الحساب";$("password").autocomplete=mode==="login"?"current-password":"new-password";$("password").minLength=mode==="signup"?12:8;$("forgotBtn").classList.toggle("hide",mode!=="login")}
 function openAuth(mode="login"){setAuthMode(mode);modal("authModal")}
 function openPasswordRecovery(){
  $("authTabs").classList.add("hide");
@@ -2201,13 +2201,17 @@ async function loadProfile(user){
  const profile=data,role=data.role||"student";
  const expectedPortalRole=isAdminPortal()?"admin":"student";
  if(role!==expectedPortalRole){
+  const roleMismatchMessage=expectedPortalRole==="student"?
+   "الحساب الذي اخترته مرتبط ببوابة المسؤول. لحماية فصل الحسابين، لا يمكن استخدام حساب Google نفسه كحساب طالب مستقل. اختر حساب Google آخر للطلاب، ثم اضغط «المتابعة باستخدام Google» واختر ذلك الحساب.":
+   "الحساب الذي اخترته حساب طالب، وليس حساب المسؤول. استخدم حساب Google المخصص للمسؤول للدخول إلى هذه البوابة.";
   const {error:signOutError}=await supabase.auth.signOut({scope:"local"});
   if(signOutError)console.warn("portal session isolation sign-out",signOutError);
   updateAccount(null,expectedPortalRole,null);
   openAuth("login");
-  toast(expectedPortalRole==="admin"?
-   "هذا حساب طالب، وليس حساب المسؤول. سجّل الدخول بحساب المسؤول المخصص لهذه البوابة.":
-   "هذا حساب المسؤول، وليس حساب طالب. سجّل الدخول بحساب الطالب المخصص لهذه البوابة.");
+  $("authDesc").textContent=roleMismatchMessage;
+  $("authDesc").style.color="var(--danger)";
+  $("authDesc").style.fontWeight="700";
+  $("authDesc").setAttribute("role","alert");
   return;
  }
  currentUser=user;currentRole=role;currentProfile=profile;
