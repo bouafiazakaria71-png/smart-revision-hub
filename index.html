@@ -1680,7 +1680,7 @@ body.studyPathLocked .mobileDock{display:none!important}
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, TURNSTILE_SITE_KEY } from "/config.js?v=20261127-turnstile";
 const configured = /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes("YOUR_PROJECT") && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes("YOUR_ANON");
-const portalStorageName = /^\\/admin\\/?$/.test(location.pathname) || (location.pathname === "/" && new URLSearchParams(location.search).get("panel") === "admin") ? "admin" : "student";
+const portalStorageName = (location.pathname === "/admin" || location.pathname === "/admin/") || (location.pathname === "/" && new URLSearchParams(location.search).get("panel") === "admin") ? "admin" : "student";
 const supabaseProjectRef = new URL(SUPABASE_URL).hostname.split(".")[0];
 const supabaseAuthStorageKey = `sb-${supabaseProjectRef}-${portalStorageName}-auth-token`;
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{storageKey:supabaseAuthStorageKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
