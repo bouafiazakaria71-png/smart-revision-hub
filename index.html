@@ -1688,15 +1688,13 @@ let studyPathSaving=false, studyPathSetupBusy=false;
 
 let studyQuestions=[], adminQuestions=[], lessonProgress=[], activeLessonQuiz=null, adminStudentsData=[], adminProgressData=[], adminContentData=[], adminAnalyticsChannel=null, adminAnalyticsTimer=null;
 function getStudentAuthRedirect(openAccount=false){
- const productionHost="ali-ibn-abi-talib-smart-revision-hub.pages.dev";
- const previewHost="design-2026-premium-bilingua.ali-ibn-abi-talib-smart-revision-hub.pages.dev";
- const host=location.hostname.toLowerCase();
- const origin=host===productionHost
-  ?"https://"+productionHost
-  :host.endsWith(".ali-ibn-abi-talib-smart-revision-hub.pages.dev")
-   ?"https://"+previewHost
-   :location.origin;
- return origin+"/student/"+(openAccount?"#account":"");
+ // Keep the OAuth callback on the exact portal that initiated sign-in.
+ // This also keeps Cloudflare preview deployments on their own hostname.
+ const adminPortal=/^\/admin\/?$/.test(location.pathname) ||
+  (location.pathname==="/" && new URLSearchParams(location.search).get("panel")==="admin");
+ const path=adminPortal?"/admin/":"/student/";
+ const anchor=openAccount&&!adminPortal?"#account":"";
+ return location.origin+path+anchor;
 }
 function openAccountSection(){
  const section=$("account");
