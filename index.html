@@ -1537,12 +1537,12 @@ body.studyPathLocked .mobileDock{display:none!important}
       <div>
         <span class="tag">مراقبة وحماية</span>
         <h3 id="maintenanceTitle">مركز الصيانة الذكية</h3>
-        <p>يفحص سلامة الموقع والاتصال وقاعدة البيانات وحماية الوصول. الفحص لا يحذف أو يغيّر بيانات الطلاب.</p>
+        <p>يفحص البوابتين والاتصال وقاعدة البيانات وحسابات المسؤول والطلاب والجلسات ومؤشرات الصلاحيات. وعند منتصف الليل يعيد تثبيت قواعد الحماية الآمنة. لا يحذف حسابات أو دروسًا أو نتائج.</p>
       </div>
       <span class="maintenanceState" id="maintenanceState" role="status">لم يُجرَ فحص بعد</span>
     </div>
     <div class="maintenanceActions">
-      <div class="maintenanceSchedule"><strong>00:00 كل ليلة</strong><span>بتوقيت الجزائر — فحص تلقائي خارجي</span></div>
+      <div class="maintenanceSchedule"><strong>00:00 كل ليلة</strong><span>بتوقيت الجزائر — فحص وصيانة آلية يومية</span></div>
       <button class="btn primary" type="button" id="runMaintenanceNow">فحص النظام الآن ↻</button>
     </div>
     <p class="helpText" id="maintenanceLastRun">يمكنك تشغيل فحص فوري من هنا، وتُحفظ التقارير الليلية في سجل الصيانة.</p>
@@ -3663,7 +3663,12 @@ async function runMaintenanceCheck(){
     state.textContent=healthy?"كل الفحوص سليمة":"اكتُشفت مشكلة تحتاج متابعة";
     state.className="maintenanceState "+(healthy?"good":"bad");
     const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
-    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt))+" — "+(result.note||"");
+    const securityMetrics=result.securitySummary?.metrics||null;
+    const securityLine=securityMetrics
+      ?" — الحسابات: "+Number(securityMetrics.admin_count||0)+" مسؤول / "+Number(securityMetrics.student_count||0)+" طالب — جلسات المسؤول خلال 24 ساعة: "+Number(securityMetrics.active_admin_sessions_24h||0)+" من "+Number(securityMetrics.admin_distinct_ip_count_24h||0)+" شبكات"
+      :"";
+    const scopeLine=result.securitySummary?.scope_note?" — "+result.securitySummary.scope_note:"";
+    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt))+" — "+(result.note||"")+securityLine+scopeLine;
     (result.checks||[]).forEach(item=>{
       const row=document.createElement("li"),name=document.createElement("strong"),details=document.createElement("span");
       const ok=item.status==="ok";
