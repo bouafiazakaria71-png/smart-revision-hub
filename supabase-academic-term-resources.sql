@@ -200,8 +200,6 @@ insert_exercises as (
 )
 select count(*) as inserted_exercises from insert_exercises;
 
-notify pgrst, 'reload schema';
-commit;
 
 -- Additional lesson units cross-checked against Algerian secondary study lists.
 -- The inserts are idempotent by level + stream + subject + title + kind.
@@ -536,3 +534,4 @@ insert_exercises as (
 select count(*) as inserted_supplemental_exercises from insert_exercises;
 
 notify pgrst, 'reload schema';
+commit;
