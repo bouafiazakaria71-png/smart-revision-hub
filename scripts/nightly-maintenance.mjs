@@ -51,7 +51,7 @@ async function loadPublicConfig() {
 }
 
 async function checkAnonTable(config, table) {
-  return runCheck('rls-' + table, 'حماية الجدول ' + table من القراءة العامة, async () => {
+  return runCheck('rls-' + table, 'حماية الجدول ' + table + ' من القراءة العامة', async () => {
     const response = await request(config.url + '/rest/v1/' + table + '?select=*&limit=1', {
       headers: { apikey: config.key, Authorization: 'Bearer ' + config.key, accept: 'application/json' }
     });
