@@ -1404,6 +1404,15 @@ body.studyPathLocked .mobileDock{display:none!important}
 @media(max-width:1100px){.adminContentFilters{grid-template-columns:repeat(3,minmax(130px,1fr))}}
 @media(max-width:850px){.adminContentFilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.adminContentFilters{grid-template-columns:1fr}.adminContentFilters>*{width:100%}.libraryFilters>*{width:100%;max-width:none!important}}
+
+.maintenanceHistoryWrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.maintenanceHistoryHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.maintenanceHistoryHead strong{font-size:14px}.maintenanceHistoryHead span{font-size:12px;color:var(--muted)}
+.maintenanceHistory{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.maintenanceHistory li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12px}
+.maintenanceHistory li strong{font-weight:800}.maintenanceHistory li span{color:var(--muted)}
+.maintenanceHistory li.good{border-right:3px solid #249b68}.maintenanceHistory li.bad{border-right:3px solid #d97706}
+@media(max-width:560px){.maintenanceHistory li{display:grid;gap:4px}}
 </style>
 </head>
 <body>
@@ -1547,6 +1556,10 @@ body.studyPathLocked .mobileDock{display:none!important}
     </div>
     <p class="helpText" id="maintenanceLastRun">يمكنك تشغيل فحص فوري من هنا، وتُحفظ التقارير الليلية في سجل الصيانة.</p>
     <ul class="maintenanceResults" id="maintenanceResults" aria-live="polite"></ul>
+    <div class="maintenanceHistoryWrap">
+      <div class="maintenanceHistoryHead"><strong>سجل الصيانة</strong><span>آخر 10 تقارير محفوظة</span></div>
+      <ul class="maintenanceHistory" id="maintenanceHistory" aria-live="polite"><li>سيظهر سجل الفحوص بعد أول تشغيل.</li></ul>
+    </div>
   </section>
   <div class="sectionHead"><div><h3 style="margin:0">إضافة المحتوى إلى المكتبة</h3><p>اختر القسم أولاً. بعد ذلك أدخل بيانات المحتوى وارفع ملف PDF.</p></div></div>
   <div class="grid adminUploadGrid" style="margin-bottom:18px">
@@ -3645,13 +3658,14 @@ refreshSession();
  applyUiLanguage();
 
 async function runMaintenanceCheck(){
-  const button=$("runMaintenanceNow"),state=$("maintenanceState"),lastRun=$("maintenanceLastRun"),list=$("maintenanceResults");
+  const button=$("runMaintenanceNow"),state=$("maintenanceState"),lastRun=$("maintenanceLastRun"),list=$("maintenanceResults"),historyList=$("maintenanceHistory");
   if(!hasAdminAccess()||currentRole!=="admin"||!currentUser){toast("هذه الأداة متاحة للمسؤول المعتمد فقط.");return}
   if(!supabase){toast("تعذر الاتصال بقاعدة البيانات؛ أعد تسجيل الدخول ثم حاول مجدداً.");return}
   button.disabled=true;button.textContent="جارٍ فحص النظام...";
   state.textContent="الفحص جارٍ";state.className="maintenanceState";
   lastRun.textContent="يجري التحقق من البوابتين وخدمات الحسابات والمكتبة وبنك الأسئلة والمساعد.";
   list.replaceChildren();
+  if(historyList)historyList.replaceChildren();
   try{
     const sessionResult=await supabase.auth.getSession();
     const accessToken=sessionResult?.data?.session?.access_token;
@@ -3664,11 +3678,12 @@ async function runMaintenanceCheck(){
     state.className="maintenanceState "+(healthy?"good":"bad");
     const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
     const securityMetrics=result.securitySummary?.metrics||null;
+    const safeRepairs=Array.isArray(result.securitySummary?.repairs)?result.securitySummary.repairs:[];
     const securityLine=securityMetrics
       ?" — الحسابات: "+Number(securityMetrics.admin_count||0)+" مسؤول / "+Number(securityMetrics.student_count||0)+" طالب — جلسات المسؤول خلال 24 ساعة: "+Number(securityMetrics.active_admin_sessions_24h||0)+" من "+Number(securityMetrics.admin_distinct_ip_count_24h||0)+" شبكات"
       :"";
     const scopeLine=result.securitySummary?.scope_note?" — "+result.securitySummary.scope_note:"";
-    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt))+" — "+(result.note||"")+securityLine+scopeLine;
+    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt))+" — "+(result.note||"")+securityLine+scopeLine+(safeRepairs.length?" — إصلاحات آمنة مطبقة: "+safeRepairs.length:" — لم تتطلب الحالة إصلاحاً إضافياً");
     (result.checks||[]).forEach(item=>{
       const row=document.createElement("li"),name=document.createElement("strong"),details=document.createElement("span");
       const ok=item.status==="ok";
@@ -3677,6 +3692,30 @@ async function runMaintenanceCheck(){
       details.textContent=String(item.details||"");
       row.append(name,details);list.appendChild(row);
     });
+    safeRepairs.forEach(repair=>{
+      const row=document.createElement("li"),name=document.createElement("strong"),details=document.createElement("span");
+      row.className="good";name.textContent="✓ إصلاح آمن منفّذ";details.textContent=String(repair);
+      row.append(name,details);list.appendChild(row);
+    });
+    const history=Array.isArray(result.securitySummary?.history)?result.securitySummary.history:[];
+    if(historyList){
+      historyList.replaceChildren();
+      if(!history.length){
+        const empty=document.createElement("li");empty.textContent="لا توجد تقارير سابقة بعد.";historyList.appendChild(empty);
+      }else{
+        history.forEach(entry=>{
+          const row=document.createElement("li"),title=document.createElement("strong"),details=document.createElement("span");
+          const when=entry.ran_at?formatter.format(new Date(entry.ran_at)):"تاريخ غير متاح";
+          const source=entry.trigger_source==="nightly"?"صيانة منتصف الليل":"فحص يدوي";
+          const status=entry.overall_status==="healthy"?"سليم":entry.overall_status==="critical"?"خطر حرج":"يتطلب مراجعة";
+          const repairCount=Array.isArray(entry.repairs)?entry.repairs.length:0;
+          row.className=entry.overall_status==="healthy"?"good":"bad";
+          title.textContent=when+" — "+source;
+          details.textContent=status+" · مؤشرات: "+Number(entry.findings_count||0)+" · إصلاحات آمنة: "+repairCount;
+          row.append(title,details);historyList.appendChild(row);
+        });
+      }
+    }
     if(!healthy)toast("اكتمل الفحص، لكن توجد عناصر تحتاج مراجعة. راجع التفاصيل.");
     else toast("اكتمل فحص الصيانة: الخدمات التي تم اختبارها تعمل.");
   }catch(error){
