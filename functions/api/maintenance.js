@@ -154,11 +154,26 @@ export async function onRequest({ request }) {
     });
   }
 
-  checks.push(await check('وظيفة المساعد الذكي', base + '/api/study-assistant', {
-    method: 'GET', redirect: 'manual'
+  checks.push({
+    name: 'حماية جداول البيانات وRLS',
+    status: Number(securityReport?.metrics?.rls_disabled_table_count || 0) === 0 && Number(securityReport?.metrics?.anon_select_privilege_count || 0) === 0 ? 'ok' : 'failed',
+    details: 'جداول بلا RLS: ' + Number(securityReport?.metrics?.rls_disabled_table_count || 0) + ' — صلاحيات قراءة anon: ' + Number(securityReport?.metrics?.anon_select_privilege_count || 0)
+  });
+  checks.push({
+    name: 'خصوصية ملفات PDF',
+    status: securityReport?.metrics?.public_pdf_bucket === true ? 'failed' : 'ok',
+    details: securityReport?.metrics?.public_pdf_bucket === true ? 'مخزن ملفات الدراسة ظاهر للعامة ويحتاج تأمينًا.' : 'مخزن ملفات الدراسة غير عام.'
+  });
+  checks.push(await check('إعداد خدمة المساعد الذكي', base + '/api/study-assistant', {
+    method: 'POST',
+    headers: { Origin: base, 'Content-Type': 'application/json' },
+    body: '{}'
   }, (res) => ({
-    ok: res.status === 405,
-    details: res.status === 405 ? 'الوظيفة الخلفية تستجيب كما هو متوقع' : 'استجابة غير متوقعة (HTTP ' + res.status + ')'
+    // The endpoint checks its Workers AI binding before asking for an auth token.
+    // A 401 therefore confirms the route and binding without using a student's quota.
+    ok: res.status === 401,
+    details: res.status === 401 ? 'مسار المساعد وربط Workers AI موجودان؛ أُوقف اختبار الصحة قبل استهلاك أي حصة.' :
+      res.status === 503 ? 'لم يتم تأكيد ربط Workers AI باسم AI.' : 'استجابة غير متوقعة (HTTP ' + res.status + ')'
   })));
 
   const failed = checks.filter((item) => item.status === 'failed').length;
