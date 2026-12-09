@@ -38,10 +38,12 @@ async function check(name, url, options, validate) {
 }
 
 export async function onRequest({ request }) {
-  if (request.method !== 'POST') return json({ error: 'طريقة الطلب غير مدعومة.' }, 405);
+  if (!['GET', 'POST'].includes(request.method)) return json({ error: 'طريقة الطلب غير مدعومة.' }, 405);
   const origin = request.headers.get('Origin');
   const ownOrigin = new URL(request.url).origin;
-  if (!origin || origin !== ownOrigin) return json({ error: 'مصدر الطلب غير مسموح.' }, 403);
+  if ((origin && origin !== ownOrigin) || (request.method === 'POST' && !origin)) {
+    return json({ error: 'مصدر الطلب غير مسموح.' }, 403);
+  }
 
   const authorization = request.headers.get('Authorization') || '';
   if (!/^Bearer\s+\S+/i.test(authorization)) return json({ error: 'سجّل الدخول بحساب المسؤول أولاً.' }, 401);
@@ -61,6 +63,24 @@ export async function onRequest({ request }) {
   if (!profileResponse?.ok) return json({ error: 'تعذر التحقق من صلاحية حسابك.' }, 503);
   const profiles = await profileResponse.json().catch(() => []);
   if (!Array.isArray(profiles) || profiles[0]?.role !== 'admin') return json({ error: 'هذه الأداة متاحة للمسؤول المعتمد فقط.' }, 403);
+
+  if (request.method === 'GET') {
+    const historyResponse = await timedFetch(SUPABASE_URL + '/rest/v1/rpc/admin_maintenance_history', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: authorization,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: '{}'
+    }).catch(() => null);
+    const historyResult = await historyResponse?.json().catch(() => null);
+    if (!historyResponse?.ok || !Array.isArray(historyResult?.history)) {
+      return json({ error: 'تعذر تحميل سجل الصيانة.' }, 503);
+    }
+    return json({ history: historyResult.history });
+  }
 
   const base = new URL(request.url).origin;
   const checks = [];
