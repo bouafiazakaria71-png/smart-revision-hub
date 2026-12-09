@@ -2384,7 +2384,7 @@ async function loadResources(){
  }else studyQuestions=questionResult.data||[];
  await loadLessonProgress();
  renderResources(resources);renderAssistantLessons();
- if(hasAdminAccess()){renderAdminResourceManager();await loadStudents();}
+ if(hasAdminAccess()){renderAdminResourceManager();await loadStudents();loadMaintenanceHistory();}
 }
 function questionsForResource(resource){
  return studyQuestions.filter(q=>q.resource_id===resource?.id)
@@ -3657,6 +3657,39 @@ refreshSession();
  });
  applyUiLanguage();
 
+function renderMaintenanceHistory(history){
+  const host=$("maintenanceHistory");
+  if(!host)return;
+  host.replaceChildren();
+  const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
+  if(!Array.isArray(history)||!history.length){
+    const empty=document.createElement("li");empty.textContent="لا توجد تقارير محفوظة بعد.";host.appendChild(empty);return;
+  }
+  history.forEach(entry=>{
+    const row=document.createElement("li"),title=document.createElement("strong"),details=document.createElement("span");
+    const when=entry.ran_at?formatter.format(new Date(entry.ran_at)):"تاريخ غير متاح";
+    const source=entry.trigger_source==="nightly"?"صيانة منتصف الليل":"فحص يدوي";
+    const status=entry.overall_status==="healthy"?"سليم":entry.overall_status==="critical"?"خطر حرج":"يتطلب مراجعة";
+    const repairCount=Array.isArray(entry.repairs)?entry.repairs.length:0;
+    row.className=entry.overall_status==="healthy"?"good":"bad";
+    title.textContent=when+" — "+source;
+    details.textContent=status+" · مؤشرات: "+Number(entry.findings_count||0)+" · إجراءات حماية: "+repairCount;
+    row.append(title,details);host.appendChild(row);
+  });
+}
+async function loadMaintenanceHistory(){
+  if(!hasAdminAccess()||currentRole!=="admin"||!currentUser||!supabase)return;
+  try{
+    const sessionResult=await supabase.auth.getSession();
+    const accessToken=sessionResult?.data?.session?.access_token;
+    if(!accessToken)return;
+    const response=await fetch("/api/maintenance",{method:"GET",headers:{"Authorization":"Bearer "+accessToken}});
+    const result=await response.json().catch(()=>({}));
+    if(response.ok)renderMaintenanceHistory(result.history||[]);
+  }catch(error){
+    // History is read-only; a temporary history failure must not block the admin dashboard.
+  }
+}
 async function runMaintenanceCheck(){
   const button=$("runMaintenanceNow"),state=$("maintenanceState"),lastRun=$("maintenanceLastRun"),list=$("maintenanceResults"),historyList=$("maintenanceHistory");
   if(!hasAdminAccess()||currentRole!=="admin"||!currentUser){toast("هذه الأداة متاحة للمسؤول المعتمد فقط.");return}
@@ -3697,25 +3730,7 @@ async function runMaintenanceCheck(){
       row.className="good";name.textContent="✓ إصلاح آمن منفّذ";details.textContent=String(repair);
       row.append(name,details);list.appendChild(row);
     });
-    const history=Array.isArray(result.securitySummary?.history)?result.securitySummary.history:[];
-    if(historyList){
-      historyList.replaceChildren();
-      if(!history.length){
-        const empty=document.createElement("li");empty.textContent="لا توجد تقارير سابقة بعد.";historyList.appendChild(empty);
-      }else{
-        history.forEach(entry=>{
-          const row=document.createElement("li"),title=document.createElement("strong"),details=document.createElement("span");
-          const when=entry.ran_at?formatter.format(new Date(entry.ran_at)):"تاريخ غير متاح";
-          const source=entry.trigger_source==="nightly"?"صيانة منتصف الليل":"فحص يدوي";
-          const status=entry.overall_status==="healthy"?"سليم":entry.overall_status==="critical"?"خطر حرج":"يتطلب مراجعة";
-          const repairCount=Array.isArray(entry.repairs)?entry.repairs.length:0;
-          row.className=entry.overall_status==="healthy"?"good":"bad";
-          title.textContent=when+" — "+source;
-          details.textContent=status+" · مؤشرات: "+Number(entry.findings_count||0)+" · إصلاحات آمنة: "+repairCount;
-          row.append(title,details);historyList.appendChild(row);
-        });
-      }
-    }
+    renderMaintenanceHistory(result.securitySummary?.history||[]);
     if(!healthy)toast("اكتمل الفحص، لكن توجد عناصر تحتاج مراجعة. راجع التفاصيل.");
     else toast("اكتمل فحص الصيانة: الخدمات التي تم اختبارها تعمل.");
   }catch(error){
