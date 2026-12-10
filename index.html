@@ -1752,6 +1752,14 @@ const supabaseProjectRef = new URL(SUPABASE_URL).hostname.split(".")[0];
 const supabaseAuthStorageKey = `sb-${supabaseProjectRef}-${portalStorageName}-auth-token`;
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{storageKey:supabaseAuthStorageKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 const $ = id => document.getElementById(id);
+document.addEventListener("click",event=>{
+ const button=event.target?.closest?.("#runMaintenanceNow");
+ if(!button)return;
+ event.preventDefault();
+ if(button.disabled)return;
+ if(typeof runMaintenanceCheck==="function")runMaintenanceCheck();
+ else toast("تعذر تحميل وحدة الصيانة. أعد تحميل الصفحة.");
+});
 let authMode="login", currentUser=null, currentRole="student", selectedLevel="", selectedStream="", resources=[];
 let passwordRecoveryActive=false;
 let studyPathSaving=false, studyPathSetupBusy=false;
@@ -2011,7 +2019,7 @@ function updateAccount(user,role="student",profile=null){
  }
  currentUser=user;currentRole=role;applyPortalMode();
  const adminAccess=hasAdminAccess();
- if(adminAccess)ensureAdminAnalyticsRealtime();else stopAdminAnalyticsRealtime();
+ if(adminAccess){ensureAdminAnalyticsRealtime();loadMaintenanceHistory();}else stopAdminAnalyticsRealtime();
  $("loginOpen").classList.toggle("hide",!!user);
  $("signupOpen").classList.toggle("hide",!!user||isAdminPortal());
  $("logoutBtn").classList.toggle("hide",!user);
@@ -2384,7 +2392,7 @@ async function loadResources(){
  }else studyQuestions=questionResult.data||[];
  await loadLessonProgress();
  renderResources(resources);renderAssistantLessons();
- if(hasAdminAccess()){renderAdminResourceManager();await loadStudents();loadMaintenanceHistory();}
+ if(hasAdminAccess()){renderAdminResourceManager();await loadStudents();}
 }
 function questionsForResource(resource){
  return studyQuestions.filter(q=>q.resource_id===resource?.id)
@@ -3678,34 +3686,68 @@ function renderMaintenanceHistory(history){
   });
 }
 async function loadMaintenanceHistory(){
-  if(!hasAdminAccess()||currentRole!=="admin"||!currentUser||!supabase)return;
+  const host=$("maintenanceHistory");
+  if(!hasAdminAccess()||currentRole!=="admin"||!currentUser||!supabase||!host||host.dataset.loading==="true")return;
+  host.dataset.loading="true";
   try{
-    const sessionResult=await supabase.auth.getSession();
-    const accessToken=sessionResult?.data?.session?.access_token;
-    if(!accessToken)return;
-    const response=await fetch("/api/maintenance",{method:"GET",headers:{"Authorization":"Bearer "+accessToken}});
-    const result=await response.json().catch(()=>({}));
-    if(response.ok)renderMaintenanceHistory(result.history||[]);
+    const {data,error}=await supabase.rpc("admin_maintenance_history");
+    if(error)throw error;
+    renderMaintenanceHistory(data?.history||[]);
   }catch(error){
-    // History is read-only; a temporary history failure must not block the admin dashboard.
+    console.error("maintenance history",error);
+    host.replaceChildren();
+    const row=document.createElement("li");
+    row.className="bad";
+    row.textContent="تعذر تحميل سجل الصيانة: "+String(error?.message||error);
+    host.appendChild(row);
+  }finally{
+    host.dataset.loading="false";
   }
 }
 async function runMaintenanceCheck(){
-  const button=$("runMaintenanceNow"),state=$("maintenanceState"),lastRun=$("maintenanceLastRun"),list=$("maintenanceResults"),historyList=$("maintenanceHistory");
+  const button=$("runMaintenanceNow"),state=$("maintenanceState"),lastRun=$("maintenanceLastRun"),list=$("maintenanceResults");
+  if(!button||!state||!lastRun||!list){toast("عناصر مركز الصيانة غير مكتملة في هذه الصفحة.");return}
   if(!hasAdminAccess()||currentRole!=="admin"||!currentUser){toast("هذه الأداة متاحة للمسؤول المعتمد فقط.");return}
   if(!supabase){toast("تعذر الاتصال بقاعدة البيانات؛ أعد تسجيل الدخول ثم حاول مجدداً.");return}
-  button.disabled=true;button.textContent="جارٍ فحص النظام...";
+  if(button.dataset.running==="true")return;
+  button.dataset.running="true";button.disabled=true;button.textContent="جارٍ فحص النظام...";
   state.textContent="الفحص جارٍ";state.className="maintenanceState";
-  lastRun.textContent="يجري التحقق من البوابتين وخدمات الحسابات والمكتبة وبنك الأسئلة والمساعد.";
+  lastRun.textContent="يجري فحص البوابتين وقاعدة البيانات والحسابات والصلاحيات. لن تُحذف أي بيانات.";
   list.replaceChildren();
-  if(historyList)historyList.replaceChildren();
   try{
     const sessionResult=await supabase.auth.getSession();
     const accessToken=sessionResult?.data?.session?.access_token;
     if(sessionResult?.error||!accessToken)throw new Error("انتهت جلسة المسؤول. سجّل الدخول مجدداً.");
-    const response=await fetch("/api/maintenance",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken}});
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok&&!Array.isArray(result.checks))throw new Error(result.error||"تعذر تشغيل الفحص (HTTP "+response.status+").");
+    let result=null,serverCheckError=null;
+    try{
+      const response=await fetch("/api/maintenance",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+        cache:"no-store"
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok&&!Array.isArray(payload.checks))throw new Error(payload.error||"تعذر تشغيل فحص الخادم (HTTP "+response.status+").");
+      result=payload;
+    }catch(error){serverCheckError=error;}
+    // Fallback: call the admin-guarded Supabase RPC directly from the current session.
+    if(!result){
+      const {data:securityReport,error}=await supabase.rpc("admin_security_scan");
+      if(error)throw new Error("تعذر فحص الخادم، كما تعذر تشغيل الفحص الأمني المباشر: "+String(error.message||error));
+      const metrics=securityReport?.metrics||{};
+      const findings=Array.isArray(securityReport?.findings)?securityReport.findings:[];
+      const securityOk=securityReport?.overall==="healthy";
+      result={
+        generatedAt:securityReport?.generated_at||new Date().toISOString(),
+        overall:securityOk?"healthy":"needs_attention",
+        checks:[
+          {name:"الفحص الأمني لقاعدة البيانات والحسابات",status:securityOk?"ok":"failed",details:"المسؤولون: "+Number(metrics.admin_count||0)+" — الطلاب: "+Number(metrics.student_count||0)+" — الحسابات اليتيمة: "+Number(metrics.orphan_profile_count||0)+" — الأدوار غير المعتمدة: "+Number(metrics.unexpected_role_count||0)},
+          ...findings.map(item=>({name:String(item.title||item.code||"مؤشر أمني"),status:"failed",details:String(item.details||"يحتاج مراجعة")+" — العدد: "+Number(item.count||0)})),
+          {name:"فحص البوابتين وخدمات الموقع",status:"failed",details:"تعذر الاتصال بمسار فحص صفحات الموقع؛ اكتمل الفحص الأمني المباشر لقاعدة البيانات فقط."}
+        ],
+        securitySummary:securityReport,
+        note:"استُخدم الفحص الأمني المباشر كمسار احتياطي. "+String(serverCheckError?.message||"")
+      };
+    }
     const healthy=result.overall==="healthy";
     state.textContent=healthy?"كل الفحوص سليمة":"اكتُشفت مشكلة تحتاج متابعة";
     state.className="maintenanceState "+(healthy?"good":"bad");
@@ -3716,33 +3758,31 @@ async function runMaintenanceCheck(){
       ?" — الحسابات: "+Number(securityMetrics.admin_count||0)+" مسؤول / "+Number(securityMetrics.student_count||0)+" طالب — جلسات المسؤول خلال 24 ساعة: "+Number(securityMetrics.active_admin_sessions_24h||0)+" من "+Number(securityMetrics.admin_distinct_ip_count_24h||0)+" شبكات"
       :"";
     const scopeLine=result.securitySummary?.scope_note?" — "+result.securitySummary.scope_note:"";
-    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt))+" — "+(result.note||"")+securityLine+scopeLine+(safeRepairs.length?" — إصلاحات آمنة مطبقة: "+safeRepairs.length:" — لم تتطلب الحالة إصلاحاً إضافياً");
+    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt||Date.now()))+" — "+(result.note||"")+securityLine+scopeLine+(safeRepairs.length?" — إجراءات حماية آمنة منفّذة: "+safeRepairs.length:" — لم تتطلب الحالة إصلاحاً إضافياً");
     (result.checks||[]).forEach(item=>{
       const row=document.createElement("li"),name=document.createElement("strong"),details=document.createElement("span");
-      const ok=item.status==="ok";
-      row.className=ok?"good":"bad";
+      const ok=item.status==="ok";row.className=ok?"good":"bad";
       name.textContent=(ok?"✓ ":"! ")+String(item.name||"فحص");
-      details.textContent=String(item.details||"");
-      row.append(name,details);list.appendChild(row);
+      details.textContent=String(item.details||"");row.append(name,details);list.appendChild(row);
     });
     safeRepairs.forEach(repair=>{
       const row=document.createElement("li"),name=document.createElement("strong"),details=document.createElement("span");
-      row.className="good";name.textContent="✓ إصلاح آمن منفّذ";details.textContent=String(repair);
-      row.append(name,details);list.appendChild(row);
+      row.className="good";name.textContent="✓ إجراء حماية آمن";details.textContent=String(repair);row.append(name,details);list.appendChild(row);
     });
-    renderMaintenanceHistory(result.securitySummary?.history||[]);
-    if(!healthy)toast("اكتمل الفحص، لكن توجد عناصر تحتاج مراجعة. راجع التفاصيل.");
+    if(Array.isArray(result.securitySummary?.history))renderMaintenanceHistory(result.securitySummary.history);
+    else await loadMaintenanceHistory();
+    if(!healthy)toast("اكتمل الفحص، لكن توجد عناصر تحتاج مراجعة. راجع التقرير.");
     else toast("اكتمل فحص الصيانة: الخدمات التي تم اختبارها تعمل.");
   }catch(error){
+    console.error("maintenance check",error);
     state.textContent="تعذّر إكمال الفحص";state.className="maintenanceState bad";
     lastRun.textContent=String(error?.message||error);
+    const row=document.createElement("li");row.className="bad";row.textContent=String(error?.message||error);list.appendChild(row);
     toast(error?.message||"حدث خطأ أثناء فحص الصيانة.");
   }finally{
-    button.disabled=false;button.textContent="فحص النظام الآن ↻";
+    button.dataset.running="false";button.disabled=false;button.textContent="فحص النظام الآن ↻";
   }
 }
-const maintenanceButton=$("runMaintenanceNow");
-if(maintenanceButton)maintenanceButton.addEventListener("click",runMaintenanceCheck);
 
 })();
 </script>
