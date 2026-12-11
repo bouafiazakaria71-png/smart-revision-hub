@@ -69,7 +69,7 @@ async function performChecks() {
   await checkPage('/admin/', 'id="maintenanceCenter"', 'مركز الصيانة الذكية داخل لوحة المسؤول', 'maintenance-center');
   await runCheck('maintenance-api', 'واجهة فحص الصيانة الخلفية', async () => {
     const response = await request(SITE_URL + '/api/maintenance', { method: 'GET', redirect: 'manual' });
-    return { ok: response.status === 405, details: response.status === 405 ? 'الواجهة الخلفية منشورة وتستجيب كما هو متوقع' : 'HTTP ' + response.status + ' — المتوقع 405' };
+    return { ok: response.status === 401, details: response.status === 401 ? 'الواجهة الخلفية منشورة ومحمية؛ ترفض الطلب غير الموثّق كما هو متوقع' : 'HTTP ' + response.status + ' — المتوقع 401 للطلب غير الموثّق' };
   });
 
   let config = null;
