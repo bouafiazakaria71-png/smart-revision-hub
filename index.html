@@ -31,6 +31,29 @@
     document.head.appendChild(robotsMeta);
   }
 </script>
+<script>
+  // Restore the admin route before Supabase processes an OAuth callback
+  // if Auth falls back to the site's root URL or the student route.
+  (function () {
+    const storageKey = "smartRevision.adminAuthReturn";
+    try {
+      const startedAt = Number(sessionStorage.getItem(storageKey) || 0);
+      if (!startedAt || !Number.isFinite(startedAt)) return;
+      if (Date.now() - startedAt > 10 * 60 * 1000) {
+        sessionStorage.removeItem(storageKey);
+        return;
+      }
+      const path = window.location.pathname;
+      const isAdminPath = path === "/admin" || path === "/admin/";
+      const isFallbackPath = path === "/" || path === "/student" || path === "/student/";
+      if (!isAdminPath && isFallbackPath) {
+        window.location.replace("/admin/" + window.location.search + window.location.hash);
+      }
+    } catch (error) {
+      console.warn("Admin OAuth return-path recovery is unavailable", error);
+    }
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1751,6 +1774,7 @@ const configured = /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes("Y
 const portalStorageName = (location.pathname === "/admin" || location.pathname === "/admin/") || (location.pathname === "/" && new URLSearchParams(location.search).get("panel") === "admin") ? "admin" : "student";
 const supabaseProjectRef = new URL(SUPABASE_URL).hostname.split(".")[0];
 const supabaseAuthStorageKey = `sb-${supabaseProjectRef}-${portalStorageName}-auth-token`;
+const ADMIN_AUTH_RETURN_KEY = "smartRevision.adminAuthReturn";
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{storageKey:supabaseAuthStorageKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 const $ = id => document.getElementById(id);
 document.addEventListener("click",event=>{
@@ -1796,6 +1820,14 @@ function openAccountSection(){
 function isAdminPortal(){
  return /^\/admin\/?$/.test(location.pathname) ||
   (location.pathname==="/" && new URLSearchParams(location.search).get("panel")==="admin");
+}
+function rememberAdminAuthReturn(){
+ if(!isAdminPortal())return false;
+ try{sessionStorage.setItem(ADMIN_AUTH_RETURN_KEY,String(Date.now()));return true}
+ catch(error){console.warn("admin auth return marker",error);return false}
+}
+function clearAdminAuthReturn(){
+ try{sessionStorage.removeItem(ADMIN_AUTH_RETURN_KEY)}catch{}
 }
 let adminCaptchaVerified=false, adminCaptchaUserId=null, adminCaptchaExpiresAt=0, adminCaptchaTimer=null, adminCaptchaWidgetId=null, adminCaptchaToken="", turnstileApiPromise=null, currentProfile=null;
 const ADMIN_CAPTCHA_ENABLED=false; // أعدها إلى true بعد ضبط مفاتيح Cloudflare Turnstile.
@@ -3258,7 +3290,24 @@ async function loadStudents(){
  adminContentData=contentResult.data||[];
  renderStudentDashboard();
 }
-async function refreshSession(){if(!supabase){$("configNotice").classList.remove("hide");return}supabase.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{if(event==="PASSWORD_RECOVERY"){passwordRecoveryActive=true;openPasswordRecovery();return}if(event==="INITIAL_SESSION")return;if(session?.user)await loadProfile(session.user);else{updateAccount(null);await loadLessonProgress();renderResources(resources);handleAdminRoute()}},0)});const {data:{session}}=await supabase.auth.getSession();if(session?.user){if(!passwordRecoveryActive)await loadProfile(session.user)}else updateAccount(null);await loadResources();if(!passwordRecoveryActive)handleAdminRoute()}
+async function refreshSession(){
+ if(!supabase){$("configNotice").classList.remove("hide");return}
+ supabase.auth.onAuthStateChange((event,session)=>{
+  setTimeout(async()=>{
+   if(event==="PASSWORD_RECOVERY"){passwordRecoveryActive=true;openPasswordRecovery();return}
+   if(event==="INITIAL_SESSION")return;
+   if(session?.user)await loadProfile(session.user);
+   else{updateAccount(null);await loadLessonProgress();renderResources(resources);handleAdminRoute()}
+  },0)
+ });
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(isAdminPortal())clearAdminAuthReturn();
+ if(error)console.warn("session restore",error);
+ if(session?.user){if(!passwordRecoveryActive)await loadProfile(session.user)}
+ else updateAccount(null);
+ await loadResources();
+ if(!passwordRecoveryActive)handleAdminRoute()
+}
 $("themeBtn").addEventListener("click",()=>{document.documentElement.classList.toggle("light");localStorage.setItem("rr-theme",document.documentElement.classList.contains("light")?"light":"dark");$("themeBtn").textContent=document.documentElement.classList.contains("light")?"☾":"☀"});
 if(localStorage.getItem("rr-theme")==="light"){document.documentElement.classList.add("light");$("themeBtn").textContent="☾"}
 $("menuBtn").addEventListener("click",()=>$("navlinks").classList.toggle("open"));document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
@@ -3333,8 +3382,27 @@ $("level").addEventListener("change",()=>populateStudyStreamOptions("stream",$("
   submit.disabled=false;
  }
 });
-$("googleAuthBtn").addEventListener("click",async()=>{if(!supabase)return toast("تسجيل Google غير مفعّل بعد. أكمل إعداد Supabase وGoogle OAuth في README.md.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:getStudentAuthRedirect(true),queryParams:{prompt:"select_account"}}});if(error)toast("تعذر بدء تسجيل Google: "+error.message)});
-$("forgotBtn").addEventListener("click",async()=>{if(!supabase)return toast("أكمل إعداد Supabase أولًا.");const email=$("email").value.trim().toLowerCase();if(!email)return toast("اكتب بريدك الإلكتروني أولًا.");const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getStudentAuthRedirect(false)});toast(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلاً، فستصلك رسالة لتعيين كلمة مرور جديدة. افتحها من هذا المتصفح، ثم احفظ كلمة المرور لتتمكن من الدخول بالبريد وكلمة المرور.")});
+$("googleAuthBtn").addEventListener("click",async()=>{
+ if(!supabase)return toast("تسجيل Google غير مفعّل بعد. أكمل إعداد Supabase وGoogle OAuth في README.md.");
+ rememberAdminAuthReturn();
+ try{
+  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:getStudentAuthRedirect(true),queryParams:{prompt:"select_account"}}});
+  if(error){clearAdminAuthReturn();toast("تعذر بدء تسجيل Google: "+error.message)}
+ }catch(error){
+  clearAdminAuthReturn();
+  console.error("Google authentication failed",error);
+  toast("تعذر بدء تسجيل Google. تحقق من الاتصال وحاول مجدداً.");
+ }
+});
+$("forgotBtn").addEventListener("click",async()=>{
+ if(!supabase)return toast("أكمل إعداد Supabase أولًا.");
+ const email=$("email").value.trim().toLowerCase();
+ if(!email)return toast("اكتب بريدك الإلكتروني أولًا.");
+ rememberAdminAuthReturn();
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getStudentAuthRedirect(false)});
+ if(error)clearAdminAuthReturn();
+ toast(error?"تعذر إرسال رابط الاستعادة: "+error.message:"إذا كان البريد مسجلاً، فستصلك رسالة لتعيين كلمة مرور جديدة. افتحها من هذا المتصفح، ثم احفظ كلمة المرور لتتمكن من الدخول بالبريد وكلمة المرور.");
+});
 $("passwordRecoveryForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabase)return toast("اتصال المصادقة غير متاح.");const password=$("newPassword").value,confirmation=$("confirmNewPassword").value;if(password.length<12)return toast("كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل.");if(password!==confirmation)return toast("كلمتا المرور غير متطابقتين.");const button=$("saveNewPasswordBtn");if(button.disabled)return;button.disabled=true;try{const {data,error}=await supabase.auth.updateUser({password});if(error)return toast("تعذر حفظ كلمة المرور: "+error.message);$("newPassword").value="";$("confirmNewPassword").value="";passwordRecoveryActive=false;modal("authModal",false);history.replaceState(null,document.title,getStudentAuthRedirect(false));toast("تم تعيين كلمة المرور بنجاح. أصبح بإمكانك الدخول باستخدام البريد الإلكتروني وكلمة المرور.");if(data.user)await loadProfile(data.user);await loadResources()}catch(error){console.error("Password recovery failed",error);toast("تعذر حفظ كلمة المرور. تحقق من صلاحية رابط الاستعادة وحاول من جديد.")}finally{button.disabled=false}});
 $("cancelRecoveryBtn").addEventListener("click",()=>setAuthMode("login"));
 document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",async()=>{
