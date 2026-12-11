@@ -206,10 +206,9 @@ export async function onRequest({ request }) {
       overall: securityReport.overall,
       metrics: securityReport.metrics,
       findings: securityReport.findings,
-      repairs: securityReport.repairs,
       history: Array.isArray(securityReport.history) ? securityReport.history : [],
       scope_note: securityReport.scope_note
     } : null,
-    note: 'فحص تشخيصي وأمني للحسابات والصلاحيات والجلسات. لا يحذف حسابات أو دروسًا أو نتائج ولا يوقف الجلسات تلقائيًا.'
+    note: 'فحص تشخيصي للبوابتين وقاعدة البيانات والحسابات والصلاحيات والجلسات فقط. لا ينفّذ إصلاحات، ولا يغيّر بيانات أو إعدادات أو صلاحيات تلقائيًا.'
   }, failed ? 503 : 200);
 }
