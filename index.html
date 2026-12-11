@@ -1570,14 +1570,14 @@ body.studyPathLocked .mobileDock{display:none!important}
       <div>
         <span class="tag">فحص ومتابعة</span>
         <h3 id="maintenanceTitle">مركز فحص النظام</h3>
-        <p>يفحص يدويًا بوابتي الطلاب والمسؤول والاتصال وقاعدة البيانات والحسابات والجلسات والصلاحيات وخدمات المساعد وملفات PDF. يعرض النتائج والمشكلات التي تتطلب مراجعة المسؤول. هذا المركز تشخيصي فقط: لا ينفّذ إصلاحات أو تغييرات تلقائية، ولا يغيّر حسابات أو دروسًا أو أسئلة أو نتائج أو صلاحيات أو إعدادات الملفات.</p>
+        <p>يفحص يدويًا بوابتي الطلاب والمسؤول والاتصال وقاعدة البيانات والحسابات والجلسات والصلاحيات وخدمات المساعد وملفات PDF. تعمل المراقبة الليلية أيضًا كفحص تشخيصي فقط، وتُحفظ تقاريرها ويُرسل تنبيه عند وجود مشكلة. يعرض المركز النتائج والمشكلات التي تتطلب مراجعة المسؤول، ولا ينفّذ أي إصلاح أو تغيير تلقائي.</p>
       </div>
       <span class="maintenanceState" id="maintenanceState" role="status">لم يُجرَ فحص بعد</span>
     </div>
     <div class="maintenanceActions">
       <button class="btn primary" type="button" id="runMaintenanceNow">إجراء فحص يدوي الآن ↻</button>
     </div>
-    <p class="helpText" id="maintenanceLastRun">شغّل الفحص يدويًا عند الحاجة. لا يعمل في الخلفية ولا ينفّذ إصلاحات تلقائية.</p>
+    <p class="helpText" id="maintenanceLastRun">يمكنك تشغيل الفحص يدويًا في أي وقت. وتعمل مراقبة تشخيصية ليلية عند 00:00 بتوقيت الجزائر، دون إصلاح أو تعديل تلقائي.</p>
     <ul class="maintenanceResults" id="maintenanceResults" aria-live="polite"></ul>
     <div class="maintenanceHistoryWrap">
       <div class="maintenanceHistoryHead"><strong>سجل الفحوص</strong><span>آخر 10 تقارير محفوظة</span></div>
@@ -3638,12 +3638,12 @@ refreshSession();
   "أكمل بياناتك الدراسية":"Complétez vos informations scolaires","السنة الدراسية":"Année scolaire","اختر سنتك الدراسية":"Choisissez votre année scolaire","حفظ البيانات ومتابعة الدراسة":"Enregistrer et continuer",
   "لوحة مسؤول المنصة":"Tableau de bord administrateur",
   "مركز فحص النظام":"Centre de diagnostic du système",
-  "يفحص يدويًا بوابتي الطلاب والمسؤول والاتصال وقاعدة البيانات والحسابات والجلسات والصلاحيات وخدمات المساعد وملفات PDF. يعرض النتائج والمشكلات التي تتطلب مراجعة المسؤول. هذا المركز تشخيصي فقط: لا ينفّذ إصلاحات أو تغييرات تلقائية، ولا يغيّر حسابات أو دروسًا أو أسئلة أو نتائج أو صلاحيات أو إعدادات الملفات.":"Vérifie manuellement les portails des élèves et de l’administrateur, la connexion, la base de données, les comptes, les sessions, les autorisations, l’assistant et les fichiers PDF. Présente les résultats et les problèmes à examiner par l’administrateur. Ce centre est uniquement diagnostique : il n’exécute aucune réparation ni modification automatique et ne modifie pas les comptes, les cours, les questions, les résultats, les autorisations ou les paramètres des fichiers.",
+  "يفحص يدويًا بوابتي الطلاب والمسؤول والاتصال وقاعدة البيانات والحسابات والجلسات والصلاحيات وخدمات المساعد وملفات PDF. تعمل المراقبة الليلية أيضًا كفحص تشخيصي فقط، وتُحفظ تقاريرها ويُرسل تنبيه عند وجود مشكلة. يعرض المركز النتائج والمشكلات التي تتطلب مراجعة المسؤول، ولا ينفّذ أي إصلاح أو تغيير تلقائي.":"Vérifie manuellement les portails des élèves et de l’administrateur, la connexion, la base de données, les comptes, les sessions, les autorisations, l’assistant et les fichiers PDF. Un diagnostic nocturne fonctionne également en lecture seule, conserve les rapports et envoie une alerte en cas de problème. Aucun correctif ni aucune modification automatique n’est appliqué.",
   "إجراء فحص يدوي الآن ↻":"Lancer un contrôle manuel ↻",
   "لم يُجرَ فحص بعد":"Aucun contrôle effectué",
   "سجل الفحوص":"Historique des contrôles",
   "آخر 10 تقارير محفوظة":"10 derniers rapports enregistrés",
-  "شغّل الفحص يدويًا عند الحاجة. لا يعمل في الخلفية ولا ينفّذ إصلاحات تلقائية.":"Lancez le contrôle manuellement lorsque nécessaire. Il ne fonctionne pas en arrière-plan et n’effectue aucune réparation automatique.",
+  "يمكنك تشغيل الفحص يدويًا في أي وقت. وتعمل مراقبة تشخيصية ليلية عند 00:00 بتوقيت الجزائر، دون إصلاح أو تعديل تلقائي.":"Vous pouvez lancer un contrôle manuel à tout moment. Un diagnostic nocturne fonctionne à 00:00, heure d’Algérie, sans réparation ni modification automatique.",
 "إدارة المحتوى التعليمي ومراجعة حسابات الطلاب.":"Gérez les contenus pédagogiques et les comptes des élèves.","صلاحيات مسؤول":"Accès administrateur","إضافة المحتوى إلى المكتبة":"Ajouter du contenu à la bibliothèque","إضافة درس":"Ajouter un cours","أضف عنوان الدرس والمادة والمستوى والشعبة، ثم ارفع ملف PDF. يمكنك إرفاق فيديو وأسئلة تدريبية.":"Ajoutez un titre, une matière, un niveau et une filière, puis joignez un PDF, une vidéo et des exercices.","＋ إضافة درس جديد":"＋ Nouveau cours","رفع حولية":"Ajouter un sujet d'examen","ارفع موضوع امتحان سابق بصيغة PDF، وحدد المادة والمستوى والشعبة ليجده الطلاب في المكتبة.":"Ajoutez un ancien sujet au format PDF et classez-le par matière, niveau et filière.","＋ رفع حولية جديدة":"＋ Ajouter un sujet","بنك الأسئلة التدريبية":"Banque de questions","أضف أسئلة مستقلة، واربط كل سؤال بالمادة والدرس المناسب حتى يظهر للطالب بعد إتمام المراجعة.":"Créez des questions et associez-les aux cours correspondants.","＋ إدارة الأسئلة التدريبية":"＋ Gérer les questions","متابعة حسابات الطلاب وتقدمهم":"Suivi des élèves et de leur progression","البريد الإلكتروني والمستوى والشعبة ونسب المراجعة ونتائج الاختبارات.":"E-mail, niveau, filière, progression et résultats des quiz.","تحديث البيانات ↻":"Actualiser ↻",
   "المميزات":"Fonctionnalités","كل ما تحتاجه للنجاح في مكان واحد: دروس منظمة، مكتبة شاملة، اختبارات تفاعلية، ومساعد ذكي يرافقك خطوة بخطوة.":"Cours, bibliothèque, quiz et assistant intelligent réunis pour vous accompagner.",
   "العودة":"Retour","إغلاق":"Fermer","حفظ":"Enregistrer","إلغاء":"Annuler","حذف":"Supprimer","تعديل":"Modifier","تفاصيل":"Détails","تحديث":"Actualiser"
@@ -3744,7 +3744,7 @@ function renderMaintenanceHistory(history){
   history.forEach(entry=>{
     const row=document.createElement("li"),title=document.createElement("strong"),details=document.createElement("span");
     const when=entry.ran_at?formatter.format(new Date(entry.ran_at)):"تاريخ غير متاح";
-    const source=entry.trigger_source==="nightly"?"تقرير آلي سابق (قبل الإيقاف)":"فحص يدوي";
+    const source=entry.trigger_source==="nightly"?"فحص ليلي تشخيصي (قراءة فقط)":"فحص يدوي";
     const status=entry.overall_status==="healthy"?"سليم":entry.overall_status==="critical"?"خطر حرج":"يتطلب مراجعة";
     row.className=entry.overall_status==="healthy"?"good":"bad";
     title.textContent=when+" — "+source;
