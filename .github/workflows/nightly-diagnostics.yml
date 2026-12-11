@@ -1,0 +1,50 @@
+name: Nightly Read-only Diagnostics
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+      timezone: 'Africa/Algiers'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nightly-diagnostics.yml'
+      - 'scripts/nightly-diagnostics.mjs'
+      - 'functions/api/maintenance.js'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nightly-read-only-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: فحص تشخيصي دون إصلاح أو تغيير
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE_URL: https://ali-ibn-abi-talib-smart-revision-hub.pages.dev
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: جلب ملفات المشروع
+        uses: actions/checkout@v4
+      - name: إعداد Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: فحص الموقع وقاعدة البيانات والصلاحيات دون تعديلها
+        run: node scripts/nightly-diagnostics.mjs
+      - name: حفظ تقرير الفحص
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-diagnostics-report
+          path: |
+            diagnostic-report.json
+            diagnostic-report.md
+          if-no-files-found: ignore
+          retention-days: 30
