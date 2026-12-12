@@ -2489,8 +2489,14 @@ async function loadResources(){
  );
  if(resourceResult.error){
   console.error("study resources",resourceResult.error);
-  toast("تعذر تحميل المكتبة. تحقق من إعدادات الوصول.");
-  resources=[];renderResources([]);renderAssistantLessons();return;
+  resources=[];renderResources([]);renderAssistantLessons();
+  if(hasAdminAccess()){
+   const stats=$("adminResourceStats"),host=$("adminResourceGrid");
+   if(stats)stats.textContent="تعذر تحميل المحتوى";
+   if(host)host.innerHTML='<p class="notice">تعذر تحميل موارد المكتبة من قاعدة البيانات. لم تُحذف أي موارد. تحقق من الاتصال ثم اضغط «تحديث المحتوى» لإعادة المحاولة.</p>';
+  }
+  toast("تعذر تحميل المكتبة. تحقق من الاتصال ثم أعد المحاولة.");
+  return;
  }
  resources=resourceResult.data||[];
  if(currentRole==="student")resources=resourcesForCurrentStudent(resources);
@@ -2502,7 +2508,15 @@ async function loadResources(){
  }else studyQuestions=questionResult.data||[];
  await loadLessonProgress();
  renderResources(resources);renderAssistantLessons();
- if(hasAdminAccess()){renderAdminResourceManager();await loadStudents();}
+ if(hasAdminAccess()){
+  renderAdminResourceManager();
+  try{await loadStudents()}
+  catch(error){
+   console.error("admin student dashboard",error);
+   const host=$("studentGrid");
+   if(host)host.innerHTML='<p class="notice">تعذر تحميل بيانات الطلاب حالياً. المكتبة وأدوات المحتوى لا تزال مستقلة عن هذا القسم. اضغط «تحديث البيانات» لإعادة المحاولة.</p>';
+  }
+ }
 }
 function questionsForResource(resource){
  return studyQuestions.filter(q=>q.resource_id===resource?.id)
