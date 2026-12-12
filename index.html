@@ -1463,7 +1463,7 @@ body.studyPathLocked .mobileDock{display:none!important}
   <a class="btn primary" href="#maintenanceCenter">مركز فحص النظام <span aria-hidden="true">↻</span></a>
   <a class="btn" href="#adminPanel">إدارة المحتوى <span aria-hidden="true">←</span></a>
   <a class="btn" href="#studentGrid">متابعة الطلاب</a>
-  <a class="btn" href="/student/">بوابة الطلاب</a>
+  <a class="btn" href="#account">حساب المسؤول</a>
  </div>
 </section>
 
@@ -1640,10 +1640,10 @@ body.studyPathLocked .mobileDock{display:none!important}
   </div>
 </section>
 <section class="wrap section" id="account">
- <div class="sectionHead"><div><span class="eyebrow">ملفك الشخصي</span><h2>حسابي</h2><p>راجع معلومات حسابك وبياناتك الدراسية وحالة تفعيلك.</p></div></div>
+ <div class="sectionHead"><div><span class="eyebrow">ملفك الشخصي</span><h2 id="accountSectionHeading">حسابي</h2><p>راجع معلومات حسابك وبياناتك الدراسية وحالة تفعيلك.</p></div></div>
  <div class="card profile accountProfileCard">
    <div class="accountAvatarWrap"><div class="avatar accountAvatarFallback" id="avatar">ز</div><img class="accountAvatarImage hide" id="avatarImage" alt="الصورة الشخصية"></div>
-   <div class="accountProfileIdentity"><strong id="accountTitle">مساحة التلميذ</strong><div id="accountSub" class="accountProfileSub">سجّل الدخول لمزامنة حسابك وبياناتك.</div><span class="accountPhotoHint">صورتك تظهر بجوار اسمك في المنصة.</span></div>
+   <div class="accountProfileIdentity"><strong id="accountTitle">حساب المنصة</strong><div id="accountSub" class="accountProfileSub">سجّل الدخول لمزامنة حسابك وبياناتك.</div><span class="accountPhotoHint">صورتك تظهر بجوار اسمك في المنصة.</span></div>
    <div class="accountProfileActions">
     <button class="btn small" id="accountAction" type="button">تسجيل الدخول</button>
     <div class="accountAvatarControls hide" id="accountAvatarControls">
@@ -1866,6 +1866,19 @@ function applyPortalMode(){
   .forEach(link=>link.classList.toggle("hide",studentRestricted));
  const approvalNotice=$("accountApprovalNotice");
  if(approvalNotice)approvalNotice.classList.toggle("hide",!pendingAccount);
+ if(adminPortal){
+  $("studentWelcome")?.classList.add("hide");
+  const accountLabel=document.querySelector("#accountNavBtn .accountNavLabel");
+  if(accountLabel)accountLabel.textContent="حساب المسؤول";
+  const accountHeading=$("accountSectionHeading");
+  if(accountHeading)accountHeading.textContent="حساب المسؤول";
+  if(!currentUser){
+   const accountTitle=$("accountTitle");
+   const accountAction=$("accountAction");
+   if(accountTitle)accountTitle.textContent="حساب المسؤول";
+   if(accountAction)accountAction.textContent="دخول المسؤول";
+  }
+ }
 }
 applyPortalMode();
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3800)}
@@ -2067,14 +2080,23 @@ function updateAccount(user,role="student",profile=null){
  $("accountAvatarControls").classList.toggle("hide",!user);
  $("accountLogoutRow").classList.toggle("hide",!user);
  if(user)$("account").classList.remove("hide");
- $("accountAction").textContent=user?(role==="student"?"تعديل المسار الدراسي":"عرض الحساب"):"تسجيل الدخول";
+ $("accountAction").textContent=user?(role==="student"?"تعديل المسار الدراسي":"بيانات المسؤول"):(isAdminPortal()?"دخول المسؤول":"تسجيل الدخول");
  renderAccountDetails(user,role,profile);
  const displayName=(profile?.full_name||user?.user_metadata?.full_name||"").trim();
- $("accountTitle").textContent=user?(displayName||user.email):"مساحة التلميذ";
+ $("accountTitle").textContent=user?(displayName||user.email):(isAdminPortal()?"حساب المسؤول":"حساب المنصة");
  $("accountSub").textContent=user?(user.email+" • "+(isAdminPortal()?(adminAccess?(ADMIN_CAPTCHA_ENABLED?"مسؤول — تم التحقق":"مسؤول — تسجيل الدخول ناجح"):"بانتظار اختبار CAPTCHA"):(role==="student"&&profile?.account_approved!==true?"الحساب بانتظار تفعيل المسؤول":"تم تسجيل الدخول"))):"سجّل الدخول لمزامنة حسابك وبياناتك.";
  syncAccountAvatar(user,displayName);
  if(user&&location.hash==="#account"&&!document.body.classList.contains("study-path-required"))openAccountSection();
- $("adminNavLink").classList.add("hide");
+ const adminNav=$("adminNavLink");
+ if(adminNav){
+  adminNav.href=adminAccess?"#adminPanel":"/admin/";
+  adminNav.textContent=adminAccess?"لوحة المسؤول":"بوابة المسؤول";
+  adminNav.classList.toggle("hide",!adminAccess);
+ }
+ const accountNavLabel=document.querySelector("#accountNavBtn .accountNavLabel");
+ if(accountNavLabel)accountNavLabel.textContent=adminAccess?"حساب المسؤول":"حسابي";
+ const accountHeading=$("accountSectionHeading");
+ if(accountHeading)accountHeading.textContent=adminAccess?"حساب المسؤول":"حسابي";
  $("adminPanel").classList.toggle("hide",!adminAccess);
  if(!isAdminPortal())$("adminSecurityGate").classList.add("hide");
  const welcome=$("adminWelcome");
@@ -2299,7 +2321,7 @@ async function persistStudentStudyPath(){
  updateAccount(currentUser,currentRole,currentProfile);
  await loadResources();
 }
-async function loadProfile(user){
+async function loadProfileRecord(user){
  const {data,error}=await supabase.from("profiles").select("full_name,stream,level,role,email,account_approved,created_at").eq("id",user.id).maybeSingle();
  if(error||!data){
   console.warn("profile",error?.message||"Profile row not found");
@@ -2343,15 +2365,56 @@ async function loadProfile(user){
   selectedLevel="";selectedStream="";
   if($("studyPathModal").classList.contains("show")){studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false}
  }
- updateAccount(user,role,profile);
+ try{
+  updateAccount(user,role,profile);
+ }catch(error){
+  console.error("account interface initialization",error);
+ }
  handleAdminRoute();
  if(role==="student"&&!isValidStudyPath(selectedLevel,selectedStream)){
   showStudyPathSetup(user,profile);
  }else if(role==="student"&&$("studyPathModal").classList.contains("show")){
   studyPathSaving=true;modal("studyPathModal",false);studyPathSaving=false;
  }
- if(hasAdminAccess())await loadStudents();
- await loadResources();
+ try{
+  await loadResources();
+ }catch(error){
+  console.error("portal workspace initialization",error);
+  if(hasAdminAccess()){
+   const host=$("adminResourceGrid");
+   if(host)host.innerHTML='<p class="notice">تعذر تحميل محتوى المكتبة. بقيت أدوات الإضافة والإدارة متاحة؛ استخدم زر تحديث المحتوى بعد التحقق من الاتصال.</p>';
+   const students=$("studentGrid");
+   if(students)students.innerHTML='<p class="notice">تعذر تحميل بيانات الطلاب. استخدم زر التحديث لإعادة المحاولة.</p>';
+  }
+ }
+ if(hasAdminAccess())handleAdminRoute();
+}
+const profileLoadTasks=new Map();
+async function loadProfile(user){
+ if(!user?.id)return;
+ if(currentUser?.id===user.id&&currentProfile&&currentRole){
+  if(isAdminPortal()&&currentRole==="admin")handleAdminRoute();
+  return;
+ }
+ const existing=profileLoadTasks.get(user.id);
+ if(existing)return existing;
+ const task=(async()=>{
+  try{
+   await loadProfileRecord(user);
+  }catch(error){
+   console.error("profile initialization failed",error);
+   if(isAdminPortal()&&currentUser?.id===user.id&&currentRole==="admin"){
+    handleAdminRoute();
+    try{await loadResources()}catch(recoveryError){console.error("admin workspace recovery",recoveryError)}
+    handleAdminRoute();
+   }else if(isAdminPortal()){
+    toast("تعذر تهيئة حساب المسؤول. أعد تحميل الصفحة وحاول تسجيل الدخول مجدداً.");
+   }
+  }
+ })();
+ profileLoadTasks.set(user.id,task);
+ try{return await task}
+ finally{if(profileLoadTasks.get(user.id)===task)profileLoadTasks.delete(user.id)}
 }
 function handleAdminRoute(){
  applyPortalMode();
@@ -2381,6 +2444,12 @@ function handleAdminRoute(){
   return;
  }
  $("adminSecurityGate").classList.add("hide");
+ $("studentWelcome")?.classList.add("hide");
+ $("adminWelcome").classList.add("show");
+ const adminNav=$("adminNavLink");
+ if(adminNav){adminNav.href="#adminPanel";adminNav.textContent="لوحة المسؤول";adminNav.classList.remove("hide")}
+ const accountLabel=document.querySelector("#accountNavBtn .accountNavLabel");
+ if(accountLabel)accountLabel.textContent="حساب المسؤول";
  $("adminPanel").classList.remove("hide");
  $("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -3305,6 +3374,7 @@ async function refreshSession(){
   setTimeout(async()=>{
    if(event==="PASSWORD_RECOVERY"){passwordRecoveryActive=true;openPasswordRecovery();return}
    if(event==="INITIAL_SESSION")return;
+   if(event==="TOKEN_REFRESHED"&&session?.user&&currentUser?.id===session.user.id&&currentProfile)return;
    if(session?.user)await loadProfile(session.user);
    else{updateAccount(null);await loadLessonProgress();renderResources(resources);handleAdminRoute()}
   },0)
@@ -3312,9 +3382,12 @@ async function refreshSession(){
  const {data:{session},error}=await supabase.auth.getSession();
  if(isAdminPortal())clearAdminAuthReturn();
  if(error)console.warn("session restore",error);
- if(session?.user){if(!passwordRecoveryActive)await loadProfile(session.user)}
- else updateAccount(null);
- await loadResources();
+ if(session?.user){
+  if(!passwordRecoveryActive)await loadProfile(session.user);
+ }else{
+  updateAccount(null);
+  await loadResources();
+ }
  if(!passwordRecoveryActive)handleAdminRoute()
 }
 $("themeBtn").addEventListener("click",()=>{document.documentElement.classList.toggle("light");localStorage.setItem("rr-theme",document.documentElement.classList.contains("light")?"light":"dark");$("themeBtn").textContent=document.documentElement.classList.contains("light")?"☾":"☀"});
