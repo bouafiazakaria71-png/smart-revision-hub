@@ -96,13 +96,15 @@ export async function onRequest({ request }) {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: 'application/json' }
   }, (res) => ({ ok: res.ok, details: 'HTTP ' + res.status })));
 
-  for (const [table, label] of [
-    ['profiles', 'ملفات الحسابات'],
-    ['study_resources', 'المكتبة والدروس'],
-    ['study_questions', 'بنك الأسئلة'],
-    ['lesson_progress', 'تقدم الطلاب']
+  // Probe an actual column on each table. lesson_progress uses a composite
+  // primary key (user_id, resource_id) and deliberately has no synthetic id.
+  for (const [table, label, probeColumn] of [
+    ['profiles', 'ملفات الحسابات', 'id'],
+    ['study_resources', 'المكتبة والدروس', 'id'],
+    ['study_questions', 'بنك الأسئلة', 'id'],
+    ['lesson_progress', 'تقدم الطلاب', 'user_id']
   ]) {
-    checks.push(await check(label, SUPABASE_URL + '/rest/v1/' + table + '?select=id&limit=1', {
+    checks.push(await check(label, SUPABASE_URL + '/rest/v1/' + table + '?select=' + encodeURIComponent(probeColumn) + '&limit=1', {
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: authorization, Accept: 'application/json', Prefer: 'count=exact' }
     }, (res) => ({
       ok: res.ok,
