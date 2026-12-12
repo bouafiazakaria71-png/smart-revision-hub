@@ -1572,6 +1572,31 @@ body.studyPathLocked .mobileDock{display:none!important}
 </section>
 <section class="wrap section adminPanel hide" id="adminPanel">
   <div class="sectionHead"><div><h2>لوحة مسؤول المنصة</h2><p>إدارة المحتوى التعليمي ومراجعة حسابات الطلاب.</p></div><span class="tag">صلاحيات مسؤول</span></div>
+  <div class="sectionHead"><div><h3 style="margin:0">إضافة المحتوى إلى المكتبة</h3><p>اختر القسم أولاً. بعد ذلك أدخل بيانات المحتوى وارفع ملف PDF.</p></div></div>
+  <div class="grid adminUploadGrid" style="margin-bottom:18px">
+    <article class="card feature adminUploadCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>إضافة درس</h3><p>أدخل الدرس وحدد السنة والشعبة والمادة والفصل بدقة، ثم أرفق ملف PDF أو فيديو الشرح.</p><button class="btn primary" id="addLessonResourceBtn" type="button">＋ إضافة درس جديد</button></article>
+    <article class="card feature adminUploadCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h3>إضافة ملخص</h3><p>أضف ملخصاً مركزاً مرتبطاً بالدرس نفسه، وبالسنة والشعبة والمادة والفصل الصحيح.</p><button class="btn primary" id="addSummaryResourceBtn" type="button">＋ إضافة ملخص جديد</button></article>
+    <article class="card feature adminUploadCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h10"/><path d="m16 16 2 2 3-4"/></svg></span><h3>إضافة تمرين</h3><p>أضف تمارين تطبيقية وعناصر الإجابة، واربطها بدرسها حتى لا تختلط مع مادة أو فصل آخر.</p><button class="btn primary" id="addExerciseResourceBtn" type="button">＋ إضافة تمرين جديد</button></article>
+    <article class="card feature adminUploadCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 14h6M9 17h6"/></svg></span><h3>رفع حولية</h3><p>ارفع موضوع امتحان سابق بصيغة PDF، وحدد المادة والمستوى والشعبة والفصل ليظهر في قسمه الصحيح.</p><button class="btn primary" id="addPastPaperBtn" type="button">＋ رفع حولية جديدة</button></article>
+    <article class="card feature adminUploadCard questionBankCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg></span><h3>بنك الأسئلة التدريبية</h3><p>أضف أسئلة مستقلة، واربط كل سؤال بالدرس والمادة والمسار الدراسي الصحيح.</p><button class="btn primary" id="openQuestionBankBtn" type="button">＋ إدارة الأسئلة التدريبية</button></article>
+  </div>
+  <div class="card adminContentManagerCard" id="adminContentManager">
+    <div class="sectionHead"><div><h3 style="margin:0">إدارة المحتوى حسب السنة والمادة</h3><p>اختر السنة أولاً، ثم الشعبة والمادة. ستظهر دروس هذا القسم وأسئلته فقط.</p></div><span class="tag" id="adminResourceStats">اختر السنة الدراسية</span></div>
+    <div class="toolbar adminContentFilters">
+      <label>السنة الدراسية<select class="field" id="adminResourceLevelFilter"><option value="">اختر السنة الدراسية</option><option value="الأولى ثانوي">الأولى ثانوي</option><option value="الثانية ثانوي">الثانية ثانوي</option><option value="الثالثة ثانوي">الثالثة ثانوي</option></select></label>
+      <label>الشعبة<select class="field" id="adminResourceStreamFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
+      <label>المادة<select class="field" id="adminResourceSubjectFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
+      <label>الفصول<select class="field" id="adminResourceTermFilter" disabled><option value="">كل الفصول</option><option value="الفصل الأول">الفصل الأول</option><option value="الفصل الثاني">الفصل الثاني</option><option value="الفصل الثالث">الفصل الثالث</option></select></label>
+      <label>نوع المحتوى<select class="field" id="adminResourceKindFilter"><option value="">كل الأنواع</option><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></label>
+      <button class="btn small" id="adminResourceRefreshBtn" type="button">تحديث المحتوى ↻</button>
+    </div>
+    <div id="adminResourceGrid"><p class="empty">اختر السنة الدراسية لعرض دروسها وموادها وأسئلتها بصورة مستقلة.</p></div>
+  </div>
+  <div class="card">
+    <div class="sectionHead"><div><h3 style="margin:0">متابعة حسابات الطلاب وتقدمهم</h3><p>البريد الإلكتروني والمستوى والشعبة ونسب المراجعة ونتائج الاختبارات.</p></div><button class="btn small" id="refreshStudentsBtn" type="button">تحديث البيانات ↻</button></div>
+    <div id="studentGrid"><p class="helpText">تحميل حسابات الطلاب...</p></div><div id="studentDetailsPanel" class="studentDetailsPanel hide"></div>
+    <p class="notice">تعرض هذه اللوحة البريد الإلكتروني والبيانات الدراسية وسجلات التقدم فقط. الحسابات الجديدة تبقى بانتظار تفعيلك. يمكنك تفعيل الحساب أو إيقافه، وفتح «التفاصيل» لمراجعة الأداء، أو حذف الحسابات الطلابية غير الصحيحة بعد تأكيد البريد الإلكتروني. حذف الحساب نهائي. كلمات المرور لا تُعرض ولا تُقرأ ولا تُخزّن في لوحة المسؤول.</p>
+  </div>
   <section class="card maintenanceCenter" id="maintenanceCenter" data-maintenance-controller="2026-12-11-read-only" aria-labelledby="maintenanceTitle">
     <div class="maintenanceHead">
       <div>
@@ -1591,29 +1616,6 @@ body.studyPathLocked .mobileDock{display:none!important}
       <ul class="maintenanceHistory" id="maintenanceHistory" aria-live="polite"><li>سيظهر سجل الفحوص بعد أول تشغيل.</li></ul>
     </div>
   </section>
-  <div class="sectionHead"><div><h3 style="margin:0">إضافة المحتوى إلى المكتبة</h3><p>اختر القسم أولاً. بعد ذلك أدخل بيانات المحتوى وارفع ملف PDF.</p></div></div>
-  <div class="grid adminUploadGrid" style="margin-bottom:18px">
-    <article class="card feature adminUploadCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span><h3>إضافة درس</h3><p>أضف عنوان الدرس والمادة والمستوى والشعبة، ثم ارفع ملف PDF. يمكنك إرفاق فيديو وأسئلة تدريبية.</p><button class="btn primary" id="addLessonResourceBtn" type="button">＋ إضافة درس جديد</button></article>
-    <article class="card feature adminUploadCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 14h6M9 17h6"/></svg></span><h3>رفع حولية</h3><p>ارفع موضوع امتحان سابق بصيغة PDF، وحدد المادة والمستوى والشعبة ليجده الطلاب في المكتبة.</p><button class="btn primary" id="addPastPaperBtn" type="button">＋ رفع حولية جديدة</button></article>
-    <article class="card feature adminUploadCard questionBankCard"><span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg></span><h3>بنك الأسئلة التدريبية</h3><p>أضف أسئلة مستقلة، واربط كل سؤال بالمادة والدرس المناسب حتى يظهر للطالب بعد إتمام المراجعة.</p><button class="btn primary" id="openQuestionBankBtn" type="button">＋ إدارة الأسئلة التدريبية</button></article>
-  </div>
-  <div class="card adminContentManagerCard" id="adminContentManager">
-    <div class="sectionHead"><div><h3 style="margin:0">إدارة المحتوى حسب السنة والمادة</h3><p>اختر السنة أولاً، ثم الشعبة والمادة. ستظهر دروس هذا القسم وأسئلته فقط.</p></div><span class="tag" id="adminResourceStats">اختر السنة الدراسية</span></div>
-    <div class="toolbar adminContentFilters">
-      <label>السنة الدراسية<select class="field" id="adminResourceLevelFilter"><option value="">اختر السنة الدراسية</option><option value="الأولى ثانوي">الأولى ثانوي</option><option value="الثانية ثانوي">الثانية ثانوي</option><option value="الثالثة ثانوي">الثالثة ثانوي</option></select></label>
-      <label>الشعبة<select class="field" id="adminResourceStreamFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
-      <label>المادة<select class="field" id="adminResourceSubjectFilter" disabled><option value="">اختر السنة أولاً</option></select></label>
-      <label>الفصول<select class="field" id="adminResourceTermFilter" disabled><option value="">كل الفصول</option><option value="الفصل الأول">الفصل الأول</option><option value="الفصل الثاني">الفصل الثاني</option><option value="الفصل الثالث">الفصل الثالث</option></select></label>
-      <label>نوع المحتوى<select class="field" id="adminResourceKindFilter"><option value="">كل الأنواع</option><option>درس</option><option>ملخص</option><option>تمرين</option><option>حولية</option></select></label>
-      <button class="btn small" id="adminResourceRefreshBtn" type="button">تحديث المحتوى ↻</button>
-    </div>
-    <div id="adminResourceGrid"><p class="empty">اختر السنة الدراسية لعرض دروسها وموادها وأسئلتها بصورة مستقلة.</p></div>
-  </div>
-  <div class="card">
-    <div class="sectionHead"><div><h3 style="margin:0">متابعة حسابات الطلاب وتقدمهم</h3><p>البريد الإلكتروني والمستوى والشعبة ونسب المراجعة ونتائج الاختبارات.</p></div><button class="btn small" id="refreshStudentsBtn" type="button">تحديث البيانات ↻</button></div>
-    <div id="studentGrid"><p class="helpText">تحميل حسابات الطلاب...</p></div><div id="studentDetailsPanel" class="studentDetailsPanel hide"></div>
-    <p class="notice">تعرض هذه اللوحة البريد الإلكتروني والبيانات الدراسية وسجلات التقدم فقط. الحسابات الجديدة تبقى بانتظار تفعيلك. يمكنك تفعيل الحساب أو إيقافه، وفتح «التفاصيل» لمراجعة الأداء، أو حذف الحسابات الطلابية غير الصحيحة بعد تأكيد البريد الإلكتروني. حذف الحساب نهائي. كلمات المرور لا تُعرض ولا تُقرأ ولا تُخزّن في لوحة المسؤول.</p>
-  </div>
 </section>
 <section class="wrap section" id="assistant">
   <div class="sectionHead"><div><h2>المساعد التعليمي الذكي ✦</h2><p>مساعد دراسي واحد يعمل على الحاسوب والهواتف عبر الخادم، ويشرح الدروس ويجيب عن الأسئلة وينشئ اختبارات تدريبية.</p></div></div>
@@ -3043,8 +3045,9 @@ function refreshResourceRelatedOptions(preferredId=""){
 function openResourceEditor(resource=null,initialType="درس"){
  if(!hasAdminAccess())return toast("هذه الميزة متاحة لمسؤول المنصة فقط.");
  $("resourceForm").reset();$("resId").value=resource?.id||"";
- $("resourceTitle").textContent=resource?"تعديل المحتوى":(initialType==="حولية"?"رفع حولية جديدة":"إضافة محتوى جديد");
- $("saveResourceBtn").textContent=resource?"حفظ التعديلات":"حفظ المحتوى";
+ const editorNames={درس:"درس",ملخص:"ملخص",تمرين:"تمرين",حولية:"حولية"};
+ $("resourceTitle").textContent=resource?"تعديل المحتوى":(initialType==="حولية"?"رفع حولية جديدة":"إضافة "+(editorNames[initialType]||"محتوى")+" جديد");
+ $("saveResourceBtn").textContent=resource?"حفظ التعديلات":(initialType==="حولية"?"رفع الحولية":"حفظ "+(editorNames[initialType]||"المحتوى"));
  if(resource){$("resTitle").value=resource.title||"";$("resType").value=resource.kind||"درس";$("resDescription").value=resource.description||"";$("resUrl").value=resource.file_url||"";$("resVideoUrl").value=resource.video_url||""}
  else $("resType").value=initialType;
  const hasManagerPath=!resource&&$("adminResourceLevelFilter")?.value&&$("adminResourceStreamFilter")?.value&&$("adminResourceSubjectFilter")?.value;
@@ -3420,6 +3423,8 @@ document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",
 }));
 $("searchInput").addEventListener("input",()=>renderResources(resources));$("typeFilter").addEventListener("change",()=>renderResources(resources));$("termFilter").addEventListener("change",()=>renderResources(resources));
 $("addLessonResourceBtn").addEventListener("click",()=>openResourceEditor(null,"درس"));
+ $("addSummaryResourceBtn").addEventListener("click",()=>openResourceEditor(null,"ملخص"));
+ $("addExerciseResourceBtn").addEventListener("click",()=>openResourceEditor(null,"تمرين"));
  $("addPastPaperBtn").addEventListener("click",()=>openResourceEditor(null,"حولية"));
  $("resType").addEventListener("change",updateResourceFormType);
 
