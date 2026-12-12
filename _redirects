@@ -1,5 +1,5 @@
-# Main URL sends visitors to the student portal
-/ /student/ 302
+# The root document handles student/admin OAuth return routing before Supabase loads.
+# Keep portal aliases and serve the shared app shell on both official portal paths.
 /admin /admin/ 301
 /student /student/ 301
 /admin/ /index.html 200
