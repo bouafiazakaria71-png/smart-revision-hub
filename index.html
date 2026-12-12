@@ -3804,7 +3804,7 @@ async function runMaintenanceCheck(){
     const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
     const securityMetrics=result.securitySummary?.metrics||null;
     const securityLine=securityMetrics
-      ?" — الحسابات: "+Number(securityMetrics.admin_count||0)+" مسؤول / "+Number(securityMetrics.student_count||0)+" طالب — جلسات المسؤول خلال 24 ساعة: "+Number(securityMetrics.active_admin_sessions_24h||0)+" من "+Number(securityMetrics.admin_distinct_ip_count_24h||0)+" شبكات"
+      ?" — الحسابات: "+Number(securityMetrics.admin_count||0)+" مسؤول / "+Number(securityMetrics.student_count||0)+" طالب — جلسات المسؤول خلال 24 ساعة: "+Number(securityMetrics.active_admin_sessions_24h||0)+" من "+Number(securityMetrics.admin_distinct_ip_count_24h||0)+" عناوين IP مختلفة"
       :"";
     const scopeLine=result.securitySummary?.scope_note?" — "+result.securitySummary.scope_note:"";
     lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt||Date.now()))+" — "+(result.note||"")+securityLine+scopeLine+" — فحص تشخيصي فقط دون تعديل تلقائي.";
