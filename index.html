@@ -32,25 +32,32 @@
   }
 </script>
 <script>
-  // Restore the admin route before Supabase processes an OAuth callback
-  // if Auth falls back to the site's root URL or the student route.
+  // Route the OAuth callback before the Supabase module reads the PKCE verifier.
+  // Cloudflare must serve the root document first; a server-side redirect would
+  // send an admin callback through the student portal and select the wrong store.
   (function () {
     const storageKey = "smartRevision.adminAuthReturn";
+    const path = window.location.pathname;
+    const search = window.location.search;
+    const hash = window.location.hash;
+    let adminReturn = false;
     try {
       const startedAt = Number(sessionStorage.getItem(storageKey) || 0);
-      if (!startedAt || !Number.isFinite(startedAt)) return;
-      if (Date.now() - startedAt > 10 * 60 * 1000) {
-        sessionStorage.removeItem(storageKey);
-        return;
-      }
-      const path = window.location.pathname;
-      const isAdminPath = path === "/admin" || path === "/admin/";
-      const isFallbackPath = path === "/" || path === "/student" || path === "/student/";
-      if (!isAdminPath && isFallbackPath) {
-        window.location.replace("/admin/" + window.location.search + window.location.hash);
-      }
+      adminReturn = Number.isFinite(startedAt) && startedAt > 0 &&
+        Date.now() - startedAt >= 0 && Date.now() - startedAt <= 10 * 60 * 1000;
+      if (!adminReturn && startedAt) sessionStorage.removeItem(storageKey);
     } catch (error) {
       console.warn("Admin OAuth return-path recovery is unavailable", error);
+    }
+
+    if (path === "/") {
+      const destination = adminReturn ? "/admin/" : "/student/";
+      window.location.replace(destination + search + hash);
+      return;
+    }
+
+    if (adminReturn && (path === "/student" || path === "/student/")) {
+      window.location.replace("/admin/" + search + hash);
     }
   })();
 </script>
