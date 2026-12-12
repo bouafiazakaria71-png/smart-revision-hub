@@ -3716,6 +3716,119 @@ if(!configured){
 }else{
  $("configNotice").classList.add("hide");
 }
+function renderMaintenanceHistory(history){
+  const host=$("maintenanceHistory");
+  if(!host)return;
+  host.replaceChildren();
+  const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
+  if(!Array.isArray(history)||!history.length){
+    const empty=document.createElement("li");empty.textContent="لا توجد تقارير محفوظة بعد.";host.appendChild(empty);return;
+  }
+  history.forEach(entry=>{
+    const row=document.createElement("li"),title=document.createElement("strong"),details=document.createElement("span");
+    const when=entry.ran_at?formatter.format(new Date(entry.ran_at)):"تاريخ غير متاح";
+    const source=entry.trigger_source==="nightly"?"فحص ليلي تشخيصي (قراءة فقط)":"فحص يدوي";
+    const status=entry.overall_status==="healthy"?"سليم":entry.overall_status==="critical"?"خطر حرج":"يتطلب مراجعة";
+    row.className=entry.overall_status==="healthy"?"good":"bad";
+    title.textContent=when+" — "+source;
+    details.textContent=status+" · مؤشرات تحتاج متابعة: "+Number(entry.findings_count||0);
+    row.append(title,details);host.appendChild(row);
+  });
+}
+async function loadMaintenanceHistory(){
+  const host=$("maintenanceHistory");
+  if(!hasAdminAccess()||currentRole!=="admin"||!currentUser||!supabase||!host||host.dataset.loading==="true")return;
+  host.dataset.loading="true";
+  try{
+    const {data,error}=await supabase.rpc("admin_maintenance_history");
+    if(error)throw error;
+    renderMaintenanceHistory(data?.history||[]);
+  }catch(error){
+    console.error("maintenance history",error);
+    host.replaceChildren();
+    const row=document.createElement("li");
+    row.className="bad";
+    row.textContent="تعذر تحميل سجل الصيانة: "+String(error?.message||error);
+    host.appendChild(row);
+  }finally{
+    host.dataset.loading="false";
+  }
+}
+async function runMaintenanceCheck(){
+  const button=$("runMaintenanceNow"),state=$("maintenanceState"),lastRun=$("maintenanceLastRun"),list=$("maintenanceResults");
+  if(!button||!state||!lastRun||!list){toast("عناصر مركز الصيانة غير مكتملة في هذه الصفحة.");return}
+  if(!hasAdminAccess()||currentRole!=="admin"||!currentUser){toast("هذه الأداة متاحة للمسؤول المعتمد فقط.");return}
+  if(!supabase){toast("تعذر الاتصال بقاعدة البيانات؛ أعد تسجيل الدخول ثم حاول مجدداً.");return}
+  if(button.dataset.running==="true")return;
+  button.dataset.running="true";button.disabled=true;button.textContent="جارٍ فحص النظام...";
+  state.textContent="الفحص جارٍ";state.className="maintenanceState";
+  lastRun.textContent="يجري الفحص التشخيصي. لن تُنفّذ أي إصلاحات أو تغييرات تلقائية.";
+  list.replaceChildren();
+  try{
+    const sessionResult=await supabase.auth.getSession();
+    const accessToken=sessionResult?.data?.session?.access_token;
+    if(sessionResult?.error||!accessToken)throw new Error("انتهت جلسة المسؤول. سجّل الدخول مجدداً.");
+    let result=null,serverCheckError=null;
+    try{
+      const response=await fetch("/api/maintenance",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+        cache:"no-store"
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok&&!Array.isArray(payload.checks))throw new Error(payload.error||"تعذر تشغيل فحص الخادم (HTTP "+response.status+").");
+      result=payload;
+    }catch(error){serverCheckError=error;}
+    // Fallback: call the admin-guarded Supabase RPC directly from the current session.
+    if(!result){
+      const {data:securityReport,error}=await supabase.rpc("admin_security_scan");
+      if(error)throw new Error("تعذر فحص الخادم، كما تعذر تشغيل الفحص الأمني المباشر: "+String(error.message||error));
+      const metrics=securityReport?.metrics||{};
+      const findings=Array.isArray(securityReport?.findings)?securityReport.findings:[];
+      const securityOk=securityReport?.overall==="healthy";
+      result={
+        generatedAt:securityReport?.generated_at||new Date().toISOString(),
+        overall:securityOk?"healthy":"needs_attention",
+        checks:[
+          {name:"الفحص الأمني لقاعدة البيانات والحسابات",status:securityOk?"ok":"failed",details:"المسؤولون: "+Number(metrics.admin_count||0)+" — الطلاب: "+Number(metrics.student_count||0)+" — الحسابات اليتيمة: "+Number(metrics.orphan_profile_count||0)+" — الأدوار غير المعتمدة: "+Number(metrics.unexpected_role_count||0)},
+          ...findings.map(item=>({name:String(item.title||item.code||"مؤشر أمني"),status:"failed",details:String(item.details||"يحتاج مراجعة")+" — العدد: "+Number(item.count||0)})),
+          {name:"فحص البوابتين وخدمات الموقع",status:"failed",details:"تعذر الاتصال بمسار فحص صفحات الموقع؛ اكتمل الفحص الأمني المباشر لقاعدة البيانات فقط."}
+        ],
+        securitySummary:securityReport,
+        note:"استُخدم الفحص الأمني المباشر كمسار احتياطي. "+String(serverCheckError?.message||"")
+      };
+    }
+    const healthy=result.overall==="healthy";
+    state.textContent=healthy?"كل الفحوص سليمة":"اكتُشفت مشكلة تحتاج متابعة";
+    state.className="maintenanceState "+(healthy?"good":"bad");
+    const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
+    const securityMetrics=result.securitySummary?.metrics||null;
+    const securityLine=securityMetrics
+      ?" — الحسابات: "+Number(securityMetrics.admin_count||0)+" مسؤول / "+Number(securityMetrics.student_count||0)+" طالب — جلسات المسؤول خلال 24 ساعة: "+Number(securityMetrics.active_admin_sessions_24h||0)+" من "+Number(securityMetrics.admin_distinct_ip_count_24h||0)+" شبكات"
+      :"";
+    const scopeLine=result.securitySummary?.scope_note?" — "+result.securitySummary.scope_note:"";
+    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt||Date.now()))+" — "+(result.note||"")+securityLine+scopeLine+" — فحص تشخيصي فقط دون تعديل تلقائي.";
+    (result.checks||[]).forEach(item=>{
+      const row=document.createElement("li"),name=document.createElement("strong"),details=document.createElement("span");
+      const ok=item.status==="ok";row.className=ok?"good":"bad";
+      name.textContent=(ok?"✓ ":"! ")+String(item.name||"فحص");
+      details.textContent=String(item.details||"");row.append(name,details);list.appendChild(row);
+    });
+    if(Array.isArray(result.securitySummary?.history))renderMaintenanceHistory(result.securitySummary.history);
+    else await loadMaintenanceHistory();
+    if(!healthy)toast("اكتمل الفحص، لكن توجد عناصر تحتاج مراجعة. راجع التقرير.");
+    else toast("اكتمل فحص الصيانة: الخدمات التي تم اختبارها تعمل.");
+  }catch(error){
+    console.error("maintenance check",error);
+    state.textContent="تعذّر إكمال الفحص";state.className="maintenanceState bad";
+    lastRun.textContent=String(error?.message||error);
+    const row=document.createElement("li");row.className="bad";row.textContent=String(error?.message||error);list.appendChild(row);
+    toast(error?.message||"حدث خطأ أثناء فحص الصيانة.");
+  }finally{
+    button.dataset.running="false";button.disabled=false;button.textContent="فحص النظام الآن ↻";
+  }
+}
+
 refreshSession();
 </script>
 
@@ -3832,118 +3945,7 @@ refreshSession();
  });
  applyUiLanguage();
 
-function renderMaintenanceHistory(history){
-  const host=$("maintenanceHistory");
-  if(!host)return;
-  host.replaceChildren();
-  const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
-  if(!Array.isArray(history)||!history.length){
-    const empty=document.createElement("li");empty.textContent="لا توجد تقارير محفوظة بعد.";host.appendChild(empty);return;
-  }
-  history.forEach(entry=>{
-    const row=document.createElement("li"),title=document.createElement("strong"),details=document.createElement("span");
-    const when=entry.ran_at?formatter.format(new Date(entry.ran_at)):"تاريخ غير متاح";
-    const source=entry.trigger_source==="nightly"?"فحص ليلي تشخيصي (قراءة فقط)":"فحص يدوي";
-    const status=entry.overall_status==="healthy"?"سليم":entry.overall_status==="critical"?"خطر حرج":"يتطلب مراجعة";
-    row.className=entry.overall_status==="healthy"?"good":"bad";
-    title.textContent=when+" — "+source;
-    details.textContent=status+" · مؤشرات تحتاج متابعة: "+Number(entry.findings_count||0);
-    row.append(title,details);host.appendChild(row);
-  });
-}
-async function loadMaintenanceHistory(){
-  const host=$("maintenanceHistory");
-  if(!hasAdminAccess()||currentRole!=="admin"||!currentUser||!supabase||!host||host.dataset.loading==="true")return;
-  host.dataset.loading="true";
-  try{
-    const {data,error}=await supabase.rpc("admin_maintenance_history");
-    if(error)throw error;
-    renderMaintenanceHistory(data?.history||[]);
-  }catch(error){
-    console.error("maintenance history",error);
-    host.replaceChildren();
-    const row=document.createElement("li");
-    row.className="bad";
-    row.textContent="تعذر تحميل سجل الصيانة: "+String(error?.message||error);
-    host.appendChild(row);
-  }finally{
-    host.dataset.loading="false";
-  }
-}
-async function runMaintenanceCheck(){
-  const button=$("runMaintenanceNow"),state=$("maintenanceState"),lastRun=$("maintenanceLastRun"),list=$("maintenanceResults");
-  if(!button||!state||!lastRun||!list){toast("عناصر مركز الصيانة غير مكتملة في هذه الصفحة.");return}
-  if(!hasAdminAccess()||currentRole!=="admin"||!currentUser){toast("هذه الأداة متاحة للمسؤول المعتمد فقط.");return}
-  if(!supabase){toast("تعذر الاتصال بقاعدة البيانات؛ أعد تسجيل الدخول ثم حاول مجدداً.");return}
-  if(button.dataset.running==="true")return;
-  button.dataset.running="true";button.disabled=true;button.textContent="جارٍ فحص النظام...";
-  state.textContent="الفحص جارٍ";state.className="maintenanceState";
-  lastRun.textContent="يجري الفحص التشخيصي. لن تُنفّذ أي إصلاحات أو تغييرات تلقائية.";
-  list.replaceChildren();
-  try{
-    const sessionResult=await supabase.auth.getSession();
-    const accessToken=sessionResult?.data?.session?.access_token;
-    if(sessionResult?.error||!accessToken)throw new Error("انتهت جلسة المسؤول. سجّل الدخول مجدداً.");
-    let result=null,serverCheckError=null;
-    try{
-      const response=await fetch("/api/maintenance",{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
-        cache:"no-store"
-      });
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok&&!Array.isArray(payload.checks))throw new Error(payload.error||"تعذر تشغيل فحص الخادم (HTTP "+response.status+").");
-      result=payload;
-    }catch(error){serverCheckError=error;}
-    // Fallback: call the admin-guarded Supabase RPC directly from the current session.
-    if(!result){
-      const {data:securityReport,error}=await supabase.rpc("admin_security_scan");
-      if(error)throw new Error("تعذر فحص الخادم، كما تعذر تشغيل الفحص الأمني المباشر: "+String(error.message||error));
-      const metrics=securityReport?.metrics||{};
-      const findings=Array.isArray(securityReport?.findings)?securityReport.findings:[];
-      const securityOk=securityReport?.overall==="healthy";
-      result={
-        generatedAt:securityReport?.generated_at||new Date().toISOString(),
-        overall:securityOk?"healthy":"needs_attention",
-        checks:[
-          {name:"الفحص الأمني لقاعدة البيانات والحسابات",status:securityOk?"ok":"failed",details:"المسؤولون: "+Number(metrics.admin_count||0)+" — الطلاب: "+Number(metrics.student_count||0)+" — الحسابات اليتيمة: "+Number(metrics.orphan_profile_count||0)+" — الأدوار غير المعتمدة: "+Number(metrics.unexpected_role_count||0)},
-          ...findings.map(item=>({name:String(item.title||item.code||"مؤشر أمني"),status:"failed",details:String(item.details||"يحتاج مراجعة")+" — العدد: "+Number(item.count||0)})),
-          {name:"فحص البوابتين وخدمات الموقع",status:"failed",details:"تعذر الاتصال بمسار فحص صفحات الموقع؛ اكتمل الفحص الأمني المباشر لقاعدة البيانات فقط."}
-        ],
-        securitySummary:securityReport,
-        note:"استُخدم الفحص الأمني المباشر كمسار احتياطي. "+String(serverCheckError?.message||"")
-      };
-    }
-    const healthy=result.overall==="healthy";
-    state.textContent=healthy?"كل الفحوص سليمة":"اكتُشفت مشكلة تحتاج متابعة";
-    state.className="maintenanceState "+(healthy?"good":"bad");
-    const formatter=new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Algiers"});
-    const securityMetrics=result.securitySummary?.metrics||null;
-    const securityLine=securityMetrics
-      ?" — الحسابات: "+Number(securityMetrics.admin_count||0)+" مسؤول / "+Number(securityMetrics.student_count||0)+" طالب — جلسات المسؤول خلال 24 ساعة: "+Number(securityMetrics.active_admin_sessions_24h||0)+" من "+Number(securityMetrics.admin_distinct_ip_count_24h||0)+" شبكات"
-      :"";
-    const scopeLine=result.securitySummary?.scope_note?" — "+result.securitySummary.scope_note:"";
-    lastRun.textContent="آخر فحص: "+formatter.format(new Date(result.generatedAt||Date.now()))+" — "+(result.note||"")+securityLine+scopeLine+" — فحص تشخيصي فقط دون تعديل تلقائي.";
-    (result.checks||[]).forEach(item=>{
-      const row=document.createElement("li"),name=document.createElement("strong"),details=document.createElement("span");
-      const ok=item.status==="ok";row.className=ok?"good":"bad";
-      name.textContent=(ok?"✓ ":"! ")+String(item.name||"فحص");
-      details.textContent=String(item.details||"");row.append(name,details);list.appendChild(row);
-    });
-    if(Array.isArray(result.securitySummary?.history))renderMaintenanceHistory(result.securitySummary.history);
-    else await loadMaintenanceHistory();
-    if(!healthy)toast("اكتمل الفحص، لكن توجد عناصر تحتاج مراجعة. راجع التقرير.");
-    else toast("اكتمل فحص الصيانة: الخدمات التي تم اختبارها تعمل.");
-  }catch(error){
-    console.error("maintenance check",error);
-    state.textContent="تعذّر إكمال الفحص";state.className="maintenanceState bad";
-    lastRun.textContent=String(error?.message||error);
-    const row=document.createElement("li");row.className="bad";row.textContent=String(error?.message||error);list.appendChild(row);
-    toast(error?.message||"حدث خطأ أثناء فحص الصيانة.");
-  }finally{
-    button.dataset.running="false";button.disabled=false;button.textContent="فحص النظام الآن ↻";
-  }
-}
+
 
 })();
 </script>
